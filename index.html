@@ -750,6 +750,105 @@ body.admin-mode .delete-project {
     color: white;
 }
 
+/* EDIT */
+
+.edit-project {
+    position: absolute;
+
+    top: 12px;
+    left: 54px;
+
+    z-index: 10;
+
+    width: 34px;
+    height: 34px;
+
+    border:
+        1px solid rgba(212,175,55,.4);
+
+    background:
+        rgba(0,0,0,.8);
+
+    color: var(--gold);
+
+    border-radius: 50%;
+
+    display: none;
+
+    place-items: center;
+
+    font-size: 16px;
+}
+
+body.admin-mode .edit-project {
+    display: grid;
+}
+
+.edit-project:hover {
+    background: var(--gold);
+    color: black;
+}
+
+.edit-images-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.edit-thumb {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0d0d0d;
+}
+
+.edit-thumb img {
+    width: 100%;
+    height: 80px;
+    object-fit: cover;
+    display: block;
+}
+
+.edit-thumb-num {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: rgba(0,0,0,.75);
+    color: var(--gold);
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 20px;
+}
+
+.edit-thumb-actions {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+}
+
+.edit-thumb-actions button {
+    flex: 1;
+    background: #1a1a1a;
+    color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.edit-thumb-actions button.del {
+    color: #ff8b8b;
+    border-color: rgba(255,80,80,.4);
+}
+
+.edit-thumb-actions button:hover {
+    border-color: var(--gold);
+}
+
 /* CONTACT */
 
 .contact-section {
@@ -2226,6 +2325,154 @@ textarea.form-control {
 </div>
 
 
+<!-- EDIT PROJECT MODAL -->
+
+<div class="modal" id="editModal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h2>
+                تعديل المشروع
+            </h2>
+
+            <button
+                class="close-btn"
+                onclick="closeModal('editModal')"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                اسم المشروع
+            </label>
+
+            <input
+                type="text"
+                id="editTitle"
+                class="form-control"
+            >
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                وصف المشروع
+            </label>
+
+            <textarea
+                id="editDescription"
+                class="form-control"
+            ></textarea>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                القسم
+            </label>
+
+            <select
+                id="editCategory"
+                class="form-control"
+            >
+
+                <option value="residential">سكني</option>
+                <option value="facades">واجهات ومداخل</option>
+                <option value="furniture">بلان فرش</option>
+                <option value="realestate">بلان تسويق عقاري</option>
+                <option value="shopdrawing">شوب درونج</option>
+                <option value="dressing">دريسنج</option>
+                <option value="kitchens">مطابخ</option>
+                <option value="admin">إداري</option>
+                <option value="landplot">تصميم معماري لقطعة أرض</option>
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                الترتيب داخل القسم: رقم أصغر يظهر أولاً، واتركه فارغًا للترتيب الحالي
+            </label>
+
+            <input
+                type="number"
+                id="editPos"
+                class="form-control"
+                placeholder="مثال: 1"
+            >
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                صور المشروع: احذف صورة بـ × أو بدّل ترتيبها بـ ‹ ›
+            </label>
+
+            <div
+                class="edit-images-grid"
+                id="editImagesGrid"
+            ></div>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                إضافة صور جديدة: رابط مباشر في كل سطر
+            </label>
+
+            <textarea
+                id="editNewLinks"
+                class="form-control"
+                rows="3"
+                placeholder="https://i.postimg.cc/xxxxx/photo.jpg"
+            ></textarea>
+
+            <button
+                class="btn"
+                style="margin-top:8px"
+                onclick="addEditLinks()"
+            >
+                + إضافة الروابط إلى الصور
+            </button>
+
+        </div>
+
+        <div class="modal-actions">
+
+            <button
+                class="btn"
+                onclick="closeModal('editModal')"
+            >
+                إلغاء
+            </button>
+
+            <button
+                class="btn btn-gold"
+                id="saveEditButton"
+                onclick="saveEdit()"
+            >
+                حفظ التعديلات
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
 <!-- GALLERY -->
 
 <div
@@ -2981,32 +3228,55 @@ async function loadProjects() {
         }
 
 
+        const dbMap = {};
+
+        (data || []).forEach(
+            row => {
+                dbMap[row.id] = row;
+            }
+        );
+
+
+        const dbProjects =
+            (data || [])
+                .filter(
+                    row => !row.hidden
+                )
+                .map(project => ({
+
+                    id:
+                        project.id,
+
+                    category:
+                        project.category,
+
+                    title:
+                        project.title,
+
+                    description:
+                        project.description,
+
+                    images:
+                        Array.isArray(
+                            project.images
+                        )
+                            ? project.images
+                            : [],
+
+                    pos:
+                        (typeof project.pos === "number")
+                            ? project.pos
+                            : null
+
+                }));
+
+
         projects =
-            (data || []).map(project => ({
-
-                id:
-                    project.id,
-
-                category:
-                    project.category,
-
-                title:
-                    project.title,
-
-                description:
-                    project.description,
-
-                images:
-                    Array.isArray(
-                        project.images
-                    )
-                        ? project.images
-                        : []
-
-            }));
-
-
-        projects = STATIC_PROJECTS.concat(projects);
+            STATIC_PROJECTS
+                .filter(
+                    s => !dbMap[s.id]
+                )
+                .concat(dbProjects);
 
         renderProjects();
 
@@ -3068,10 +3338,24 @@ function renderProjects() {
 
 
         const categoryProjects =
-            projects.filter(
-                project =>
-                    project.category === category
-            );
+            projects
+                .map(
+                    (p, i) => ({ p, i })
+                )
+                .filter(
+                    x =>
+                        x.p.category === category
+                )
+                .sort(
+                    (a, b) =>
+                        (a.p.pos == null
+                            ? 100000 + a.i
+                            : a.p.pos) -
+                        (b.p.pos == null
+                            ? 100000 + b.i
+                            : b.p.pos)
+                )
+                .map(x => x.p);
 
 
         if (
@@ -3159,7 +3443,17 @@ function renderProjects() {
                 card.innerHTML = `
 
                     <button
-                        style="${String(project.id).startsWith('static-')?'display:none':''}"
+                        class="edit-project"
+                        title="تعديل المشروع"
+                        onclick="
+                            event.stopPropagation();
+                            openEdit('${project.id}')
+                        "
+                    >
+                        ✎
+                    </button>
+
+                    <button
                         class="delete-project"
                         title="حذف المشروع"
                         onclick="
@@ -3807,6 +4101,410 @@ function resetProjectForm() {
         .value = "";
 
 }
+
+/* =========================================================
+   EDIT PROJECT
+========================================================= */
+
+let editState = {
+    id: null,
+    images: []
+};
+
+
+function openEdit(id) {
+
+    if (
+        !document.body.classList.contains(
+            "admin-mode"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const project =
+        projects.find(
+            item =>
+                item.id === id
+        );
+
+
+    if (!project) return;
+
+
+    editState.id = id;
+
+    editState.images =
+        (project.images || []).slice();
+
+
+    document
+        .getElementById("editTitle")
+        .value = project.title || "";
+
+
+    document
+        .getElementById("editDescription")
+        .value = project.description || "";
+
+
+    document
+        .getElementById("editCategory")
+        .value = project.category;
+
+
+    document
+        .getElementById("editPos")
+        .value =
+            project.pos == null
+                ? ""
+                : project.pos;
+
+
+    document
+        .getElementById("editNewLinks")
+        .value = "";
+
+
+    renderEditImages();
+
+
+    document
+        .getElementById("editModal")
+        .classList.add("active");
+
+}
+
+
+function renderEditImages() {
+
+    const grid =
+        document.getElementById(
+            "editImagesGrid"
+        );
+
+    grid.innerHTML = "";
+
+
+    editState.images.forEach(
+        (url, i) => {
+
+            const cell =
+                document.createElement("div");
+
+            cell.className = "edit-thumb";
+
+            cell.innerHTML = `
+
+                <img
+                    src="${url}"
+                    alt="صورة ${i + 1}"
+                >
+
+                <div class="edit-thumb-num">
+                    ${i + 1}
+                </div>
+
+                <div class="edit-thumb-actions">
+
+                    <button
+                        type="button"
+                        title="تقديم"
+                        onclick="moveEditImage(${i}, -1)"
+                    >
+                        ›
+                    </button>
+
+                    <button
+                        type="button"
+                        title="تأخير"
+                        onclick="moveEditImage(${i}, 1)"
+                    >
+                        ‹
+                    </button>
+
+                    <button
+                        type="button"
+                        class="del"
+                        title="حذف الصورة"
+                        onclick="removeEditImage(${i})"
+                    >
+                        ×
+                    </button>
+
+                </div>
+
+            `;
+
+            grid.appendChild(cell);
+
+        }
+    );
+
+}
+
+
+function removeEditImage(i) {
+
+    editState.images.splice(i, 1);
+
+    renderEditImages();
+
+}
+
+
+function moveEditImage(i, d) {
+
+    const j = i + d;
+
+    if (
+        j < 0 ||
+        j >= editState.images.length
+    ) {
+
+        return;
+
+    }
+
+
+    const tmp = editState.images[i];
+
+    editState.images[i] =
+        editState.images[j];
+
+    editState.images[j] = tmp;
+
+
+    renderEditImages();
+
+}
+
+
+function addEditLinks() {
+
+    const ta =
+        document.getElementById(
+            "editNewLinks"
+        );
+
+
+    const links =
+        ta.value
+            .split(/\r?\n/)
+            .map(s => s.trim())
+            .filter(s =>
+                /^https?:\/\//i.test(s)
+            );
+
+
+    if (!links.length) {
+
+        showToast(
+            "أضف رابط صورة مباشرًا يبدأ بـ https"
+        );
+
+        return;
+
+    }
+
+
+    editState.images =
+        editState.images.concat(links);
+
+    ta.value = "";
+
+    renderEditImages();
+
+}
+
+
+async function saveEdit() {
+
+    if (!editState.id) return;
+
+
+    const title =
+        document
+            .getElementById("editTitle")
+            .value
+            .trim();
+
+
+    const description =
+        document
+            .getElementById("editDescription")
+            .value
+            .trim();
+
+
+    const category =
+        document
+            .getElementById("editCategory")
+            .value;
+
+
+    const posRaw =
+        document
+            .getElementById("editPos")
+            .value
+            .trim();
+
+
+    const pos =
+        posRaw === ""
+            ? null
+            : parseInt(posRaw, 10);
+
+
+    if (!title) {
+
+        showToast(
+            "اكتب اسم المشروع."
+        );
+
+        return;
+
+    }
+
+
+    if (!editState.images.length) {
+
+        showToast(
+            "أبقِ صورة واحدة على الأقل."
+        );
+
+        return;
+
+    }
+
+
+    const button =
+        document.getElementById(
+            "saveEditButton"
+        );
+
+
+    button.disabled = true;
+
+    button.textContent =
+        "جاري الحفظ...";
+
+
+    showLoading(
+        "جاري حفظ التعديلات..."
+    );
+
+
+    try {
+
+        const {
+            error
+        } =
+            await supabaseClient.rpc(
+                "update_project",
+                {
+                    pw: window.__adminPw || "",
+                    p_id: editState.id,
+                    p_category: category,
+                    p_title: title,
+                    p_description: description,
+                    p_images: editState.images,
+                    p_pos: pos
+                }
+            );
+
+
+        if (error) {
+
+            throw error;
+
+        }
+
+
+        const updated = {
+
+            id: editState.id,
+            category: category,
+            title: title,
+            description: description,
+            images:
+                editState.images.slice(),
+            pos: pos
+
+        };
+
+
+        const ix =
+            projects.findIndex(
+                p => p.id === editState.id
+            );
+
+
+        if (ix >= 0) {
+
+            projects[ix] = updated;
+
+        } else {
+
+            projects.push(updated);
+
+        }
+
+
+        closeModal("editModal");
+
+        renderProjects();
+
+        showToast(
+            "تم حفظ التعديلات بنجاح."
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Edit project error:",
+            error
+        );
+
+
+        const emsg =
+            ((error && error.message) || "") + "";
+
+
+        if (emsg.includes("invalid_password")) {
+
+            showToast(
+                "كلمة المرور غير صحيحة. سجّل الدخول من جديد."
+            );
+
+        } else {
+
+            showToast(
+                "حدث خطأ أثناء حفظ التعديلات."
+            );
+
+        }
+
+    }
+
+    finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            "حفظ التعديلات";
+
+        hideLoading();
+
+    }
+
+}
+
 
 /* =========================================================
    DELETE PROJECT
