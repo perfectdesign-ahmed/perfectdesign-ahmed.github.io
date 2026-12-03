@@ -1,0 +1,4549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Perfect Design | أحمد أنور</title>
+
+<meta name="description"
+content="Perfect Design | أحمد أنور - تصميم داخلي ومعماري وتشطيبات مودرن وكلاسيك">
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+:root {
+    --gold: #d4af37;
+    --gold-light: #f0d77a;
+    --black: #080808;
+    --black-2: #0d0d0d;
+    --charcoal: #121212;
+    --charcoal-2: #181818;
+    --card: #151515;
+    --white: #f5f5f5;
+    --muted: #a5a5a5;
+    --border: rgba(212,175,55,.2);
+    --radius: 18px;
+    --transition: .35s cubic-bezier(.2,.8,.2,1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Tajawal", "Cairo", Arial, sans-serif;
+    background:
+        radial-gradient(
+            circle at 80% 10%,
+            rgba(212,175,55,.05),
+            transparent 30%
+        ),
+        var(--black);
+    color: var(--white);
+    line-height: 1.8;
+    overflow-x: hidden;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.container {
+    width: min(1180px, 92%);
+    margin: auto;
+}
+
+/* HEADER */
+
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 82px;
+    z-index: 1000;
+
+    background: rgba(8,8,8,.82);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.nav {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand-mark {
+    width: 43px;
+    height: 43px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid var(--gold);
+    color: var(--gold);
+
+    font-weight: 900;
+    font-size: 17px;
+
+    position: relative;
+}
+
+.brand-mark::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(212,175,55,.3);
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.brand-text strong {
+    font-size: 17px;
+    letter-spacing: 1px;
+}
+
+.brand-text span {
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+/* BUTTONS */
+
+.btn {
+    border: 1px solid rgba(255,255,255,.13);
+    background: rgba(255,255,255,.035);
+    color: var(--white);
+
+    padding: 10px 17px;
+    border-radius: 9px;
+
+    transition: var(--transition);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.btn:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    transform: translateY(-2px);
+}
+
+.btn-gold {
+    background: linear-gradient(
+        135deg,
+        var(--gold),
+        #a8841f
+    );
+
+    color: #090909;
+    border-color: var(--gold);
+}
+
+.btn-gold:hover {
+    color: #000;
+    box-shadow: 0 10px 30px rgba(212,175,55,.18);
+}
+
+/* HERO */
+
+.hero {
+    min-height: 100vh;
+    padding-top: 82px;
+
+    display: flex;
+    align-items: center;
+
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before {
+    content: "";
+
+    position: absolute;
+
+    width: 650px;
+    height: 650px;
+
+    left: -220px;
+    top: 10%;
+
+    border-radius: 50%;
+
+    background: rgba(212,175,55,.05);
+    filter: blur(100px);
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+
+    align-items: center;
+
+    gap: 70px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--gold);
+
+    font-size: 13px;
+    letter-spacing: 3px;
+
+    margin-bottom: 18px;
+}
+
+.eyebrow::before {
+    content: "";
+
+    width: 38px;
+    height: 1px;
+
+    background: var(--gold);
+}
+
+.hero h1 {
+    font-size: clamp(45px,6vw,82px);
+    line-height: 1.05;
+
+    font-weight: 900;
+
+    margin-bottom: 25px;
+
+    letter-spacing: -2px;
+}
+
+.hero h1 span {
+    color: var(--gold);
+}
+
+.hero-description {
+    color: var(--muted);
+
+    font-size: 18px;
+
+    max-width: 680px;
+
+    line-height: 2;
+
+    margin-bottom: 32px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.hero-visual {
+    min-height: 480px;
+
+    position: relative;
+
+    display: grid;
+    place-items: center;
+}
+
+.architectural-frame {
+    width: min(430px,100%);
+    height: 480px;
+
+    border: 1px solid rgba(212,175,55,.35);
+
+    position: relative;
+
+    transform: rotate(3deg);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.035),
+            rgba(255,255,255,.005)
+        );
+
+    box-shadow:
+        0 40px 100px rgba(0,0,0,.6),
+        inset 0 0 70px rgba(212,175,55,.025);
+}
+
+.architectural-frame::before {
+    content: "";
+
+    position: absolute;
+    inset: 28px;
+
+    border: 1px solid rgba(255,255,255,.08);
+}
+
+.architectural-frame::after {
+    content: "PD";
+
+    position: absolute;
+    inset: 0;
+
+    display: grid;
+    place-items: center;
+
+    color: rgba(212,175,55,.14);
+
+    font-size: 150px;
+    font-weight: 900;
+
+    letter-spacing: -15px;
+}
+
+.frame-label {
+    position: absolute;
+
+    z-index: 2;
+
+    bottom: 45px;
+    right: 40px;
+
+    transform: rotate(-3deg);
+}
+
+.frame-label strong {
+    display: block;
+    font-size: 25px;
+}
+
+.frame-label span {
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+/* SECTIONS */
+
+section {
+    padding: 110px 0;
+    position: relative;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 55px;
+}
+
+.section-number {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 4px;
+    margin-bottom: 10px;
+}
+
+.section-title {
+    font-size: clamp(30px,4vw,48px);
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.section-subtitle {
+    color: var(--muted);
+    max-width: 650px;
+    margin: auto;
+    font-size: 15px;
+}
+
+/* INDEX */
+
+.index-section {
+    padding-top: 70px;
+    padding-bottom: 80px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255,255,255,.015),
+            transparent
+        );
+}
+
+.index-grid {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 12px;
+}
+
+.index-card {
+    min-height: 120px;
+
+    padding: 22px 17px;
+
+    background: rgba(255,255,255,.025);
+
+    border: 1px solid rgba(255,255,255,.08);
+
+    border-radius: 13px;
+
+    transition: var(--transition);
+
+    position: relative;
+    overflow: hidden;
+}
+
+.index-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(212,175,55,.5);
+}
+
+.index-number {
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.index-card h3 {
+    margin-top: 12px;
+    font-size: 17px;
+}
+
+.index-card p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* PROJECTS */
+
+.projects-section:nth-of-type(even) {
+    background: rgba(255,255,255,.012);
+}
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 22px;
+}
+
+.project-card {
+    background: var(--card);
+
+    border: 1px solid rgba(255,255,255,.07);
+
+    border-radius: var(--radius);
+
+    overflow: hidden;
+
+    position: relative;
+
+    transition: var(--transition);
+
+    cursor: pointer;
+}
+
+.project-card:hover {
+    transform: translateY(-8px);
+
+    border-color: rgba(212,175,55,.35);
+
+    box-shadow:
+        0 25px 60px rgba(0,0,0,.35);
+}
+
+.project-image {
+    height: 285px;
+
+    position: relative;
+
+    overflow: hidden;
+
+    background:
+        linear-gradient(
+            135deg,
+            #202020,
+            #0c0c0c
+        );
+}
+
+.project-image img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    display: block;
+
+    transition:
+        transform .7s cubic-bezier(.2,.8,.2,1);
+}
+
+.project-card:hover .project-image img {
+    transform: scale(1.06);
+}
+
+.project-image::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            180deg,
+            transparent 45%,
+            rgba(0,0,0,.75)
+        );
+
+    pointer-events: none;
+}
+
+.project-badge {
+    position: absolute;
+
+    top: 15px;
+    right: 15px;
+
+    z-index: 2;
+
+    padding: 5px 10px;
+
+    border: 1px solid rgba(212,175,55,.5);
+
+    background: rgba(0,0,0,.6);
+
+    color: var(--gold);
+
+    border-radius: 20px;
+
+    font-size: 10px;
+}
+
+.photo-count {
+    position: absolute;
+
+    bottom: 14px;
+    left: 14px;
+
+    z-index: 3;
+
+    background: rgba(0,0,0,.72);
+
+    border: 1px solid rgba(255,255,255,.15);
+
+    color: #fff;
+
+    border-radius: 20px;
+
+    padding: 5px 11px;
+
+    font-size: 11px;
+
+    backdrop-filter: blur(8px);
+}
+
+.project-info {
+    padding: 20px;
+}
+
+.project-info h3 {
+    font-size: 19px;
+    margin-bottom: 6px;
+}
+
+.project-info p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.project-footer {
+    margin-top: 16px;
+
+    padding-top: 14px;
+
+    border-top: 1px solid rgba(255,255,255,.06);
+
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+}
+
+.project-category {
+    color: var(--gold);
+    font-size: 11px;
+}
+
+.project-arrow {
+    width: 30px;
+    height: 30px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid rgba(255,255,255,.1);
+
+    border-radius: 50%;
+
+    transition: var(--transition);
+}
+
+.project-card:hover .project-arrow {
+    background: var(--gold);
+    color: #000;
+}
+
+/* EMPTY */
+
+.empty-category {
+    grid-column: 1 / -1;
+
+    min-height: 190px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    border: 1px dashed rgba(255,255,255,.09);
+
+    border-radius: var(--radius);
+
+    color: #666;
+
+    padding: 30px;
+}
+
+.empty-category strong {
+    display: block;
+
+    color: #999;
+
+    margin-bottom: 5px;
+}
+
+body.admin-mode .empty-category {
+    border-color: rgba(212,175,55,.25);
+}
+
+.add-project-card {
+    display: none;
+
+    min-height: 420px;
+
+    border:
+        1px dashed rgba(212,175,55,.45);
+
+    background:
+        rgba(212,175,55,.025);
+
+    border-radius: var(--radius);
+
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    transition: var(--transition);
+}
+
+body.admin-mode .add-project-card {
+    display: flex;
+}
+
+.add-project-card:hover {
+    background: rgba(212,175,55,.07);
+    border-color: var(--gold);
+}
+
+.add-inner {
+    text-align: center;
+    color: var(--gold);
+}
+
+.add-icon {
+    font-size: 45px;
+    margin-bottom: 8px;
+}
+
+/* DELETE */
+
+.delete-project {
+    position: absolute;
+
+    top: 12px;
+    left: 12px;
+
+    z-index: 10;
+
+    width: 34px;
+    height: 34px;
+
+    border:
+        1px solid rgba(255,80,80,.4);
+
+    background:
+        rgba(0,0,0,.8);
+
+    color: #ff8b8b;
+
+    border-radius: 50%;
+
+    display: none;
+
+    place-items: center;
+
+    font-size: 20px;
+}
+
+body.admin-mode .delete-project {
+    display: grid;
+}
+
+.delete-project:hover {
+    background: #7d2222;
+    color: white;
+}
+
+/* CONTACT */
+
+.contact-section {
+    padding: 100px 0 120px;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(212,175,55,.055),
+            transparent 45%
+        );
+}
+
+.contact-box {
+    border:
+        1px solid rgba(212,175,55,.22);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.04),
+            rgba(255,255,255,.012)
+        );
+
+    padding: 60px;
+
+    border-radius: 22px;
+
+    text-align: center;
+}
+
+.contact-box h2 {
+    font-size: clamp(30px,5vw,52px);
+    margin-bottom: 15px;
+}
+
+.contact-box p {
+    color: var(--muted);
+    margin-bottom: 30px;
+}
+
+.contact-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* FOOTER */
+
+footer {
+    border-top: 1px solid rgba(255,255,255,.06);
+    padding: 28px 0;
+    color: #777;
+    font-size: 12px;
+}
+
+.footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.footer-brand {
+    color: var(--gold);
+}
+
+/* MODAL */
+
+.modal {
+    position: fixed;
+    inset: 0;
+
+    z-index: 3000;
+
+    background:
+        rgba(0,0,0,.84);
+
+    backdrop-filter: blur(12px);
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-box {
+    width: min(540px,100%);
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    background:
+        linear-gradient(
+            145deg,
+            #1a1a1a,
+            #0d0d0d
+        );
+
+    border:
+        1px solid rgba(212,175,55,.3);
+
+    border-radius: 20px;
+
+    padding: 30px;
+
+    box-shadow:
+        0 30px 100px rgba(0,0,0,.7);
+}
+
+.modal-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 25px;
+}
+
+.modal-header h2 {
+    font-size: 23px;
+}
+
+.close-btn {
+    width: 35px;
+    height: 35px;
+
+    border:
+        1px solid rgba(255,255,255,.1);
+
+    background: transparent;
+
+    color: #aaa;
+
+    border-radius: 50%;
+
+    font-size: 20px;
+}
+
+.close-btn:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+}
+
+/* FORM */
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+.form-group label {
+    display: block;
+
+    color: #bbb;
+
+    font-size: 12px;
+
+    margin-bottom: 7px;
+}
+
+.form-control {
+    width: 100%;
+
+    padding: 13px 14px;
+
+    background: #101010;
+
+    color: var(--white);
+
+    border:
+        1px solid rgba(255,255,255,.1);
+
+    border-radius: 9px;
+
+    outline: none;
+
+    transition: var(--transition);
+}
+
+.form-control:focus {
+    border-color: var(--gold);
+
+    box-shadow:
+        0 0 0 3px rgba(212,175,55,.07);
+}
+
+textarea.form-control {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.file-input {
+    padding: 10px;
+}
+
+.image-preview-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4,1fr);
+
+    gap: 8px;
+
+    margin-top: 12px;
+}
+
+.preview-item {
+    height: 85px;
+
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    border:
+        1px solid rgba(255,255,255,.1);
+
+    background: #111;
+}
+
+.preview-item img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.modal-actions {
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    margin-top: 25px;
+}
+
+.error-message {
+    color: #e68a8a;
+
+    font-size: 12px;
+
+    margin-top: 8px;
+
+    display: none;
+}
+
+/* ADMIN */
+
+.admin-bar {
+    position: fixed;
+
+    left: 20px;
+    bottom: 20px;
+
+    z-index: 2500;
+
+    background:
+        rgba(20,20,20,.96);
+
+    border:
+        1px solid rgba(212,175,55,.35);
+
+    border-radius: 12px;
+
+    padding: 8px;
+
+    display: none;
+
+    gap: 8px;
+
+    box-shadow:
+        0 15px 50px rgba(0,0,0,.5);
+}
+
+.admin-bar.active {
+    display: flex;
+}
+
+.admin-label {
+    display: flex;
+
+    align-items: center;
+
+    padding: 0 10px;
+
+    color: var(--gold);
+
+    font-size: 11px;
+}
+
+/* TOAST */
+
+.toast {
+    position: fixed;
+
+    bottom: 25px;
+    right: 25px;
+
+    z-index: 5000;
+
+    padding: 13px 20px;
+
+    border-radius: 10px;
+
+    background: #191919;
+
+    border:
+        1px solid rgba(212,175,55,.3);
+
+    color: var(--white);
+
+    font-size: 13px;
+
+    transform: translateY(100px);
+
+    opacity: 0;
+
+    transition: .35s;
+}
+
+.toast.show {
+    transform: none;
+    opacity: 1;
+}
+
+/* LOADING */
+
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    background: rgba(8,8,8,.96);
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.loading-overlay.active {
+    display: flex;
+}
+
+.loading-box {
+    color: var(--gold);
+}
+
+.loading-spinner {
+    width: 42px;
+    height: 42px;
+
+    margin: 0 auto 18px;
+
+    border: 3px solid rgba(212,175,55,.2);
+    border-top-color: var(--gold);
+
+    border-radius: 50%;
+
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* GALLERY */
+
+.gallery-modal {
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 6000;
+
+    background:
+        rgba(0,0,0,.96);
+
+    backdrop-filter: blur(15px);
+
+    display: none;
+
+    flex-direction: column;
+}
+
+.gallery-modal.active {
+    display: flex;
+}
+
+.gallery-header {
+    height: 75px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 25px;
+
+    border-bottom:
+        1px solid rgba(255,255,255,.08);
+}
+
+.gallery-title-area {
+    display: flex;
+
+    flex-direction: column;
+}
+
+.gallery-title {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.gallery-category {
+    color: var(--gold);
+
+    font-size: 10px;
+
+    letter-spacing: 2px;
+}
+
+.gallery-close {
+    width: 40px;
+    height: 40px;
+
+    border:
+        1px solid rgba(255,255,255,.15);
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,.03);
+
+    color: #fff;
+
+    font-size: 24px;
+}
+
+.gallery-close:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+}
+
+.gallery-main {
+    flex: 1;
+
+    min-height: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+
+    padding: 20px 80px;
+}
+
+.gallery-image {
+    max-width: 100%;
+    max-height: 100%;
+
+    object-fit: contain;
+
+    border-radius: 8px;
+
+    user-select: none;
+
+    box-shadow:
+        0 30px 100px rgba(0,0,0,.7);
+}
+
+.gallery-arrow {
+    position: absolute;
+
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    width: 50px;
+    height: 50px;
+
+    border:
+        1px solid rgba(212,175,55,.35);
+
+    background:
+        rgba(10,10,10,.8);
+
+    color: var(--gold);
+
+    border-radius: 50%;
+
+    font-size: 24px;
+
+    z-index: 5;
+
+    transition: var(--transition);
+}
+
+.gallery-arrow:hover {
+    background: var(--gold);
+    color: #000;
+}
+
+.gallery-prev {
+    right: 20px;
+}
+
+.gallery-next {
+    left: 20px;
+}
+
+.gallery-bottom {
+    flex-shrink: 0;
+
+    height: 120px;
+
+    padding: 12px 20px;
+
+    border-top:
+        1px solid rgba(255,255,255,.08);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 9px;
+
+    overflow-x: auto;
+}
+
+.gallery-thumb {
+    width: 78px;
+    height: 78px;
+
+    flex-shrink: 0;
+
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    border:
+        2px solid transparent;
+
+    opacity: .55;
+
+    cursor: pointer;
+
+    transition: .25s;
+}
+
+.gallery-thumb img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.gallery-thumb:hover {
+    opacity: 1;
+}
+
+.gallery-thumb.active {
+    opacity: 1;
+
+    border-color: var(--gold);
+
+    box-shadow:
+        0 0 20px rgba(212,175,55,.18);
+}
+
+.gallery-counter {
+    position: absolute;
+
+    bottom: 20px;
+    right: 25px;
+
+    color: #aaa;
+
+    font-size: 12px;
+
+    background:
+        rgba(0,0,0,.65);
+
+    padding: 5px 10px;
+
+    border-radius: 20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width:1000px) {
+
+    .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+        text-align: center;
+    }
+
+    .hero-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .hero-visual {
+        min-height: 360px;
+    }
+
+    .architectural-frame {
+        height: 360px;
+    }
+
+    .index-grid {
+        grid-template-columns: repeat(3,1fr);
+    }
+
+    .projects-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media (max-width:700px) {
+
+    .header {
+        height: 70px;
+    }
+
+    .brand-text strong {
+        font-size: 14px;
+    }
+
+    .brand-text span {
+        font-size: 8px;
+    }
+
+    .brand-mark {
+        width: 38px;
+        height: 38px;
+    }
+
+    .nav-actions .btn:first-child {
+        display: none;
+    }
+
+    .hero {
+        padding-top: 70px;
+    }
+
+    .hero h1 {
+        font-size: 44px;
+    }
+
+    .hero-description {
+        font-size: 15px;
+    }
+
+    section {
+        padding: 75px 0;
+    }
+
+    .index-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .project-image {
+        height: 270px;
+    }
+
+    .contact-box {
+        padding: 40px 20px;
+    }
+
+    .footer-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .admin-bar {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+
+        justify-content: center;
+    }
+
+    .gallery-header {
+        height: 65px;
+        padding: 0 15px;
+    }
+
+    .gallery-main {
+        padding: 15px 55px;
+    }
+
+    .gallery-arrow {
+        width: 40px;
+        height: 40px;
+
+        font-size: 18px;
+    }
+
+    .gallery-prev {
+        right: 8px;
+    }
+
+    .gallery-next {
+        left: 8px;
+    }
+
+    .gallery-bottom {
+        height: 90px;
+        padding: 8px 12px;
+    }
+
+    .gallery-thumb {
+        width: 60px;
+        height: 60px;
+    }
+
+    .image-preview-grid {
+        grid-template-columns: repeat(3,1fr);
+    }
+}
+
+@media (max-width:430px) {
+
+    .container {
+        width: 90%;
+    }
+
+    .brand-text {
+        display: none;
+    }
+
+    .hero-buttons .btn {
+        width: 100%;
+    }
+
+    .modal-box {
+        padding: 22px;
+    }
+
+    .gallery-main {
+        padding: 10px 48px;
+    }
+
+    .gallery-counter {
+        bottom: 10px;
+        right: 10px;
+    }
+}
+
+
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.95rem;transition:var(--transition);position:relative;padding:6px 0}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a::after{content:"";position:absolute;inset:auto 0 0 0;height:1px;background:var(--gold);transform:scaleX(0);transition:var(--transition)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.hero-owner{display:flex;flex-direction:column;gap:4px;margin:0 0 26px;padding-right:16px;border-right:2px solid var(--gold)}
+.hero-owner strong{font-size:1.25rem;color:var(--white)}
+.hero-owner span{align-self:flex-start;color:var(--gold-light);letter-spacing:.06em;font-size:.95rem}
+.contact-phone{color:var(--gold-light);font-size:1.15rem;letter-spacing:.05em;margin:0 0 22px}
+.index-card{transition:var(--transition)}
+.index-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+@media(max-width:900px){.nav-links{display:none}}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="container nav">
+
+        <a href="#home" class="brand">
+
+            <div class="brand-mark">
+                PD
+            </div>
+
+            <div class="brand-text">
+
+                <strong>
+                    Perfect Design
+                </strong>
+
+                <span>
+                    أحمد أنور
+                </span>
+
+            </div>
+
+        </a>
+
+        <nav class="nav-links">
+            <a href="#residential">سكني</a>
+            <a href="#kitchens">مطابخ</a>
+            <a href="#dressing">دريسنج</a>
+            <a href="#administrative">إداري</a>
+            <a href="#contact">تواصل</a>
+        </nav>
+
+        <div class="nav-actions">
+
+            <a
+                href="tel:+201063672164"
+                class="btn"
+            >
+                ☎ اتصال
+            </a>
+
+            <button
+                class="btn btn-gold"
+                onclick="openLogin()"
+            >
+                ✦ تعديل
+            </button>
+
+        </div>
+
+    </div>
+
+</header>
+
+<main>
+
+<section class="hero" id="home">
+
+    <div class="container hero-grid">
+
+        <div class="hero-content">
+
+            <div class="eyebrow">
+                PERFECT DESIGN
+            </div>
+
+            <h1>
+                نصنع المساحات
+                <br>
+                <span>بروح مختلفة.</span>
+            </h1>
+
+            <p class="hero-description">
+                تصميم داخلي ومعماري وتشطيبات تجمع بين
+                أناقة المودرن وفخامة الكلاسيك،
+                مع اهتمام دقيق بالتفاصيل والمواد والإضاءة
+                لصناعة مساحات تحمل هوية خاصة.
+            </p>
+
+            <div class="hero-owner">
+                <strong>م. أحمد أنور</strong>
+                <span dir="ltr">Perfect Design &nbsp;|&nbsp; 01063672164</span>
+            </div>
+
+            <div class="hero-buttons">
+
+                <a
+                    href="#index"
+                    class="btn btn-gold"
+                >
+                    استكشف الأعمال
+                </a>
+
+                <a
+                    href="https://wa.me/201063672164"
+                    target="_blank"
+                    rel="noopener"
+                    class="btn"
+                >
+                    تواصل واتساب
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="hero-visual">
+
+            <div class="architectural-frame">
+
+                <div class="frame-label">
+
+                    <strong>
+                        Ahmed Anwar
+                    </strong>
+
+                    <span>
+                        INTERIOR & ARCHITECTURAL DESIGN
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="index-section" id="index">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">
+                01 / INDEX
+            </div>
+
+            <h2 class="section-title">
+                فهرس الأعمال
+            </h2>
+
+            <p class="section-subtitle">
+                تصفح مجموعة الأعمال حسب نوع المشروع
+            </p>
+
+        </div>
+
+        <div class="index-grid">
+            <a href="#residential" class="index-card">
+                <div class="index-number">01</div>
+                <h3>سكني</h3>
+                <p>Residential Design</p>
+            </a>
+            <a href="#facades" class="index-card">
+                <div class="index-number">02</div>
+                <h3>واجهات ومداخل</h3>
+                <p>Facades & Entrances</p>
+            </a>
+            <a href="#furniture-plans" class="index-card">
+                <div class="index-number">03</div>
+                <h3>بلان فرش</h3>
+                <p>Furniture Plans</p>
+            </a>
+            <a href="#real-estate" class="index-card">
+                <div class="index-number">04</div>
+                <h3>بلان تسويق عقاري</h3>
+                <p>Real Estate Plans</p>
+            </a>
+            <a href="#shop-drawing" class="index-card">
+                <div class="index-number">05</div>
+                <h3>شوب درونج</h3>
+                <p>Shop Drawing</p>
+            </a>
+            <a href="#dressing" class="index-card">
+                <div class="index-number">06</div>
+                <h3>دريسنج</h3>
+                <p>Dressing Rooms</p>
+            </a>
+            <a href="#kitchens" class="index-card">
+                <div class="index-number">07</div>
+                <h3>مطابخ</h3>
+                <p>Kitchens</p>
+            </a>
+            <a href="#administrative" class="index-card">
+                <div class="index-number">08</div>
+                <h3>إداري</h3>
+                <p>Administrative</p>
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="projects-section" id="residential">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">
+                02 / RESIDENTIAL
+            </div>
+
+            <h2 class="section-title">
+                سكني
+            </h2>
+
+            <p class="section-subtitle">
+                تصميمات داخلية سكنية تجمع بين الوظيفة
+                والراحة والهوية البصرية.
+            </p>
+
+        </div>
+
+        <div
+            class="projects-grid"
+            id="grid-residential"
+        ></div>
+
+    </div>
+
+</section>
+
+<section class="projects-section" id="facades">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">
+                03 / FACADES
+            </div>
+
+            <h2 class="section-title">
+                واجهات ومداخل
+            </h2>
+
+            <p class="section-subtitle">
+                واجهات ومداخل مصممة لتكوين حضور معماري
+                واضح ومميز.
+            </p>
+
+        </div>
+
+        <div
+            class="projects-grid"
+            id="grid-facades"
+        ></div>
+
+    </div>
+
+</section>
+
+<section class="projects-section" id="furniture-plans">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">
+                04 / FURNITURE PLAN
+            </div>
+
+            <h2 class="section-title">
+                بلان فرش
+            </h2>
+
+            <p class="section-subtitle">
+                توزيع أثاث مدروس لتحقيق أفضل استغلال
+                للمساحات والحركة.
+            </p>
+
+        </div>
+
+        <div
+            class="projects-grid"
+            id="grid-furniture"
+        ></div>
+
+    </div>
+
+</section>
+
+<section class="projects-section" id="real-estate">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">
+                05 / REAL ESTATE
+            </div>
+
+            <h2 class="section-title">
+                بلان تسويق عقاري
+            </h2>
+
+            <p class="section-subtitle">
+                مخططات عرض وتسويق تساعد العميل على فهم
+                المشروع والمساحات بسهولة.
+            </p>
+
+        </div>
+
+        <div
+            class="projects-grid"
+            id="grid-realestate"
+        ></div>
+
+    </div>
+
+</section>
+
+<section class="projects-section" id="shop-drawing">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">
+                06 / SHOP DRAWING
+            </div>
+
+            <h2 class="section-title">
+                شوب درونج
+            </h2>
+
+            <p class="section-subtitle">
+                رسومات تنفيذية دقيقة تربط التصميم بالتنفيذ
+                على أرض الواقع.
+            </p>
+
+        </div>
+
+        <div
+            class="projects-grid"
+            id="grid-shopdrawing"
+        ></div>
+
+    </div>
+
+</section>
+
+<section class="projects-section" id="dressing">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-number">07 / DRESSING</div>
+            <h2 class="section-title">دريسنج</h2>
+            <p class="section-subtitle">غرف دريسنج مصممة بعناية لاستغلال كل سنتيمتر وتنظيم أنيق.</p>
+        </div>
+        <div class="projects-grid" id="grid-dressing"></div>
+    </div>
+</section>
+
+<section class="projects-section" id="kitchens">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-number">08 / KITCHENS</div>
+            <h2 class="section-title">مطابخ</h2>
+            <p class="section-subtitle">تصميمات مطابخ عملية وعصرية بتفاصيل وخامات مدروسة.</p>
+        </div>
+        <div class="projects-grid" id="grid-kitchens"></div>
+    </div>
+</section>
+
+<section class="projects-section" id="administrative">
+    <div class="container">
+        <div class="section-header">
+            <div class="section-number">09 / ADMINISTRATIVE</div>
+            <h2 class="section-title">إداري</h2>
+            <p class="section-subtitle">مساحات مكتبية وإدارية تجمع بين الكفاءة والهوية المهنية.</p>
+        </div>
+        <div class="projects-grid" id="grid-admin"></div>
+    </div>
+</section>
+
+<section class="contact-section" id="contact">
+
+    <div class="container">
+
+        <div class="contact-box">
+
+            <div class="section-number">
+                LET'S CREATE
+            </div>
+
+            <h2>
+                لديك مشروع؟
+            </h2>
+
+            <p>
+                دعنا نحول فكرتك إلى مساحة تحمل هويتك.
+            </p>
+
+            <p dir="ltr" class="contact-phone">Perfect Design &nbsp;|&nbsp; أحمد أنور &nbsp;|&nbsp; 01063672164</p>
+
+            <div class="contact-buttons">
+
+                <a
+                    href="tel:+201063672164"
+                    class="btn btn-gold"
+                >
+                    ☎ اتصال مباشر
+                </a>
+
+                <a
+                    href="https://wa.me/201063672164"
+                    target="_blank"
+                    rel="noopener"
+                    class="btn"
+                >
+                    واتساب
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+
+    <div class="container footer-inner">
+
+        <div>
+
+            © <span id="year"></span>
+
+            <span class="footer-brand">
+                Perfect Design
+            </span>
+
+            — أحمد أنور
+
+        </div>
+
+        <div>
+            Interior & Architectural Design
+        </div>
+
+    </div>
+
+</footer>
+
+
+<!-- LOGIN -->
+
+<div class="modal" id="loginModal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h2>
+                دخول وضع التعديل
+            </h2>
+
+            <button
+                class="close-btn"
+                onclick="closeModal('loginModal')"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                كلمة المرور
+            </label>
+
+            <input
+                type="password"
+                id="passwordInput"
+                class="form-control"
+                placeholder="أدخل كلمة المرور"
+                onkeydown="
+                    if(event.key==='Enter') login()
+                "
+            >
+
+            <div
+                class="error-message"
+                id="loginError"
+            >
+                كلمة المرور غير صحيحة.
+            </div>
+
+        </div>
+
+        <div class="modal-actions">
+
+            <button
+                class="btn"
+                onclick="closeModal('loginModal')"
+            >
+                إلغاء
+            </button>
+
+            <button
+                class="btn btn-gold"
+                onclick="login()"
+            >
+                دخول
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ADD PROJECT -->
+
+<div class="modal" id="projectModal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+
+            <h2>
+                إضافة مشروع جديد
+            </h2>
+
+            <button
+                class="close-btn"
+                onclick="closeModal('projectModal')"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                القسم
+            </label>
+
+            <select
+                id="projectCategory"
+                class="form-control"
+            >
+
+                <option value="residential">
+                    سكني
+                </option>
+
+                <option value="facades">
+                    واجهات ومداخل
+                </option>
+
+                <option value="furniture">
+                    بلان فرش
+                </option>
+
+                <option value="realestate">
+                    بلان تسويق عقاري
+                </option>
+
+                <option value="shopdrawing">
+                    شوب درونج
+                </option>
+
+                <option value="dressing">دريسنج</option>
+                <option value="kitchens">مطابخ</option>
+                <option value="admin">إداري</option>
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                اسم المشروع
+            </label>
+
+            <input
+                type="text"
+                id="projectTitle"
+                class="form-control"
+                placeholder="مثال: فيلا التجمع"
+            >
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                وصف المشروع
+            </label>
+
+            <textarea
+                id="projectDescription"
+                class="form-control"
+                placeholder="اكتب وصفًا مختصرًا للمشروع..."
+            ></textarea>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                صور المشروع — يمكنك اختيار أكثر من صورة
+            </label>
+
+            <input
+                type="file"
+                id="projectImages"
+                class="form-control file-input"
+                accept="image/*"
+                multiple
+                onchange="previewImages(event)"
+            >
+
+            <div
+                class="image-preview-grid"
+                id="imagePreviewGrid"
+            ></div>
+
+        </div>
+
+        <div class="modal-actions">
+
+            <button
+                class="btn"
+                onclick="closeModal('projectModal')"
+            >
+                إلغاء
+            </button>
+
+            <button
+                class="btn btn-gold"
+                id="addProjectButton"
+                onclick="addProject()"
+            >
+                إضافة المشروع
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- GALLERY -->
+
+<div
+    class="gallery-modal"
+    id="galleryModal"
+>
+
+    <div class="gallery-header">
+
+        <div class="gallery-title-area">
+
+            <div
+                class="gallery-title"
+                id="galleryTitle"
+            ></div>
+
+            <div
+                class="gallery-category"
+                id="galleryCategory"
+            ></div>
+
+        </div>
+
+        <button
+            class="gallery-close"
+            onclick="closeGallery()"
+        >
+            ×
+        </button>
+
+    </div>
+
+    <div class="gallery-main">
+
+        <button
+            class="gallery-arrow gallery-prev"
+            onclick="previousImage()"
+        >
+            →
+        </button>
+
+        <img
+            class="gallery-image"
+            id="galleryImage"
+            alt=""
+        >
+
+        <button
+            class="gallery-arrow gallery-next"
+            onclick="nextImage()"
+        >
+            ←
+        </button>
+
+        <div
+            class="gallery-counter"
+            id="galleryCounter"
+        ></div>
+
+    </div>
+
+    <div
+        class="gallery-bottom"
+        id="galleryThumbs"
+    ></div>
+
+</div>
+
+
+<!-- ADMIN BAR -->
+
+<div
+    class="admin-bar"
+    id="adminBar"
+>
+
+    <div class="admin-label">
+        ● وضع التعديل مفعل
+    </div>
+
+    <button
+        class="btn btn-gold"
+        onclick="openProjectModal()"
+    >
+        + إضافة مشروع
+    </button>
+
+    <button
+        class="btn"
+        onclick="logout()"
+    >
+        خروج
+    </button>
+
+</div>
+
+
+<!-- TOAST -->
+
+<div
+    class="toast"
+    id="toast"
+></div>
+
+
+<!-- LOADING -->
+
+<div
+    class="loading-overlay"
+    id="loadingOverlay"
+>
+
+    <div class="loading-box">
+
+        <div class="loading-spinner"></div>
+
+        <div id="loadingText">
+            جاري التحميل...
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   SUPABASE CONFIGURATION
+========================================================= */
+
+/*
+    ضع بيانات مشروع Supabase هنا.
+
+    SUPABASE_URL:
+    من:
+    Supabase Dashboard
+    → Project Settings
+    → API
+
+    SUPABASE_ANON_KEY:
+    استخدم publishable/anon key فقط.
+
+    لا تضع service_role key هنا.
+*/
+
+const SUPABASE_URL =
+    "ضع_رابط_مشروعك_هنا";
+
+const SUPABASE_ANON_KEY =
+    "ضع_مفتاح_المشروع_هنا";
+
+
+/* اسم Storage Bucket */
+
+const STORAGE_BUCKET =
+    "project-images";
+
+
+/* إنشاء Supabase Client */
+
+let supabaseClient = null;
+try {
+    if (!SUPABASE_URL.includes("ضع_")) {
+        supabaseClient =
+            window.supabase.createClient(
+                SUPABASE_URL,
+                SUPABASE_ANON_KEY
+            );
+    }
+} catch (e) { console.warn(e); }
+
+
+/* =========================================================
+   SETTINGS
+========================================================= */
+
+/* كلمة مرور الأدمن: غيّرها من هنا */
+const PASSWORD_HASH = "df1dff3288bcf14e4d64f88201baec5e91a1a1c510ad5c29056b165fbc109011";
+async function sha256Hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("");}
+
+/* =========================================================
+   مشاريع ثابتة (روابط صور مباشرة)
+   لإضافة مشروع: انسخ كتلة واحدة وغيّر البيانات.
+   category: residential | facades | furniture | realestate |
+             shopdrawing | dressing | kitchens | admin
+========================================================= */
+const STATIC_PROJECTS = [
+    {
+        "id": "static-1",
+        "category": "furniture",
+        "title": "بلان فرش - شقق سكنية",
+        "description": "أربع مساقط أفقية مفروشة لشقق سكنية بتوزيع الغرف والأثاث.",
+        "images": [
+            "https://i.postimg.cc/RCtwyRQt/lqtt-shasht-2026-08-15-181404.png",
+            "https://i.postimg.cc/RZSf3zrc/lqtt-shasht-2026-08-15-181431.png",
+            "https://i.postimg.cc/8PBMPzYv/lqtt-shasht-2026-08-15-181438.png",
+            "https://i.postimg.cc/Fsg3sH6c/lqtt-shasht-2026-08-15-181448.png"
+        ]
+    },
+    {
+        "id": "static-2",
+        "category": "residential",
+        "title": "شقة سكنية - ريسبشن وغرف نوم",
+        "description": "ريسبشن وسفرة وغرف نوم بألوان البيج والخشب مع إضاءة مخفية وتفاصيل جبس.",
+        "images": [
+            "https://i.postimg.cc/s2w4hVkN/Drawin-Unnamed-20260731-195624.jpg",
+            "https://i.postimg.cc/90qdKyr6/Drawin-Unnamed-20260731-195638.jpg",
+            "https://i.postimg.cc/T3c4tX8K/Drawin-Unnamed-20260731-195732.jpg",
+            "https://i.postimg.cc/cLWz7Lzt/Drawin-Unnamed-20260731-195718.jpg",
+            "https://i.postimg.cc/Gp7S1Jmb/Drawin-Unnamed-20260731-195745.jpg",
+            "https://i.postimg.cc/t4d59d21/Drawin-Bedroom-20260731-201629.jpg",
+            "https://i.postimg.cc/kgPsrYNZ/Drawin-Bedroom-20260731-201252.jpg",
+            "https://i.postimg.cc/L8kTmkN5/Drawin-Bedroom-20260731-201411.jpg",
+            "https://i.postimg.cc/mDgVXc3k/Rectangle-Room-2-Unnamed-20260725-172613.jpg",
+            "https://i.postimg.cc/yxJjKwbB/Rectangle-Room-2-Unnamed-20260725-172909.jpg",
+            "https://i.postimg.cc/bv8mnVsx/Rectangle-Room-2-Unnamed-20260725-171644.jpg",
+            "https://i.postimg.cc/zBGptLw1/Rectangle-Room-2-Unnamed-20260725-171647.jpg"
+        ]
+    },
+    {
+        "id": "static-3",
+        "category": "furniture",
+        "title": "بلان فرش - مكتب إداري",
+        "description": "مسقط أفقي مفروش لمكتب إداري بغرف اجتماعات وإدارة.",
+        "images": [
+            "https://i.postimg.cc/hPbTPtYj/lqtt-shasht-2026-08-28-125408.png"
+        ]
+    },
+    {
+        "id": "static-4",
+        "category": "residential",
+        "title": "شقة سكنية - ريسبشن مع فاصل خشبي",
+        "description": "سفرة وريسبشن بتوزيع مفتوح وفاصل خشبي وزجاجي وكنب بألوان ترابية.",
+        "images": [
+            "https://i.postimg.cc/LXwm8NPv/Rectangle-Room-2-Unnamed-20260902-175523.jpg",
+            "https://i.postimg.cc/bJszPKZX/Rectangle-Room-2-Unnamed-20260902-180306.jpg",
+            "https://i.postimg.cc/Jz575Nfv/Gemini-Generated-Image-7y96ps7y96ps7y96.jpg",
+            "https://i.postimg.cc/3RV3xnG2/Rectangle-Room-2-Unnamed-20260902-175611.jpg",
+            "https://i.postimg.cc/vBcQypcX/Rectangle-Room-2-Unnamed-20260902-180258.jpg",
+            "https://i.postimg.cc/JnG189GF/Rectangle-Room-2-Unnamed-20260902-175730.jpg",
+            "https://i.postimg.cc/k4BnCk23/Rectangle-Room-2-Unnamed-20260902-175751.jpg"
+        ]
+    },
+    {
+        "id": "static-5",
+        "category": "residential",
+        "title": "ريسبشن واسع بكنبة ركنة",
+        "description": "ريسبشن كبير بإضاءة سقف مخفية وتفاصيل جدران كلاسيكية وكنب مودرن.",
+        "images": [
+            "https://i.postimg.cc/05hdJyby/Rectangle-Room-2-Unnamed-20261017-212409.jpg",
+            "https://i.postimg.cc/4nCd4M4m/Rectangle-Room-2-Unnamed-20261017-212426.jpg",
+            "https://i.postimg.cc/P5XHbhRR/Rectangle-Room-2-Unnamed-20261017-225147.jpg",
+            "https://i.postimg.cc/1zbbdZvs/Rectangle-Room-2-Unnamed-20261017-212505.jpg",
+            "https://i.postimg.cc/xdXWgdyW/Rectangle-Room-2-Unnamed-20261017-212523.jpg",
+            "https://i.postimg.cc/fRR4tC3L/Rectangle-Room-2-Unnamed-20261017-225140.jpg"
+        ]
+    },
+    {
+        "id": "static-6",
+        "category": "realestate",
+        "title": "بلان تسويق عقاري",
+        "description": "مساقط ملونة بأسلوب العرض التسويقي لوحدات سكنية بمساحات مختلفة.",
+        "images": [
+            "https://i.postimg.cc/jdgNJFsj/ai-image-1(13)-Copy.jpg",
+            "https://i.postimg.cc/ncR7QPHF/ai-image-1(15).jpg",
+            "https://i.postimg.cc/Hxg7gGtf/ai-image-1(2).jpg",
+            "https://i.postimg.cc/Zq3y2Y6h/ai-image-1(3).jpg",
+            "https://i.postimg.cc/NjZHd29P/ai-image-1(4).jpg",
+            "https://i.postimg.cc/BnjF5B6T/ai-image-1(6).jpg",
+            "https://i.postimg.cc/y8DRhydF/ai-image-1(7)-Copy.jpg"
+        ]
+    },
+    {
+        "id": "static-7",
+        "category": "residential",
+        "title": "غرف نوم أطفال وماستر",
+        "description": "غرف نوم بخزائن ومكاتب ودواليب بألوان هادئة وتفاصيل خشب.",
+        "images": [
+            "https://i.postimg.cc/28YPFsCZ/Rectangle-Room-2-Unnamed-20260922-225253.jpg",
+            "https://i.postimg.cc/R0W8Z9LH/Rectangle-Room-2-Unnamed-20260922-224601.jpg",
+            "https://i.postimg.cc/CKRtxYs8/Rectangle-Room-2-Unnamed-20260922-224557.jpg",
+            "https://i.postimg.cc/QMFPdsJk/Rectangle-Room-2-Copy-Unnamed-20260922-213820.jpg",
+            "https://i.postimg.cc/q7WFtYm0/Rectangle-Room-2-Copy-Unnamed-20260922-213809.jpg",
+            "https://i.postimg.cc/JhSFygT8/Rectangle-Room-2-Copy-Unnamed-20260922-213756.jpg",
+            "https://i.postimg.cc/BvjynsBD/Rectangle-Room-2-Copy-Unnamed-20260922-215006.jpg"
+        ]
+    },
+    {
+        "id": "static-8",
+        "category": "residential",
+        "title": "ريسبشن وسفرة بخشب",
+        "description": "ريسبشن وسفرة بوحدة تلفزيون خشبية وفاصل شرائح وإضاءة دافئة.",
+        "images": [
+            "https://i.postimg.cc/y8HdwwbK/Rectangle-Room-2-Unnamed-20261017-225910.jpg",
+            "https://i.postimg.cc/x12CWWFB/Rectangle-Room-2-Unnamed-20261017-225859.jpg",
+            "https://i.postimg.cc/52S01nh1/Rectangle-Room-2-Unnamed-20261017-225836.jpg",
+            "https://i.postimg.cc/q7ZpMYQF/Rectangle-Room-2-Unnamed-20261017-225815.jpg",
+            "https://i.postimg.cc/3Rs72vsS/Rectangle-Room-2-Unnamed-20261017-225800.jpg"
+        ]
+    },
+    {
+        "id": "static-9",
+        "category": "shopdrawing",
+        "title": "شوب درونج - تفاصيل حوائط",
+        "description": "رسومات تنفيذية بالمقاسات والخامات (دهانات وخشب وورق حائط) لحوائط الغرف.",
+        "images": [
+            "https://i.postimg.cc/GmhgJVw4/lqtt-shasht-2026-09-25-113539.png",
+            "https://i.postimg.cc/rp7hTpdQ/lqtt-shasht-2026-09-25-113444.png",
+            "https://i.postimg.cc/3wzLhwyN/lqtt-shasht-2026-09-25-120841.png",
+            "https://i.postimg.cc/jSgg8ctN/lqtt-shasht-2026-09-25-113552.png",
+            "https://i.postimg.cc/gcVM9mG2/lqtt-shasht-2026-09-25-123716.png"
+        ]
+    },
+    {
+        "id": "static-10",
+        "category": "furniture",
+        "title": "بلان فرش - جناح ماستر وحمام",
+        "description": "مسقط أفقي لجناح ماستر مع الحمام بنسختين: بالمقاسات وملونة.",
+        "images": [
+            "https://i.postimg.cc/HLtxDrPG/lqtt-shasht-2026-08-31-204655.png",
+            "https://i.postimg.cc/HxsLpTfD/lqtt-shasht-2026-09-05-135922.png"
+        ]
+    },
+    {
+        "id": "static-11",
+        "category": "admin",
+        "title": "محل بن وركن استقبال",
+        "description": "تصميم محل ومعرض بن بأرفف عرض وكاونتر وركن استقبال بكنب جلد.",
+        "images": [
+            "https://i.postimg.cc/gcZJgz0B/Rectangle-Room-2-Unnamed-20260926-064530.jpg",
+            "https://i.postimg.cc/Bngt2mvp/Rectangle-Room-2-Unnamed-20260926-064608.jpg",
+            "https://i.postimg.cc/wMLjMVPD/Rectangle-Room-2-Unnamed-20260926-064509.jpg",
+            "https://i.postimg.cc/90ZQ0pSd/Rectangle-Room-2-Unnamed-20260926-064459.jpg",
+            "https://i.postimg.cc/Y0YC03V1/Rectangle-Room-2-Unnamed-20260926-064447.jpg",
+            "https://i.postimg.cc/mZHDmLDg/Rectangle-Room-2-Unnamed-20260926-064441.jpg"
+        ]
+    },
+    {
+        "id": "static-12",
+        "category": "residential",
+        "title": "شقة سكنية - مدخل وريسبشن وغرف نوم",
+        "description": "تصميم شقة متكاملة بمدخل وسفرة وريسبشن وغرف نوم بألوان ترابية.",
+        "images": [
+            "https://i.postimg.cc/CKyWSJnH/Rectangle-Room-2-Copy-Unnamed-20260910-141347.jpg",
+            "https://i.postimg.cc/90zxGqqz/Rectangle-Room-2-Copy-Unnamed-20260910-141258.jpg",
+            "https://i.postimg.cc/vmM30KVD/Rectangle-Room-2-Copy-Unnamed-20260910-141241.jpg",
+            "https://i.postimg.cc/DzL3XR39/Rectangle-Room-2-Copy-Unnamed-20260910-141357.jpg",
+            "https://i.postimg.cc/ry36f8F6/Rectangle-Room-2-Copy-Unnamed-20260910-140413.jpg",
+            "https://i.postimg.cc/mrbKPkVt/Rectangle-Room-2-Copy-Unnamed-20260910-140305.jpg",
+            "https://i.postimg.cc/sgy3JVw2/Rectangle-Room-2-Copy-Unnamed-20260910-140301.jpg",
+            "https://i.postimg.cc/cJ45sj43/Rectangle-Room-2-Copy-Unnamed-20260910-141111.jpg",
+            "https://i.postimg.cc/zB86RBjh/Rectangle-Room-2-Copy-Unnamed-20260910-143324.jpg",
+            "https://i.postimg.cc/Wbwnhnyn/Rectangle-Room-2-Copy-Unnamed-20260910-140659.jpg",
+            "https://i.postimg.cc/8C4Q4MsY/Rectangle-Room-2-Copy-Unnamed-20260910-140418.jpg",
+            "https://i.postimg.cc/NFzQ4TCv/Rectangle-Room-2-Copy-Unnamed-20260910-140440.jpg",
+            "https://i.postimg.cc/9MHRP3R0/Rectangle-Room-2-Copy-Unnamed-20260910-140451.jpg",
+            "https://i.postimg.cc/dVBwHzxG/Rectangle-Room-2-Copy-Unnamed-20260910-140455.jpg",
+            "https://i.postimg.cc/SsmQNmYg/Rectangle-Room-2-Copy-Unnamed-20260910-140620.jpg",
+            "https://i.postimg.cc/brjxvD98/Rectangle-Room-2-Copy-Unnamed-20260910-140643.jpg"
+        ]
+    },
+    {
+        "id": "static-13",
+        "category": "residential",
+        "title": "جناح ماستر مع دريسنج وحمام",
+        "description": "غرفة نوم رئيسية وصالة جلوس ودريسنج زجاج وحمام بخشب داكن.",
+        "images": [
+            "https://i.postimg.cc/T2yJKvt8/Rectangle-Room-2-Copy-Unnamed-20260906-095844.jpg",
+            "https://i.postimg.cc/m2C3SNxN/Rectangle-Room-2-Copy-Unnamed-20260906-100035.jpg",
+            "https://i.postimg.cc/7Y01NMvd/Rectangle-Room-2-Copy-Unnamed-20260906-100127.jpg",
+            "https://i.postimg.cc/K8bPpkFV/Rectangle-Room-2-Copy-Unnamed-20260906-100133.jpg",
+            "https://i.postimg.cc/Njt6C9YZ/Rectangle-Room-2-Copy-Unnamed-20260906-100254.jpg",
+            "https://i.postimg.cc/3ryFkQnS/Rectangle-Room-2-Copy-Unnamed-20260905-223131.jpg",
+            "https://i.postimg.cc/FFfVYXDw/Rectangle-Room-2-Copy-Unnamed-20260905-223141.jpg",
+            "https://i.postimg.cc/Px7JgcDx/Rectangle-Room-2-Copy-Unnamed-20260905-223042.jpg",
+            "https://i.postimg.cc/dQ7jhc46/Rectangle-Room-2-Copy-Unnamed-20260905-223057.jpg"
+        ]
+    },
+    {
+        "id": "static-14",
+        "category": "admin",
+        "title": "مكتب شركة عقارية",
+        "description": "مكتب إدارة واستقبال وقاعة اجتماعات وانتظار بخشب وألوان هادئة.",
+        "images": [
+            "https://i.postimg.cc/02nBLP9J/0589-Living-room-20260828-123057.jpg",
+            "https://i.postimg.cc/K8ZyM08z/0589-Living-room-20260828-123123.jpg",
+            "https://i.postimg.cc/Z5Y1R0wr/0589-Living-room-20260828-123113.jpg",
+            "https://i.postimg.cc/yxFDpLRv/0589-Living-room-20260828-123133.jpg",
+            "https://i.postimg.cc/13DqY5G8/temp-18-19-49-0589-Bedroom-20260828-123228.jpg",
+            "https://i.postimg.cc/cHvYh7TP/0589-Unnamed-20260828-123219.jpg",
+            "https://i.postimg.cc/Jh2HsDmX/0589-Unnamed-20260828-123207.jpg",
+            "https://i.postimg.cc/yNdS6XqT/0589-Unnamed-20260828-123143.jpg",
+            "https://i.postimg.cc/XJPqYTfx/0589-Bedroom-20260828-124136.jpg"
+        ]
+    },
+    {
+        "id": "static-15",
+        "category": "dressing",
+        "title": "دريسنج بواجهات زجاج",
+        "description": "غرفة دريسنج بدواليب زجاجية وأرفف وإضاءة داخلية.",
+        "images": [
+            "https://i.postimg.cc/ZqmTMp0J/Rectangle-Room-2-Unnamed-20261102-235849.jpg",
+            "https://i.postimg.cc/SsvbkMSB/Rectangle-Room-2-Unnamed-20261103-213557.jpg",
+            "https://i.postimg.cc/sg7jmwjN/Rectangle-Room-2-Unnamed-20261109-180906.jpg",
+            "https://i.postimg.cc/VvvsFwvw/Rectangle-Room-2-Unnamed-20261109-180918.jpg"
+        ]
+    },
+    {
+        "id": "static-16",
+        "category": "residential",
+        "title": "شقة سكنية - سفرة وريسبشن وغرف",
+        "description": "شقة بألوان فاتحة وسفرة خشب وريسبشن وغرف نوم وتسريحة.",
+        "images": [
+            "https://i.postimg.cc/hGty3nYS/ʿmart-19-whdt-33-Unnamed-20260718-003004.jpg",
+            "https://i.postimg.cc/wML0sj12/ʿmart-19-whdt-33-Unnamed-20260718-003101.jpg",
+            "https://i.postimg.cc/ydJfsPBF/ʿmart-19-whdt-33-Unnamed-20260718-003031.jpg",
+            "https://i.postimg.cc/N0CN3VhL/ʿmart-19-whdt-33-Unnamed-20260718-003015.jpg",
+            "https://i.postimg.cc/2yh2BS1d/ʿmart-19-whdt-33-Unnamed-20260718-003046.jpg",
+            "https://i.postimg.cc/hvTp7tXr/ʿmart-19-whdt-33-Unnamed-20260718-003052.jpg",
+            "https://i.postimg.cc/bYDMhzwb/ʿmart-19-whdt-33-Bedroom-20260718-005215.jpg",
+            "https://i.postimg.cc/3R6cvqnY/ʿmart-19-whdt-33-Bedroom-20260718-004619.jpg",
+            "https://i.postimg.cc/pdc0w7N9/ʿmart-19-whdt-33-Bedroom-20260718-005543.jpg",
+            "https://i.postimg.cc/qBhYTkv6/ʿmart-19-whdt-33-Bedroom-20260718-005530.jpg"
+        ]
+    },
+    {
+        "id": "static-17",
+        "category": "shopdrawing",
+        "title": "شوب درونج - واجهات حوائط",
+        "description": "رسومات تنفيذية بالمقاسات لحوائط التلفزيون والمطبخ المفتوح والستائر.",
+        "images": [
+            "https://i.postimg.cc/BQCwFszp/lqtt-shasht-2026-09-13-141953.png",
+            "https://i.postimg.cc/kXCpDDTh/lqtt-shasht-2026-09-13-141742.png",
+            "https://i.postimg.cc/SN4vjjgn/lqtt-shasht-2026-09-13-141707.png",
+            "https://i.postimg.cc/NF6CpwjF/lqtt-shasht-2026-09-13-141632.png"
+        ]
+    },
+    {
+        "id": "static-18",
+        "category": "furniture",
+        "title": "بلان فرش - كافيه",
+        "description": "مسقط أفقي مفروش لكافيه بترتيب الطاولات والكاونتر والحمامات.",
+        "images": [
+            "https://i.postimg.cc/ZYXyLyGv/lqtt-shasht-2026-05-25-023332.png"
+        ]
+    },
+    {
+        "id": "static-19",
+        "category": "admin",
+        "title": "كافيه Fenjan",
+        "description": "كافيه بكاونتر أسود وحوائط خشب وشرائح ولوجو وإضاءة نيون.",
+        "images": [
+            "https://i.postimg.cc/R026XGjy/photo-7-2026-05-26-21-58-00.jpg",
+            "https://i.postimg.cc/0Qm63Dv2/photo-18-2026-05-26-21-58-00.jpg",
+            "https://i.postimg.cc/rp70QgBR/photo-16-2026-05-26-21-58-00.jpg",
+            "https://i.postimg.cc/SKH2DVwP/photo-6-2026-05-26-21-58-00.jpg",
+            "https://i.postimg.cc/8C7fRx0Q/photo-2-2026-05-26-21-59-39.jpg",
+            "https://i.postimg.cc/9fDwdsNv/photo-2-2026-05-26-21-58-00.jpg",
+            "https://i.postimg.cc/cJPgXTpN/photo-9-2026-05-26-21-58-00.jpg",
+            "https://i.postimg.cc/JhSDPKf1/photo-11-2026-05-26-21-58-00.jpg"
+        ]
+    },
+    {
+        "id": "static-20",
+        "category": "residential",
+        "title": "شقة سكنية - ستايل كلاسيك هادئ",
+        "description": "ريسبشن وسفرة بإطارات جبس وغرف نوم أطفال وماستر بألوان فاتحة.",
+        "images": [
+            "https://i.postimg.cc/rpHX9LWG/mhnds-aslam-Living-room-20260803-193150.jpg",
+            "https://i.postimg.cc/Y2Wkbjd3/mhnds-aslam-Living-room-20260803-193140.jpg",
+            "https://i.postimg.cc/pXvNCChL/mhnds-aslam-Living-room-20260803-193204.jpg",
+            "https://i.postimg.cc/L41RNhxz/mhnds-aslam-Living-room-20260803-193130.jpg",
+            "https://i.postimg.cc/ydwK7z8n/mhnds-aslam-Living-room-20260803-192417.jpg",
+            "https://i.postimg.cc/VkRznTD3/mhnds-aslam-Living-room-20260803-192200.jpg",
+            "https://i.postimg.cc/Gm2GWpbQ/mhnds-aslam-Bedroom-20260803-220835.jpg",
+            "https://i.postimg.cc/R0Jf0b6b/mhnds-aslam-Bedroom-20260803-221119.jpg",
+            "https://i.postimg.cc/25Lv5XbF/mhnds-aslam-Bedroom-20260803-231343.jpg",
+            "https://i.postimg.cc/fT5YqdQj/mhnds-aslam-Bedroom-20260803-220808.jpg",
+            "https://i.postimg.cc/Gp6FJ1wf/mhnds-aslam-Bedroom-20260803-220752.jpg"
+        ]
+    },
+    {
+        "id": "static-21",
+        "category": "admin",
+        "title": "مكتب محاماة",
+        "description": "مكتب بطابع كلاسيكي ومكتبة وكراسي جلد وتفاصيل خطوط عربية.",
+        "images": [
+            "https://i.postimg.cc/0QrvMf65/Rectangle-Room-2-Unnamed-20260926-064555.jpg",
+            "https://i.postimg.cc/k4DC6cVJ/Rectangle-Room-2-Unnamed-20260926-064922.jpg",
+            "https://i.postimg.cc/CxHSWdy9/Rectangle-Room-2-Unnamed-20260926-064929.jpg",
+            "https://i.postimg.cc/B6t3Lg80/Rectangle-Room-2-Unnamed-20260926-064912.jpg"
+        ]
+    },
+    {
+        "id": "static-22",
+        "category": "furniture",
+        "title": "بلان فرش - شقة سكنية",
+        "description": "مسقط أفقي مفروش لشقة بغرف نوم ومطبخ وصالة.",
+        "images": [
+            "https://i.postimg.cc/mgLMcGx5/lqtt-shasht-2026-09-10-144258.png"
+        ]
+    },
+    {
+        "id": "static-23",
+        "category": "furniture",
+        "title": "بلان فرش - غرفتا نوم",
+        "description": "مسقط تفصيلي بالمقاسات لغرفتين.",
+        "images": [
+            "https://i.postimg.cc/28xXWmtM/lqtt-shasht-2026-09-21-205431.png"
+        ]
+    },
+    {
+        "id": "static-24",
+        "category": "furniture",
+        "title": "بلان فرش - شقة بنسختين",
+        "description": "مسقط مفروش بالمقاسات ونسخة ملونة لنفس الشقة.",
+        "images": [
+            "https://i.postimg.cc/D00dbkbn/lqtt-shasht-2026-04-30-191153.png",
+            "https://i.postimg.cc/XqPKfHwV/lqtt-shasht-2026-04-30-191736.png"
+        ]
+    }
+    ,{
+        "id": "static-f5",
+        "category": "facades",
+        "title": "واجهة عمارة سكنية متعددة الأدوار",
+        "description": "واجهة عمارة سكنية بدرجات الأصفر والرمادي الغامق مع بلكونات ومحلات في الدور الأرضي.",
+        "images": [
+                "https://i.postimg.cc/vZKKYs9P/Unnamed-Project-Architecture-20260724-204805.jpg",
+                "https://i.postimg.cc/Vkhhf8Mj/Unnamed-Project-Architecture-Beautify-20260724-205131.jpg"
+        ]
+    }
+    ,{
+        "id": "static-f15",
+        "category": "facades",
+        "title": "واجهات عمارة سكنية - إضاءة ليلية",
+        "description": "ثلاث لقطات ليلية لعمارة سكنية بتفاصيل إضاءة دافئة وبلكونات ومحلات.",
+        "images": [
+                "https://i.postimg.cc/1zS9jwXv/Twilight-Modern-Apartment-Elegance.png",
+                "https://i.postimg.cc/59s6Q7y2/temp-22-41-38-Twilight-Apartment-Building-with-Shops.png",
+                "https://i.postimg.cc/RV3V6v2b/Warmly-Lit-Modern-Apartment-at-Dusk.png"
+        ]
+    }
+    ,{
+        "id": "static-f21",
+        "category": "facades",
+        "title": "واجهة ومدخل عمارة سكنية",
+        "description": "ثلاث واجهات لعمارة بأبراج ضيقة، مع مدخل زجاج وردهة بالرخام والإضاءة والكنبة.",
+        "images": [
+                "https://i.postimg.cc/DzXDtMbw/135.png",
+                "https://i.postimg.cc/y85tpHxQ/035.png",
+                "https://i.postimg.cc/gJy70Lsp/temp-14-3-8-Gemini-Generated-Image-fbr544fbr544fbr5.jpg",
+                "https://i.postimg.cc/y6gJ2hL2/wajht-tnta-Outdoors-20260923-200300.jpg",
+                "https://i.postimg.cc/jSXCyMjx/wajht-tnta-Unnamed-20260922-235708.jpg",
+                "https://i.postimg.cc/KY8jftK7/wajht-tnta-Unnamed-20260922-235652.jpg",
+                "https://i.postimg.cc/7ZDfCFwK/wajht-tnta-Unnamed-20260923-200159.jpg",
+                "https://i.postimg.cc/t457FBgR/wajht-tnta-Unnamed-20260923-200208.jpg"
+        ]
+    }
+    ,{
+        "id": "static-f24",
+        "category": "facades",
+        "title": "واجهات عمارة سكنية بنية",
+        "description": "ثلاث واجهات لعمارة سكنية بألوان البني والبيج وبلكونات وجراجات في الدور الأرضي.",
+        "images": [
+                "https://i.postimg.cc/mkYjVv5n/temp-18-27-57-Warmly-Lit-Modern-Apartment-Exterior.png",
+                "https://i.postimg.cc/kGvNWxVG/temp-18-37-19-Gemini-Generated-Image-9sprdq9sprdq9spr.jpg",
+                "https://i.postimg.cc/FzVb0jfh/temp-18-52-10-Gemini-Generated-Image-4pk5sd4pk5sd4pk5.jpg"
+        ]
+    }
+    ,{
+        "id": "static-f27",
+        "category": "facades",
+        "title": "واجهة ومداخل عمارة",
+        "description": "واجهة عمارة سكنية صغيرة مع ردهات مدخل بالرخام والزجاج والمصعد.",
+        "images": [
+                "https://i.postimg.cc/6QpLDHbL/Unnamed-Project-Copy22-Architecture-Beautify-20260807-175433.jpg",
+                "https://i.postimg.cc/fRKfq4CR/Rectangle-Room-2-Unnamed-20260808-172317.jpg",
+                "https://i.postimg.cc/mgRSSZQv/Rectangle-Room-2-Unnamed-20260808-162136.jpg",
+                "https://i.postimg.cc/wjHkkxXY/Rectangle-Room-2-Unnamed-20260808-162142.jpg",
+                "https://i.postimg.cc/T2LQd4dg/Rectangle-Room-2-Unnamed-20260808-162120.jpg"
+        ]
+    }
+];
+
+
+/* =========================================================
+   CATEGORIES
+========================================================= */
+
+const categories = {
+
+    residential: {
+        title: "سكني",
+        badge: "RESIDENTIAL"
+    },
+
+    facades: {
+        title: "واجهات ومداخل",
+        badge: "FACADES"
+    },
+
+    furniture: {
+        title: "بلان فرش",
+        badge: "FURNITURE PLAN"
+    },
+
+    realestate: {
+        title: "بلان تسويق عقاري",
+        badge: "REAL ESTATE"
+    },
+
+    shopdrawing: {
+        title: "شوب درونج",
+        badge: "SHOP DRAWING"
+    },
+
+    dressing: {
+        title: "دريسنج",
+        badge: "DRESSING"
+    },
+
+    kitchens: {
+        title: "مطابخ",
+        badge: "KITCHENS"
+    },
+
+    admin: {
+        title: "إداري",
+        badge: "ADMINISTRATIVE"
+    }
+
+};
+
+
+/* =========================================================
+   PROJECT DATA
+========================================================= */
+
+let projects = [];
+
+
+/* =========================================================
+   SUPABASE CONNECTION CHECK
+========================================================= */
+
+function isSupabaseConfigured() {
+
+    return (
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        !SUPABASE_URL.includes("ضع_") &&
+        !SUPABASE_ANON_KEY.includes("ضع_")
+    );
+
+}
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+function showLoading(text = "جاري التحميل...") {
+
+    document
+        .getElementById("loadingText")
+        .textContent = text;
+
+    document
+        .getElementById("loadingOverlay")
+        .classList.add("active");
+
+}
+
+
+function hideLoading() {
+
+    document
+        .getElementById("loadingOverlay")
+        .classList.remove("active");
+
+}
+
+
+/* =========================================================
+   LOAD PROJECTS FROM SUPABASE
+========================================================= */
+
+async function loadProjects() {
+
+    if (!isSupabaseConfigured() || !supabaseClient) {
+
+        hideLoading();
+
+        projects = STATIC_PROJECTS.slice();
+
+        renderProjects();
+
+        return;
+
+    }
+
+
+    showLoading(
+        "جاري تحميل المشاريع..."
+    );
+
+
+    try {
+
+        const {
+            data,
+            error
+        } =
+            await supabaseClient
+                .from("projects")
+                .select("*")
+                .order(
+                    "created_at",
+                    {
+                        ascending: false
+                    }
+                );
+
+
+        if (error) {
+
+            console.error(
+                "Supabase Load Error:",
+                error
+            );
+
+            throw error;
+
+        }
+
+
+        projects =
+            (data || []).map(project => ({
+
+                id:
+                    project.id,
+
+                category:
+                    project.category,
+
+                title:
+                    project.title,
+
+                description:
+                    project.description,
+
+                images:
+                    Array.isArray(
+                        project.images
+                    )
+                        ? project.images
+                        : []
+
+            }));
+
+
+        projects = STATIC_PROJECTS.concat(projects);
+
+        renderProjects();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        showToast(
+            "تعذر تحميل المشاريع من قاعدة البيانات."
+        );
+
+    }
+
+    finally {
+
+        hideLoading();
+
+    }
+
+}
+
+
+/* =========================================================
+   ESCAPE HTML
+========================================================= */
+
+function escapeHtml(text) {
+
+    if (!text) return "";
+
+    return String(text)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+
+}
+
+
+/* =========================================================
+   RENDER PROJECTS
+========================================================= */
+
+function renderProjects() {
+
+    Object.keys(categories).forEach(category => {
+
+        const grid =
+            document.getElementById(
+                "grid-" + category
+            );
+
+        if (!grid) return;
+
+        grid.innerHTML = "";
+
+
+        const categoryProjects =
+            projects.filter(
+                project =>
+                    project.category === category
+            );
+
+
+        if (
+            categoryProjects.length === 0
+        ) {
+
+            const empty =
+                document.createElement(
+                    "div"
+                );
+
+            empty.className =
+                "empty-category";
+
+            empty.innerHTML = `
+
+                <div>
+
+                    <strong>
+                        لا توجد مشاريع حاليًا
+                    </strong>
+
+                    <span>
+                        ${
+                            document.body.classList.contains(
+                                "admin-mode"
+                            )
+                                ? "استخدم زر إضافة مشروع لإضافة أول مشروع."
+                                : "سيتم عرض المشاريع هنا عند إضافتها."
+                        }
+                    </span>
+
+                </div>
+
+            `;
+
+            grid.appendChild(empty);
+
+        }
+
+
+        categoryProjects.forEach(
+            project => {
+
+                const card =
+                    document.createElement(
+                        "article"
+                    );
+
+                card.className =
+                    "project-card";
+
+
+                card.onclick =
+                    function(event) {
+
+                        if (
+                            event.target.closest(
+                                ".delete-project"
+                            )
+                        ) {
+                            return;
+                        }
+
+                        openGallery(
+                            project.id
+                        );
+
+                    };
+
+
+                const firstImage =
+                    project.images &&
+                    project.images.length
+                        ? project.images[0]
+                        : "";
+
+
+                const imageCount =
+                    project.images
+                        ? project.images.length
+                        : 0;
+
+
+                card.innerHTML = `
+
+                    <button
+                        style="${String(project.id).startsWith('static-')?'display:none':''}"
+                        class="delete-project"
+                        title="حذف المشروع"
+                        onclick="
+                            event.stopPropagation();
+                            deleteProject('${project.id}')
+                        "
+                    >
+                        ×
+                    </button>
+
+                    <div class="project-image">
+
+                        <img
+                            src="${firstImage}"
+                            alt="${escapeHtml(project.title)}"
+                            loading="lazy"
+                        >
+
+                        <div class="project-badge">
+                            ${categories[category].badge}
+                        </div>
+
+                        <div class="photo-count">
+                            📷 ${imageCount} صور
+                        </div>
+
+                    </div>
+
+                    <div class="project-info">
+
+                        <h3>
+                            ${escapeHtml(project.title)}
+                        </h3>
+
+                        <p>
+                            ${escapeHtml(project.description)}
+                        </p>
+
+                        <div class="project-footer">
+
+                            <span class="project-category">
+                                ${categories[category].title}
+                            </span>
+
+                            <span class="project-arrow">
+                                ←
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+
+                grid.appendChild(card);
+
+            }
+        );
+
+
+        const addCard =
+            document.createElement("div");
+
+        addCard.className =
+            "add-project-card";
+
+        addCard.onclick =
+            openProjectModal;
+
+        addCard.innerHTML = `
+
+            <div class="add-inner">
+
+                <div class="add-icon">
+                    +
+                </div>
+
+                <strong>
+                    إضافة مشروع
+                </strong>
+
+                <div>
+                    إضافة مشروع جديد لهذا القسم
+                </div>
+
+            </div>
+
+        `;
+
+        grid.appendChild(addCard);
+
+    });
+
+}
+
+
+/* =========================================================
+   LOGIN
+========================================================= */
+
+function openLogin() {
+
+    document
+        .getElementById("loginModal")
+        .classList.add("active");
+
+    document
+        .getElementById("passwordInput")
+        .focus();
+
+}
+
+
+async function login() {
+
+    const password =
+        document
+            .getElementById(
+                "passwordInput"
+            )
+            .value;
+
+    const error =
+        document.getElementById(
+            "loginError"
+        );
+
+
+    if ((await sha256Hex(password)) === PASSWORD_HASH) {
+
+        document.body.classList.add(
+            "admin-mode"
+        );
+
+        document
+            .getElementById("adminBar")
+            .classList.add("active");
+
+        closeModal("loginModal");
+
+        document
+            .getElementById("passwordInput")
+            .value = "";
+
+        error.style.display =
+            "none";
+
+        renderProjects();
+
+        showToast(
+            "تم تفعيل وضع التعديل"
+        );
+
+    }
+
+    else {
+
+        error.style.display =
+            "block";
+
+    }
+
+}
+
+
+function logout() {
+
+    document.body.classList.remove(
+        "admin-mode"
+    );
+
+    document
+        .getElementById("adminBar")
+        .classList.remove("active");
+
+    renderProjects();
+
+    showToast(
+        "تم الخروج من وضع التعديل"
+    );
+
+}
+
+
+/* =========================================================
+   MODALS
+========================================================= */
+
+function closeModal(id) {
+
+    document
+        .getElementById(id)
+        .classList.remove("active");
+
+}
+
+
+function openProjectModal() {
+
+    if (
+        !document.body.classList.contains(
+            "admin-mode"
+        )
+    ) {
+
+        openLogin();
+
+        return;
+
+    }
+
+
+    document
+        .getElementById("projectModal")
+        .classList.add("active");
+
+}
+
+
+/* =========================================================
+   IMAGE PREVIEW
+========================================================= */
+
+function previewImages(event) {
+
+    const files =
+        Array.from(
+            event.target.files
+        );
+
+    const previewGrid =
+        document.getElementById(
+            "imagePreviewGrid"
+        );
+
+
+    previewGrid.innerHTML = "";
+
+
+    files.forEach(file => {
+
+        if (
+            !file.type.startsWith(
+                "image/"
+            )
+        ) {
+            return;
+        }
+
+
+        const reader =
+            new FileReader();
+
+
+        reader.onload =
+            function(e) {
+
+                const item =
+                    document.createElement(
+                        "div"
+                    );
+
+                item.className =
+                    "preview-item";
+
+                item.innerHTML = `
+
+                    <img
+                        src="${e.target.result}"
+                        alt="Preview"
+                    >
+
+                `;
+
+                previewGrid.appendChild(
+                    item
+                );
+
+            };
+
+
+        reader.readAsDataURL(file);
+
+    });
+
+}
+
+
+/* =========================================================
+   SAFE FILE NAME
+========================================================= */
+
+function safeFileName(
+    fileName
+) {
+
+    const extension =
+        fileName.includes(".")
+            ? fileName
+                .split(".")
+                .pop()
+                .toLowerCase()
+            : "jpg";
+
+
+    return (
+        Date.now() +
+        "-" +
+        Math.random()
+            .toString(36)
+            .substring(2,10) +
+        "." +
+        extension
+    );
+
+}
+
+
+/* =========================================================
+   UPLOAD IMAGE TO SUPABASE STORAGE
+========================================================= */
+
+async function uploadImage(
+    file,
+    projectId
+) {
+
+    const fileName =
+        safeFileName(
+            file.name
+        );
+
+
+    const filePath =
+        projectId +
+        "/" +
+        fileName;
+
+
+    const {
+        data,
+        error
+    } =
+        await supabaseClient
+            .storage
+            .from(STORAGE_BUCKET)
+            .upload(
+                filePath,
+                file,
+                {
+                    cacheControl:
+                        "31536000",
+                    contentType:
+                        file.type,
+                    upsert:
+                        false
+                }
+            );
+
+
+    if (error) {
+
+        console.error(
+            "Upload error:",
+            error
+        );
+
+        throw error;
+
+    }
+
+
+    const {
+        data:
+            publicData
+    } =
+        supabaseClient
+            .storage
+            .from(STORAGE_BUCKET)
+            .getPublicUrl(
+                data.path
+            );
+
+
+    return {
+        path:
+            data.path,
+
+        url:
+            publicData.publicUrl
+    };
+
+}
+
+
+/* =========================================================
+   ADD PROJECT
+========================================================= */
+
+async function addProject() {
+
+    if (
+        !isSupabaseConfigured()
+    ) {
+
+        showToast(
+            "أدخل بيانات Supabase أولاً."
+        );
+
+        return;
+
+    }
+
+
+    const category =
+        document
+            .getElementById(
+                "projectCategory"
+            )
+            .value;
+
+
+    const title =
+        document
+            .getElementById(
+                "projectTitle"
+            )
+            .value
+            .trim();
+
+
+    const description =
+        document
+            .getElementById(
+                "projectDescription"
+            )
+            .value
+            .trim();
+
+
+    const imageInput =
+        document.getElementById(
+            "projectImages"
+        );
+
+
+    const files =
+        Array.from(
+            imageInput.files
+        );
+
+
+    if (!title) {
+
+        showToast(
+            "اكتب اسم المشروع أولاً."
+        );
+
+        return;
+
+    }
+
+
+    if (!description) {
+
+        showToast(
+            "اكتب وصف المشروع."
+        );
+
+        return;
+
+    }
+
+
+    if (!files.length) {
+
+        showToast(
+            "اختر صورة واحدة على الأقل."
+        );
+
+        return;
+
+    }
+
+
+    const validFiles =
+        files.filter(
+            file =>
+                file.type.startsWith(
+                    "image/"
+                )
+        );
+
+
+    if (!validFiles.length) {
+
+        showToast(
+            "الملفات المختارة ليست صورًا."
+        );
+
+        return;
+
+    }
+
+
+    const projectId =
+        "project-" +
+        Date.now() +
+        "-" +
+        Math.random()
+            .toString(36)
+            .substring(2,8);
+
+
+    const button =
+        document.getElementById(
+            "addProjectButton"
+        );
+
+
+    button.disabled =
+        true;
+
+    button.textContent =
+        "جاري الرفع...";
+
+
+    showLoading(
+        "جاري رفع صور المشروع..."
+    );
+
+
+    const uploadedPaths = [];
+
+
+    try {
+
+        const uploadedImages = [];
+
+
+        for (
+            let i = 0;
+            i < validFiles.length;
+            i++
+        ) {
+
+            document.getElementById(
+                "loadingText"
+            ).textContent =
+                `جاري رفع الصورة ${
+                    i + 1
+                } من ${
+                    validFiles.length
+                }...`;
+
+
+            const uploaded =
+                await uploadImage(
+                    validFiles[i],
+                    projectId
+                );
+
+
+            uploadedImages.push(
+                uploaded.url
+            );
+
+            uploadedPaths.push(
+                uploaded.path
+            );
+
+        }
+
+
+        document.getElementById(
+            "loadingText"
+        ).textContent =
+            "جاري حفظ بيانات المشروع...";
+
+
+        const {
+            error
+        } =
+            await supabaseClient
+                .from("projects")
+                .insert({
+
+                    id:
+                        projectId,
+
+                    category:
+                        category,
+
+                    title:
+                        title,
+
+                    description:
+                        description,
+
+                    images:
+                        uploadedImages
+
+                });
+
+
+        if (error) {
+
+            throw error;
+
+        }
+
+
+        projects.unshift({
+
+            id:
+                projectId,
+
+            category:
+                category,
+
+            title:
+                title,
+
+            description:
+                description,
+
+            images:
+                uploadedImages
+
+        });
+
+
+        renderProjects();
+
+        closeModal(
+            "projectModal"
+        );
+
+        resetProjectForm();
+
+
+        showToast(
+            `تم حفظ المشروع ورفع ${uploadedImages.length} صور بنجاح.`
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Add project error:",
+            error
+        );
+
+
+        /*
+            في حالة فشل حفظ قاعدة البيانات
+            نحاول حذف الصور التي تم رفعها
+            حتى لا تبقى ملفات يتيمة.
+        */
+
+        if (
+            uploadedPaths.length
+        ) {
+
+            try {
+
+                await supabaseClient
+                    .storage
+                    .from(STORAGE_BUCKET)
+                    .remove(
+                        uploadedPaths
+                    );
+
+            }
+
+            catch (
+                cleanupError
+            ) {
+
+                console.error(
+                    cleanupError
+                );
+
+            }
+
+        }
+
+
+        showToast(
+            "حدث خطأ أثناء حفظ المشروع. راجع إعدادات Supabase."
+        );
+
+    }
+
+    finally {
+
+        button.disabled =
+            false;
+
+        button.textContent =
+            "إضافة المشروع";
+
+        hideLoading();
+
+    }
+
+}
+
+
+/* =========================================================
+   RESET FORM
+========================================================= */
+
+function resetProjectForm() {
+
+    document
+        .getElementById(
+            "projectTitle"
+        )
+        .value = "";
+
+
+    document
+        .getElementById(
+            "projectDescription"
+        )
+        .value = "";
+
+
+    document
+        .getElementById(
+            "projectImages"
+        )
+        .value = "";
+
+
+    document
+        .getElementById(
+            "imagePreviewGrid"
+        )
+        .innerHTML = "";
+
+}
+
+
+/* =========================================================
+   DELETE PROJECT
+========================================================= */
+
+async function deleteProject(id) {
+
+    if (
+        !document.body.classList.contains(
+            "admin-mode"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const project =
+        projects.find(
+            item =>
+                item.id === id
+        );
+
+
+    if (!project) return;
+
+
+    const confirmed =
+        confirm(
+            `هل تريد حذف مشروع "${project.title}" بالكامل؟`
+        );
+
+
+    if (!confirmed) return;
+
+
+    showLoading(
+        "جاري حذف المشروع..."
+    );
+
+
+    try {
+
+        /*
+            حذف سجل المشروع
+        */
+
+        const {
+            error:
+                dbError
+        } =
+            await supabaseClient
+                .from("projects")
+                .delete()
+                .eq(
+                    "id",
+                    id
+                );
+
+
+        if (dbError) {
+
+            throw dbError;
+
+        }
+
+
+        /*
+            حذف صور المشروع
+        */
+
+        if (
+            project.images &&
+            project.images.length
+        ) {
+
+            const paths =
+                project.images
+                    .map(
+                        url =>
+                            extractStoragePath(
+                                url
+                            )
+                    )
+                    .filter(Boolean);
+
+
+            if (paths.length) {
+
+                const {
+                    error:
+                        storageError
+                } =
+                    await supabaseClient
+                        .storage
+                        .from(
+                            STORAGE_BUCKET
+                        )
+                        .remove(
+                            paths
+                        );
+
+
+                if (
+                    storageError
+                ) {
+
+                    console.error(
+                        "Storage delete error:",
+                        storageError
+                    );
+
+                }
+
+            }
+
+        }
+
+
+        projects =
+            projects.filter(
+                item =>
+                    item.id !== id
+            );
+
+
+        renderProjects();
+
+
+        showToast(
+            "تم حذف المشروع والصور بنجاح."
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Delete error:",
+            error
+        );
+
+        showToast(
+            "تعذر حذف المشروع."
+        );
+
+    }
+
+    finally {
+
+        hideLoading();
+
+    }
+
+}
+
+
+/* =========================================================
+   EXTRACT STORAGE PATH
+========================================================= */
+
+function extractStoragePath(
+    url
+) {
+
+    try {
+
+        const marker =
+            `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+
+
+        const index =
+            url.indexOf(marker);
+
+
+        if (
+            index === -1
+        ) {
+
+            return null;
+
+        }
+
+
+        return decodeURIComponent(
+            url.substring(
+                index +
+                marker.length
+            )
+        );
+
+    }
+
+    catch (
+        error
+    ) {
+
+        return null;
+
+    }
+
+}
+
+
+/* =========================================================
+   GALLERY
+========================================================= */
+
+let currentGalleryProject =
+    null;
+
+let currentGalleryIndex =
+    0;
+
+
+function openGallery(
+    projectId
+) {
+
+    const project =
+        projects.find(
+            item =>
+                item.id === projectId
+        );
+
+
+    if (!project) return;
+
+
+    if (
+        !project.images ||
+        !project.images.length
+    ) {
+
+        return;
+
+    }
+
+
+    currentGalleryProject =
+        project;
+
+    currentGalleryIndex =
+        0;
+
+
+    document
+        .getElementById(
+            "galleryModal"
+        )
+        .classList.add(
+            "active"
+        );
+
+
+    document.body.style.overflow =
+        "hidden";
+
+
+    document
+        .getElementById(
+            "galleryTitle"
+        )
+        .textContent =
+        project.title;
+
+
+    document
+        .getElementById(
+            "galleryCategory"
+        )
+        .textContent =
+        categories[
+            project.category
+        ].badge;
+
+
+    renderGallery();
+
+}
+
+
+function renderGallery() {
+
+    if (
+        !currentGalleryProject
+    ) {
+
+        return;
+
+    }
+
+
+    const images =
+        currentGalleryProject.images;
+
+
+    const image =
+        images[
+            currentGalleryIndex
+        ];
+
+
+    const galleryImage =
+        document.getElementById(
+            "galleryImage"
+        );
+
+
+    galleryImage.src =
+        image;
+
+
+    galleryImage.alt =
+        currentGalleryProject.title;
+
+
+    document
+        .getElementById(
+            "galleryCounter"
+        )
+        .textContent =
+        `${currentGalleryIndex + 1} / ${images.length}`;
+
+
+    const thumbs =
+        document.getElementById(
+            "galleryThumbs"
+        );
+
+
+    thumbs.innerHTML = "";
+
+
+    images.forEach(
+        (src,index) => {
+
+            const thumb =
+                document.createElement(
+                    "div"
+                );
+
+
+            thumb.className =
+                "gallery-thumb" +
+                (
+                    index ===
+                    currentGalleryIndex
+                        ? " active"
+                        : ""
+                );
+
+
+            thumb.onclick =
+                () => {
+
+                    currentGalleryIndex =
+                        index;
+
+                    renderGallery();
+
+                };
+
+
+            thumb.innerHTML = `
+
+                <img
+                    src="${src}"
+                    alt=""
+                >
+
+            `;
+
+
+            thumbs.appendChild(
+                thumb
+            );
+
+        }
+    );
+
+}
+
+
+function nextImage() {
+
+    if (
+        !currentGalleryProject
+    ) {
+
+        return;
+
+    }
+
+
+    const length =
+        currentGalleryProject
+            .images.length;
+
+
+    currentGalleryIndex =
+        (
+            currentGalleryIndex + 1
+        ) % length;
+
+
+    renderGallery();
+
+}
+
+
+function previousImage() {
+
+    if (
+        !currentGalleryProject
+    ) {
+
+        return;
+
+    }
+
+
+    const length =
+        currentGalleryProject
+            .images.length;
+
+
+    currentGalleryIndex =
+        (
+            currentGalleryIndex -
+            1 +
+            length
+        ) % length;
+
+
+    renderGallery();
+
+}
+
+
+function closeGallery() {
+
+    document
+        .getElementById(
+            "galleryModal"
+        )
+        .classList.remove(
+            "active"
+        );
+
+
+    document.body.style.overflow =
+        "";
+
+
+    currentGalleryProject =
+        null;
+
+}
+
+
+/* =========================================================
+   KEYBOARD
+========================================================= */
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+        const gallery =
+            document.getElementById(
+                "galleryModal"
+            );
+
+
+        if (
+            !gallery.classList.contains(
+                "active"
+            )
+        ) {
+
+            return;
+
+        }
+
+
+        if (
+            event.key ===
+            "ArrowLeft"
+        ) {
+
+            nextImage();
+
+        }
+
+
+        if (
+            event.key ===
+            "ArrowRight"
+        ) {
+
+            previousImage();
+
+        }
+
+
+        if (
+            event.key ===
+            "Escape"
+        ) {
+
+            closeGallery();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   CLOSE MODALS
+========================================================= */
+
+document
+    .querySelectorAll(".modal")
+    .forEach(
+        modal => {
+
+            modal.addEventListener(
+                "click",
+                function(event) {
+
+                    if (
+                        event.target ===
+                        modal
+                    ) {
+
+                        modal.classList.remove(
+                            "active"
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+let toastTimer;
+
+
+function showToast(
+    message
+) {
+
+    const toast =
+        document.getElementById(
+            "toast"
+        );
+
+
+    toast.textContent =
+        message;
+
+
+    toast.classList.add(
+        "show"
+    );
+
+
+    clearTimeout(
+        toastTimer
+    );
+
+
+    toastTimer =
+        setTimeout(
+            () => {
+
+                toast.classList.remove(
+                    "show"
+                );
+
+            },
+            3500
+        );
+
+}
+
+
+/* =========================================================
+   YEAR
+========================================================= */
+
+document
+    .getElementById(
+        "year"
+    )
+    .textContent =
+    new Date()
+        .getFullYear();
+
+
+/* =========================================================
+   SMOOTH SCROLL
+========================================================= */
+
+document
+    .querySelectorAll(
+        'a[href^="#"]'
+    )
+    .forEach(
+        link => {
+
+            link.addEventListener(
+                "click",
+                function(event) {
+
+                    const target =
+                        document.querySelector(
+                            this.getAttribute(
+                                "href"
+                            )
+                        );
+
+
+                    if (!target) return;
+
+
+                    event.preventDefault();
+
+
+                    const headerHeight =
+                        82;
+
+
+                    const position =
+                        target
+                            .getBoundingClientRect()
+                            .top +
+                        window.scrollY -
+                        headerHeight;
+
+
+                    window.scrollTo({
+
+                        top:
+                            position,
+
+                        behavior:
+                            "smooth"
+
+                    });
+
+                }
+            );
+
+        }
+    );
+
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        renderProjects();
+
+        loadProjects();
+
+    }
+);
+
+</script>
+
+</body>
+</html>
