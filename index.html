@@ -2155,22 +2155,15 @@ textarea.form-control {
         <div class="form-group">
 
             <label>
-                صور المشروع — يمكنك اختيار أكثر من صورة
+                روابط صور المشروع: رابط مباشر لكل صورة في سطر منفصل
             </label>
 
-            <input
-                type="file"
-                id="projectImages"
-                class="form-control file-input"
-                accept="image/*"
-                multiple
-                onchange="previewImages(event)"
-            >
-
-            <div
-                class="image-preview-grid"
-                id="imagePreviewGrid"
-            ></div>
+            <textarea
+                id="projectImageLinks"
+                class="form-control"
+                rows="4"
+                placeholder="https://i.postimg.cc/xxxxx/photo.jpg"
+            ></textarea>
 
         </div>
 
@@ -2345,10 +2338,10 @@ textarea.form-control {
 */
 
 const SUPABASE_URL =
-    "ضع_رابط_مشروعك_هنا";
+    "https://vliimjhqsabwilpvvukz.supabase.co";
 
 const SUPABASE_ANON_KEY =
-    "ضع_مفتاح_المشروع_هنا";
+    "sb_publishable_a_49OoACSdZDpSrPdzvnfA_C8gxaxwE";
 
 
 /* اسم Storage Bucket */
@@ -3256,6 +3249,8 @@ async function login() {
 
         closeModal("loginModal");
 
+        window.__adminPw = password;
+
         document
             .getElementById("passwordInput")
             .value = "";
@@ -3282,6 +3277,8 @@ async function login() {
 
 
 function logout() {
+
+    window.__adminPw = "";
 
     document.body.classList.remove(
         "admin-mode"
@@ -3556,16 +3553,17 @@ async function addProject() {
             .trim();
 
 
-    const imageInput =
-        document.getElementById(
-            "projectImages"
-        );
-
-
-    const files =
-        Array.from(
-            imageInput.files
-        );
+    const links =
+        document
+            .getElementById(
+                "projectImageLinks"
+            )
+            .value
+            .split(/\r?\n/)
+            .map(s => s.trim())
+            .filter(s =>
+                /^https?:\/\//i.test(s)
+            );
 
 
     if (!title) {
@@ -3590,30 +3588,10 @@ async function addProject() {
     }
 
 
-    if (!files.length) {
+    if (!links.length) {
 
         showToast(
-            "اختر صورة واحدة على الأقل."
-        );
-
-        return;
-
-    }
-
-
-    const validFiles =
-        files.filter(
-            file =>
-                file.type.startsWith(
-                    "image/"
-                )
-        );
-
-
-    if (!validFiles.length) {
-
-        showToast(
-            "الملفات المختارة ليست صورًا."
+            "أضف رابط صورة مباشرًا واحدًا على الأقل (يبدأ بـ https)."
         );
 
         return;
@@ -3640,85 +3618,30 @@ async function addProject() {
         true;
 
     button.textContent =
-        "جاري الرفع...";
+        "جاري الحفظ...";
 
 
     showLoading(
-        "جاري رفع صور المشروع..."
+        "جاري حفظ المشروع..."
     );
-
-
-    const uploadedPaths = [];
 
 
     try {
 
-        const uploadedImages = [];
-
-
-        for (
-            let i = 0;
-            i < validFiles.length;
-            i++
-        ) {
-
-            document.getElementById(
-                "loadingText"
-            ).textContent =
-                `جاري رفع الصورة ${
-                    i + 1
-                } من ${
-                    validFiles.length
-                }...`;
-
-
-            const uploaded =
-                await uploadImage(
-                    validFiles[i],
-                    projectId
-                );
-
-
-            uploadedImages.push(
-                uploaded.url
-            );
-
-            uploadedPaths.push(
-                uploaded.path
-            );
-
-        }
-
-
-        document.getElementById(
-            "loadingText"
-        ).textContent =
-            "جاري حفظ بيانات المشروع...";
-
-
         const {
             error
         } =
-            await supabaseClient
-                .from("projects")
-                .insert({
-
-                    id:
-                        projectId,
-
-                    category:
-                        category,
-
-                    title:
-                        title,
-
-                    description:
-                        description,
-
-                    images:
-                        uploadedImages
-
-                });
+            await supabaseClient.rpc(
+                "add_project",
+                {
+                    pw: window.__adminPw || "",
+                    p_id: projectId,
+                    p_category: category,
+                    p_title: title,
+                    p_description: description,
+                    p_images: links
+                }
+            );
 
 
         if (error) {
@@ -3743,7 +3666,7 @@ async function addProject() {
                 description,
 
             images:
-                uploadedImages
+                links
 
         });
 
@@ -3758,7 +3681,7 @@ async function addProject() {
 
 
         showToast(
-            `تم حفظ المشروع ورفع ${uploadedImages.length} صور بنجاح.`
+            `تم حفظ المشروع بنجاح (${links.length} صور).`
         );
 
     }
@@ -3771,43 +3694,23 @@ async function addProject() {
         );
 
 
-        /*
-            في حالة فشل حفظ قاعدة البيانات
-            نحاول حذف الصور التي تم رفعها
-            حتى لا تبقى ملفات يتيمة.
-        */
+        const amsg =
+            ((error && error.message) || "") + "";
 
-        if (
-            uploadedPaths.length
-        ) {
 
-            try {
+        if (amsg.includes("invalid_password")) {
 
-                await supabaseClient
-                    .storage
-                    .from(STORAGE_BUCKET)
-                    .remove(
-                        uploadedPaths
-                    );
+            showToast(
+                "كلمة المرور غير صحيحة. سجّل الدخول من جديد."
+            );
 
-            }
+        } else {
 
-            catch (
-                cleanupError
-            ) {
-
-                console.error(
-                    cleanupError
-                );
-
-            }
+            showToast(
+                "حدث خطأ أثناء حفظ المشروع. حاول مرة أخرى."
+            );
 
         }
-
-
-        showToast(
-            "حدث خطأ أثناء حفظ المشروع. راجع إعدادات Supabase."
-        );
 
     }
 
@@ -3824,7 +3727,6 @@ async function addProject() {
     }
 
 }
-
 
 /* =========================================================
    RESET FORM
@@ -3848,19 +3750,11 @@ function resetProjectForm() {
 
     document
         .getElementById(
-            "projectImages"
+            "projectImageLinks"
         )
         .value = "";
 
-
-    document
-        .getElementById(
-            "imagePreviewGrid"
-        )
-        .innerHTML = "";
-
 }
-
 
 /* =========================================================
    DELETE PROJECT
@@ -3883,7 +3777,7 @@ async function deleteProject(id) {
         projects.find(
             item =>
                 item.id === id
-        );
+            );
 
 
     if (!project) return;
@@ -3905,78 +3799,22 @@ async function deleteProject(id) {
 
     try {
 
-        /*
-            حذف سجل المشروع
-        */
-
         const {
             error:
                 dbError
         } =
-            await supabaseClient
-                .from("projects")
-                .delete()
-                .eq(
-                    "id",
-                    id
-                );
+            await supabaseClient.rpc(
+                "delete_project",
+                {
+                    pw: window.__adminPw || "",
+                    p_id: id
+                }
+            );
 
 
         if (dbError) {
 
             throw dbError;
-
-        }
-
-
-        /*
-            حذف صور المشروع
-        */
-
-        if (
-            project.images &&
-            project.images.length
-        ) {
-
-            const paths =
-                project.images
-                    .map(
-                        url =>
-                            extractStoragePath(
-                                url
-                            )
-                    )
-                    .filter(Boolean);
-
-
-            if (paths.length) {
-
-                const {
-                    error:
-                        storageError
-                } =
-                    await supabaseClient
-                        .storage
-                        .from(
-                            STORAGE_BUCKET
-                        )
-                        .remove(
-                            paths
-                        );
-
-
-                if (
-                    storageError
-                ) {
-
-                    console.error(
-                        "Storage delete error:",
-                        storageError
-                    );
-
-                }
-
-            }
 
         }
 
@@ -3990,9 +3828,8 @@ async function deleteProject(id) {
 
         renderProjects();
 
-
         showToast(
-            "تم حذف المشروع والصور بنجاح."
+            "تم حذف المشروع بنجاح."
         );
 
     }
@@ -4000,13 +3837,28 @@ async function deleteProject(id) {
     catch (error) {
 
         console.error(
-            "Delete error:",
+            "Delete project error:",
             error
         );
 
-        showToast(
-            "تعذر حذف المشروع."
-        );
+
+        const dmsg =
+            ((error && error.message) || "") + "";
+
+
+        if (dmsg.includes("invalid_password")) {
+
+            showToast(
+                "كلمة المرور غير صحيحة. سجّل الدخول من جديد."
+            );
+
+        } else {
+
+            showToast(
+                "حدث خطأ أثناء حذف المشروع."
+            );
+
+        }
 
     }
 
@@ -4017,7 +3869,6 @@ async function deleteProject(id) {
     }
 
 }
-
 
 /* =========================================================
    EXTRACT STORAGE PATH
