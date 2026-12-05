@@ -484,7 +484,9 @@
   /* ---------------- alarm ---------------- */
   var ac = null;
   var soundOn = (localStorage.getItem("touta:sound") !== "0");
-  var ringTimer = null, ringCount = 0;
+  var ringTimer = null, vibTimer = null, ringCount = 0;
+  var MAX_RINGS = 60;        // ~3 دقايق رنين
+  var RING_EVERY = 3000;     // يعيد كل 3 ثواني
 
   function ensureAC(){
     try{
@@ -498,24 +500,62 @@
     }catch(e){ return null; }
   }
 
-  function chime(n){
+  // سلسلة صوت واحدة: مكبّر صوت + ليمتر عشان أعلى صوت من غير تشويش
+  var master = null;
+  function audioMaster(){
+    var ctx = ensureAC();
+    if(!ctx) return null;
+    if(!master){
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -10;
+      comp.knee.value = 6;
+      comp.ratio.value = 12;
+      comp.attack.value = 0.002;
+      comp.release.value = 0.25;
+      master = ctx.createGain();
+      master.gain.value = 1.35;
+      master.connect(comp);
+      comp.connect(ctx.destination);
+    }
+    return master;
+  }
+
+  // نبضة واحدة: موجتين (square + sawtooth) = أعلى وأخشع من الجرس الهادي
+  function burst(ctx, dest, freq, start, dur, vol){
+    ["square", "sawtooth"].forEach(function(type, i){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type;
+      var f = freq * (i ? 1.5 : 1);
+      o.frequency.setValueAtTime(f, start);
+      o.frequency.linearRampToValueAtTime(f * 1.18, start + dur * 0.45);
+      o.frequency.linearRampToValueAtTime(f, start + dur);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+      g.gain.setValueAtTime(vol, start + dur - 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      o.connect(g); g.connect(dest);
+      o.start(start); o.stop(start + dur + 0.03);
+    });
+  }
+
+  // صفارة صاعدة وهابطة، ~2.5 ثانية
+  function pattern(ctx, dest, t0){
+    for(var i = 0; i < 6; i++){
+      burst(ctx, dest, (i % 2) ? 1180 : 900, t0 + i * 0.42, 0.36, 0.85);
+    }
+    return t0 + 6 * 0.42;
+  }
+
+  function ring(){
     var ctx = ensureAC();
     if(!ctx) return;
-    var t0 = ctx.currentTime + 0.02;
-    for(var i=0;i<n;i++){
-      var t = t0 + i*0.85;
-      [880, 1320].forEach(function(freq, j){
-        var o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine";
-        o.frequency.value = freq;
-        var st = t + j*0.06;
-        g.gain.setValueAtTime(0.0001, st);
-        g.gain.linearRampToValueAtTime(0.30, st + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0008, st + 0.55);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(st); o.stop(st + 0.7);
-      });
-    }
+    var m = audioMaster();
+    if(!m) return;
+    pattern(ctx, m, ctx.currentTime + 0.03);
+  }
+
+  function buzz(){
+    try{ if(navigator.vibrate) navigator.vibrate([900, 350, 900, 350, 900, 700]); }catch(e){}
   }
 
   function speak(text){
@@ -533,10 +573,6 @@
     }catch(e){}
   }
 
-  function vibrate(){
-    try{ if(navigator.vibrate) navigator.vibrate([0,600,250,600,250,600,250,900]); }catch(e){}
-  }
-
   var ov = $("ov"), ovOpen = false;
 
   function fire(ev){
@@ -548,23 +584,26 @@
     ov.classList.add("show");
     ringCount = 0;
     if(soundOn){
-      chime(3); vibrate(); speak(ev.say || ev.name);
+      ring(); buzz(); speak(ev.say || ev.name);
       if(ringTimer) clearInterval(ringTimer);
       ringTimer = setInterval(function(){
         ringCount++;
-        if(ringCount > 14){ clearInterval(ringTimer); ringTimer = null; return; }
-        if(soundOn) chime(2);
-      }, 6000);
+        if(ringCount > MAX_RINGS){ clearInterval(ringTimer); ringTimer = null; return; }
+        ring(); buzz();
+        if(ringCount === 3 || ringCount === 10){ speak(ev.say || ev.name); }
+      }, RING_EVERY);
     }
-    requestWakeLock();
+    requestWakeLock(true);
   }
 
   function stopAlarm(){
     ovOpen = false;
     ov.classList.remove("show");
     if(ringTimer){ clearInterval(ringTimer); ringTimer = null; }
+    if(vibTimer){ clearInterval(vibTimer); vibTimer = null; }
     try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){}
     try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+    if(!wantAwake && wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock = null; }
   }
   $("ovStop").addEventListener("click", stopAlarm);
 
@@ -603,9 +642,10 @@
   /* ---------------- wake lock ---------------- */
   var wakeLock = null, wantAwake = false;
 
-  function requestWakeLock(){
-    if(!wantAwake) return;
+  function requestWakeLock(force){
+    if(!wantAwake && !force) return;
     if(!("wakeLock" in navigator)) return;
+    if(wakeLock) return;
     try{
       navigator.wakeLock.request("screen").then(function(l){
         wakeLock = l;
@@ -705,10 +745,32 @@
     }, n*1000);
   }
 
+  function peak(){
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if(!OAC) return Promise.resolve(null);
+    var ctx = new OAC(1, 44100 * 3, 44100);
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 12;
+    comp.attack.value = 0.002; comp.release.value = 0.25;
+    var g = ctx.createGain(); g.gain.value = 1.35;
+    g.connect(comp); comp.connect(ctx.destination);
+    pattern(ctx, g, 0.02);
+    return ctx.startRendering().then(function(buf){
+      var d = buf.getChannelData(0), pk = 0, sum = 0;
+      for(var i = 0; i < d.length; i++){
+        var a = d[i] < 0 ? -d[i] : d[i];
+        if(a > pk) pk = a;
+        sum += d[i] * d[i];
+      }
+      return {peak: Math.round(pk * 1000) / 1000, rms: Math.round(Math.sqrt(sum / d.length) * 1000) / 1000, seconds: Math.round(buf.duration * 10) / 10};
+    });
+  }
+
   window.__touta = {
+    version: 2,
     nowParts: nowParts, toSec: toSec, getEvents: function(){ return events; },
-    fire: fire, tick: tick, stop: stopAlarm, state: function(){
-      return {dayKey:dayKey, fired:fired.slice(), events:events, timesSource:timesSource, soundOn:soundOn, ovOpen:ovOpen};
+    fire: fire, tick: tick, stop: stopAlarm, peak: peak, state: function(){
+      return {version:2, dayKey:dayKey, fired:fired.slice(), events:events, timesSource:timesSource, soundOn:soundOn, ovOpen:ovOpen, ringing:!!ringTimer};
     }
   };
 })();
