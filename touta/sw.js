@@ -1,5 +1,5 @@
 /* توتة — service worker: يخلي التطبيق يفتح من غير نت */
-var CACHE = "touta-v2";
+var CACHE = "touta-v3";
 var SHELL = [
   "./",
   "./index.html",
@@ -27,6 +27,22 @@ self.addEventListener("fetch", function(e){
   var url = new URL(req.url);
   // مواقيت الصلاة: دايمًا من الشبكة، ومن غير كاش
   if(url.hostname.indexOf("aladhan.com") !== -1) return;
+
+  // صفحة التطبيق نفسها: من الشبكة الأول، عشان أي تحديث يوصل من أول فتحة
+  if(req.mode === "navigate"){
+    e.respondWith(
+      fetch(req).then(function(res){
+        var copy = res.clone();
+        caches.open(CACHE).then(function(c){ c.put(req, copy); });
+        return res;
+      }).catch(function(){
+        return caches.match(req).then(function(hit){
+          return hit || caches.match("./index.html");
+        });
+      })
+    );
+    return;
+  }
 
   e.respondWith(
     caches.match(req, {ignoreSearch:true}).then(function(hit){
