@@ -1,12 +1,10 @@
 /* توتة — service worker: يخلي التطبيق يفتح من غير نت */
-var CACHE = "touta-v1";
+var CACHE = "touta-v2";
 var SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-180.png"
+  "./icon.svg"
 ];
 
 self.addEventListener("install", function(e){
