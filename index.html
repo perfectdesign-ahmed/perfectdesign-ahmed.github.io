@@ -1744,6 +1744,208 @@ textarea.form-control {
     .gallery-modal.active { animation: pdFade .35s ease; }
 }
 
+
+/* ================= CLIENT REVIEWS ================= */
+
+.reviews-section {
+    padding: 100px 0;
+}
+
+.reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-bottom: 44px;
+}
+
+.review-card {
+    border: 1px solid var(--border);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.04),
+            rgba(255,255,255,.012)
+        );
+    border-radius: var(--radius);
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: var(--transition);
+}
+
+.review-card:hover {
+    border-color: rgba(212,175,55,.5);
+    transform: translateY(-3px);
+}
+
+.review-card.is-hidden-review {
+    border-style: dashed;
+    opacity: .82;
+}
+
+.review-stars {
+    color: var(--gold);
+    letter-spacing: 3px;
+    font-size: 15px;
+    direction: ltr;
+    text-align: right;
+}
+
+.review-text {
+    color: #dedede;
+    line-height: 1.95;
+    font-size: 14.5px;
+    white-space: pre-line;
+}
+
+.review-person {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-top: auto;
+    padding-top: 6px;
+}
+
+.review-avatar {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(212,175,55,.12);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.review-name {
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.review-role,
+.review-date {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.review-badge {
+    align-self: flex-start;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,138,138,.5);
+    color: #ff8a8a;
+}
+
+.review-empty {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    text-align: center;
+    padding: 30px 20px;
+    border: 1px dashed rgba(212,175,55,.25);
+    border-radius: var(--radius);
+    font-size: 14px;
+}
+
+.review-form-box {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 34px;
+    border: 1px solid rgba(212,175,55,.22);
+    border-radius: 22px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.04),
+            rgba(255,255,255,.012)
+        );
+}
+
+.review-form-box h3 {
+    font-size: 20px;
+    margin-bottom: 22px;
+}
+
+.review-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.rating-input {
+    display: flex;
+    gap: 6px;
+    direction: ltr;
+    justify-content: flex-end;
+}
+
+.rating-input button {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 26px;
+    line-height: 1;
+    color: #3a3a3a;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.rating-input button:hover {
+    transform: translateY(-2px);
+}
+
+.rating-input button.on {
+    color: var(--gold);
+}
+
+.review-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+}
+
+.review-msg {
+    margin-top: 14px;
+    min-height: 18px;
+    font-size: 13px;
+    color: var(--gold);
+}
+
+.review-msg.error {
+    color: #ff8a8a;
+}
+
+.review-admin-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.review-admin-actions .btn {
+    padding: 6px 13px;
+    font-size: 12px;
+}
+
+body:not(.admin-mode) .review-admin-actions,
+body:not(.admin-mode) .review-badge {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .reviews-section { padding: 70px 0; }
+    .review-form-row { grid-template-columns: 1fr; }
+    .review-form-box { padding: 24px; }
+}
+
 </style>
 </head>
 
@@ -1779,6 +1981,7 @@ textarea.form-control {
             <a href="#kitchens">مطابخ</a>
             <a href="#dressing">دريسنج</a>
             <a href="#administrative">إداري</a>
+            <a href="#reviews">آراء العملاء</a>
             <a href="#contact">تواصل</a>
         </nav>
 
@@ -1850,6 +2053,15 @@ textarea.form-control {
                     class="btn"
                 >
                     تواصل واتساب
+                </a>
+
+                <a
+                    href="https://www.facebook.com/people/Perfect-Design/61584129113844/"
+                    target="_blank"
+                    rel="noopener"
+                    class="btn"
+                >
+                    صفحة فيسبوك
                 </a>
 
             </div>
@@ -2163,6 +2375,125 @@ textarea.form-control {
 
 </section>
 
+<section class="reviews-section" id="reviews">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">
+                11 / CLIENT REVIEWS
+            </div>
+
+            <h2 class="section-title">
+                آراء العملاء
+            </h2>
+
+            <p class="section-subtitle">
+                رأي العميل هو أهم شهادة على الشغل.
+                اكتب رأيك وهينشر بعد المراجعة.
+            </p>
+
+        </div>
+
+        <div
+            class="reviews-grid"
+            id="reviewsGrid"
+        ></div>
+
+        <div class="review-form-box">
+
+            <h3>
+                اكتب رأيك
+            </h3>
+
+            <form id="reviewForm" novalidate>
+
+                <div class="review-form-row">
+
+                    <div class="form-group">
+                        <label for="reviewName">الاسم</label>
+                        <input
+                            type="text"
+                            id="reviewName"
+                            class="form-control"
+                            maxlength="60"
+                            autocomplete="name"
+                            placeholder="اسمك"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reviewRole">المشروع أو الصفة (اختياري)</label>
+                        <input
+                            type="text"
+                            id="reviewRole"
+                            class="form-control"
+                            maxlength="60"
+                            placeholder="مثال: تصميم شقة - مدينة نصر"
+                        >
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>التقييم</label>
+
+                    <div class="rating-input" id="ratingInput">
+                        <button type="button" aria-label="1 من 5" onclick="setRating(1)">★</button>
+                        <button type="button" aria-label="2 من 5" onclick="setRating(2)">★</button>
+                        <button type="button" aria-label="3 من 5" onclick="setRating(3)">★</button>
+                        <button type="button" aria-label="4 من 5" onclick="setRating(4)">★</button>
+                        <button type="button" aria-label="5 من 5" onclick="setRating(5)">★</button>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="reviewBody">رأيك</label>
+                    <textarea
+                        id="reviewBody"
+                        class="form-control"
+                        rows="4"
+                        maxlength="800"
+                        placeholder="اكتب تجربتك مع Perfect Design: التصميم، الالتزام، والتعامل."
+                    ></textarea>
+                </div>
+
+                <div class="review-hp" aria-hidden="true">
+                    <label for="reviewWebsite">Website</label>
+                    <input
+                        type="text"
+                        id="reviewWebsite"
+                        name="website"
+                        tabindex="-1"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <button
+                    class="btn btn-gold"
+                    type="submit"
+                    id="reviewSubmit"
+                >
+                    إرسال الرأي
+                </button>
+
+                <div
+                    class="review-msg"
+                    id="reviewMsg"
+                    role="status"
+                ></div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
 <section class="contact-section" id="contact">
 
     <div class="container">
@@ -2199,15 +2530,6 @@ textarea.form-control {
                     class="btn"
                 >
                     واتساب
-                </a>
-
-                <a
-                    href="https://www.facebook.com/people/Perfect-Design/61584129113844/"
-                    target="_blank"
-                    rel="noopener"
-                    class="btn"
-                >
-                    فيسبوك
                 </a>
 
             </div>
@@ -3779,6 +4101,8 @@ async function login() {
 
         renderProjects();
 
+        loadReviews();
+
         showToast(
             "تم تفعيل وضع التعديل"
         );
@@ -3808,6 +4132,8 @@ function logout() {
         .classList.remove("active");
 
     renderProjects();
+
+    loadReviews();
 
     showToast(
         "تم الخروج من وضع التعديل"
@@ -5317,6 +5643,399 @@ document.addEventListener(
 
     }
 );
+
+
+/* =========================================================
+   CLIENT REVIEWS
+========================================================= */
+
+const REVIEWS_TABLE = "reviews";
+
+let reviewRating = 5;
+
+let reviewFormShownAt = Date.now();
+
+
+function starString(n) {
+
+    n = Math.max(0, Math.min(5, Number(n) || 0));
+
+    return "★".repeat(n) + "☆".repeat(5 - n);
+
+}
+
+
+function reviewDate(iso) {
+
+    try {
+
+        return new Date(iso).toLocaleDateString(
+            "ar-EG",
+            { year: "numeric", month: "long" }
+        );
+
+    } catch (e) { return ""; }
+
+}
+
+
+function renderReviewCard(r) {
+
+    const name = escapeHtml(r.name || "عميل");
+
+    const initial = escapeHtml(
+        String(r.name || "ع").trim().charAt(0) || "ع"
+    );
+
+    const hidden = r.visible === false;
+
+    const id = escapeHtml(r.id || "");
+
+    return (
+        '<article class="review-card' +
+        (hidden ? " is-hidden-review" : "") +
+        '">' +
+            (hidden
+                ? '<span class="review-badge">بانتظار المراجعة</span>'
+                : "") +
+            '<div class="review-stars" dir="ltr">' +
+                starString(r.rating) +
+            "</div>" +
+            '<p class="review-text">' +
+                escapeHtml(r.body || "") +
+            "</p>" +
+            '<div class="review-person">' +
+                '<div class="review-avatar">' + initial + "</div>" +
+                "<div>" +
+                    '<div class="review-name">' + name + "</div>" +
+                    (r.role
+                        ? '<div class="review-role">' +
+                          escapeHtml(r.role) + "</div>"
+                        : "") +
+                    '<div class="review-date">' +
+                        escapeHtml(reviewDate(r.created_at)) +
+                    "</div>" +
+                "</div>" +
+            "</div>" +
+            '<div class="review-admin-actions">' +
+                '<button type="button" class="btn" ' +
+                    'onclick="setReviewVisible(\'' + id + '\',' +
+                    (hidden ? "true" : "false") + ')">' +
+                    (hidden ? "إظهار" : "إخفاء") +
+                "</button>" +
+                '<button type="button" class="btn" ' +
+                    'onclick="deleteReview(\'' + id + '\')">' +
+                    "حذف" +
+                "</button>" +
+            "</div>" +
+        "</article>"
+    );
+
+}
+
+
+function renderReviews(list) {
+
+    const grid = document.getElementById("reviewsGrid");
+
+    if (!grid) return;
+
+    if (!list || !list.length) {
+
+        grid.innerHTML =
+            '<div class="review-empty">' +
+            "لسه مفيش آراء منشورة. كن أول واحد يكتب رأيه." +
+            "</div>";
+
+        return;
+
+    }
+
+    grid.innerHTML = list.map(renderReviewCard).join("");
+
+}
+
+
+async function reviewsAdmin(action, id, visible) {
+
+    if (!supabaseClient || !window.__adminPw) return null;
+
+    try {
+
+        const { data, error } =
+            await supabaseClient.rpc(
+                "reviews_admin",
+                {
+                    p_pass: window.__adminPw,
+                    p_action: action,
+                    p_id: id || null,
+                    p_visible:
+                        (typeof visible === "boolean")
+                            ? visible
+                            : null
+                }
+            );
+
+        if (error) throw error;
+
+        return Array.isArray(data) ? data : [];
+
+    } catch (e) {
+
+        console.warn("Reviews admin error:", e);
+
+        showToast("مش عارف أنفذ العملية، جرب تاني.");
+
+        return null;
+
+    }
+
+}
+
+
+async function loadReviews() {
+
+    const grid = document.getElementById("reviewsGrid");
+
+    if (!grid) return;
+
+    if (!isSupabaseConfigured() || !supabaseClient) {
+
+        renderReviews([]);
+
+        return;
+
+    }
+
+    const isAdmin =
+        document.body.classList.contains("admin-mode") &&
+        !!window.__adminPw;
+
+    if (isAdmin) {
+
+        const rows = await reviewsAdmin("list");
+
+        if (rows) renderReviews(rows);
+
+        return;
+
+    }
+
+    try {
+
+        const { data, error } =
+            await supabaseClient
+                .from(REVIEWS_TABLE)
+                .select("id,name,role,rating,body,created_at")
+                .order("created_at", { ascending: false })
+                .limit(30);
+
+        if (error) throw error;
+
+        renderReviews(data || []);
+
+    } catch (e) {
+
+        console.warn("Reviews load error:", e);
+
+        renderReviews([]);
+
+    }
+
+}
+
+
+function setRating(value) {
+
+    reviewRating = Math.max(1, Math.min(5, Number(value) || 5));
+
+    document
+        .querySelectorAll("#ratingInput button")
+        .forEach(function (btn, i) {
+
+            btn.classList.toggle("on", i < reviewRating);
+
+        });
+
+}
+
+
+async function setReviewVisible(id, visible) {
+
+    const rows = await reviewsAdmin("set", id, visible);
+
+    if (rows) {
+
+        renderReviews(rows);
+
+        showToast(visible ? "تم نشر الرأي" : "تم إخفاء الرأي");
+
+    }
+
+}
+
+
+async function deleteReview(id) {
+
+    if (!window.confirm("متأكد إنك عايز تحذف الرأي ده؟")) return;
+
+    const rows = await reviewsAdmin("delete", id, null);
+
+    if (rows) {
+
+        renderReviews(rows);
+
+        showToast("تم حذف الرأي");
+
+    }
+
+}
+
+
+async function submitReview(event) {
+
+    event.preventDefault();
+
+    const msg = document.getElementById("reviewMsg");
+
+    const btn = document.getElementById("reviewSubmit");
+
+    const nameEl = document.getElementById("reviewName");
+
+    const roleEl = document.getElementById("reviewRole");
+
+    const bodyEl = document.getElementById("reviewBody");
+
+    const honey = document.getElementById("reviewWebsite");
+
+    function fail(text) {
+
+        msg.textContent = text;
+
+        msg.classList.add("error");
+
+    }
+
+    msg.classList.remove("error");
+
+    msg.textContent = "";
+
+    /* spam trap: bots fill the hidden field */
+
+    if (honey && honey.value.trim() !== "") return;
+
+    /* spam trap: submitted too fast */
+
+    if (Date.now() - reviewFormShownAt < 4000) {
+
+        return fail("استنى لحظة وحاول تاني.");
+
+    }
+
+    const name = (nameEl.value || "").trim();
+
+    const role = (roleEl.value || "").trim();
+
+    const body = (bodyEl.value || "").trim();
+
+    if (name.length < 2) return fail("اكتب اسمك الأول.");
+
+    if (body.length < 5) return fail("اكتب رأيك في كام كلمة.");
+
+    if (!supabaseClient) {
+
+        return fail("الإرسال مش متاح دلوقتي، جرب تاني بعد شوية.");
+
+    }
+
+    try {
+
+        const last = Number(
+            localStorage.getItem("pd_review_last") || 0
+        );
+
+        if (last && Date.now() - last < 600000) {
+
+            return fail(
+                "إنت بعت رأي قريب. استنى شوية قبل ما تبعت تاني."
+            );
+
+        }
+
+    } catch (e) {}
+
+
+    btn.disabled = true;
+
+    const originalLabel = btn.textContent;
+
+    btn.textContent = "جاري الإرسال...";
+
+
+    try {
+
+        const { error } =
+            await supabaseClient
+                .from(REVIEWS_TABLE)
+                .insert({
+                    name: name,
+                    role: role || null,
+                    rating: reviewRating,
+                    body: body,
+                    visible: false
+                });
+
+        if (error) throw error;
+
+        try {
+
+            localStorage.setItem(
+                "pd_review_last",
+                String(Date.now())
+            );
+
+        } catch (e) {}
+
+        event.target.reset();
+
+        setRating(5);
+
+        msg.classList.remove("error");
+
+        msg.textContent =
+            "تم إرسال رأيك، وهينشر بعد المراجعة. شكراً!";
+
+    } catch (e) {
+
+        console.warn("Review submit error:", e);
+
+        fail("مش عارف أبعت رأيك دلوقتي. جرب تاني.");
+
+    } finally {
+
+        btn.disabled = false;
+
+        btn.textContent = originalLabel;
+
+    }
+
+}
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("reviewForm");
+
+    if (form) form.addEventListener("submit", submitReview);
+
+    setRating(5);
+
+    reviewFormShownAt = Date.now();
+
+    loadReviews();
+
+});
+
 
 /* =========================================================
    MOTION LAYER - scroll reveal orchestration
