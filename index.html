@@ -1951,6 +1951,30 @@ body:not(.admin-mode) .review-badge {
     .review-form-box { padding: 24px; }
 }
 
+/* GALLERY ZOOM */
+
+.gallery-main {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.gallery-image {
+    touch-action: none;
+    -webkit-user-drag: none;
+    transform-origin: center center;
+    will-change: transform;
+    cursor: zoom-in;
+}
+
+.gallery-image.pd-zoomed {
+    cursor: grab;
+}
+
+.gallery-main.pd-grabbing .gallery-image {
+    cursor: grabbing;
+}
+
 </style>
 </head>
 
@@ -5245,6 +5269,11 @@ function openGallery(
         "hidden";
 
 
+    pdPushGalleryHistory();
+
+    pdResetZoom();
+
+
     document
         .getElementById(
             "galleryTitle"
@@ -5301,6 +5330,9 @@ function renderGallery() {
 
     galleryImage.alt =
         currentGalleryProject.title;
+
+
+    pdResetZoom();
 
 
     document
@@ -5428,6 +5460,37 @@ function previousImage() {
 
 function closeGallery() {
 
+    if (!pdGalleryActive()) {
+        return;
+    }
+
+
+    const pdHadHistory =
+        pdGalleryHistoryPushed;
+
+
+    pdGalleryHistoryPushed =
+        false;
+
+
+    pdHideGallery();
+
+
+    if (pdHadHistory) {
+
+        try {
+
+            history.back();
+
+        } catch (error) {}
+
+    }
+
+}
+
+
+function pdHideGallery() {
+
     document
         .getElementById(
             "galleryModal"
@@ -5443,6 +5506,9 @@ function closeGallery() {
 
     currentGalleryProject =
         null;
+
+
+    pdResetZoom();
 
 }
 
@@ -6170,6 +6236,897 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
 })();
+
+
+/* =========================================================
+   GALLERY — BACK BUTTON + IMAGE ZOOM
+========================================================= */
+
+let pdGalleryHistoryPushed = false;
+
+
+function pdGalleryActive() {
+
+    return document
+        .getElementById(
+            "galleryModal"
+        )
+        .classList.contains(
+            "active"
+        );
+
+}
+
+
+function pdGalleryImageEl() {
+
+    return document.getElementById(
+        "galleryImage"
+    );
+
+}
+
+
+function pdGalleryMainEl() {
+
+    return document.querySelector(
+        "#galleryModal .gallery-main"
+    );
+
+}
+
+
+function pdPushGalleryHistory() {
+
+    if (pdGalleryHistoryPushed) {
+        return;
+    }
+
+
+    try {
+
+        history.pushState(
+            { pdGallery: true },
+            "",
+            location.href
+        );
+
+        pdGalleryHistoryPushed =
+            true;
+
+    } catch (error) {
+
+        pdGalleryHistoryPushed =
+            false;
+
+    }
+
+}
+
+
+window.addEventListener(
+    "popstate",
+    function() {
+
+        if (!pdGalleryHistoryPushed) {
+            return;
+        }
+
+
+        pdGalleryHistoryPushed =
+            false;
+
+
+        pdHideGallery();
+
+    }
+);
+
+
+/* =========================================================
+   IMAGE ZOOM
+========================================================= */
+
+const PD_ZOOM_MAX = 6;
+
+let pdZoomScale = 1;
+let pdZoomTx = 0;
+let pdZoomTy = 0;
+
+let pdPinchStartDist = 0;
+let pdPinchStartScale = 1;
+let pdPinchStartTx = 0;
+let pdPinchStartTy = 0;
+
+let pdPanStartX = 0;
+let pdPanStartY = 0;
+let pdPanStartTx = 0;
+let pdPanStartTy = 0;
+
+let pdDragging = false;
+
+let pdLastTapTime = 0;
+let pdLastTapX = 0;
+let pdLastTapY = 0;
+
+let pdTouchMoved = false;
+
+let pdLastTouchDoubleTap = 0;
+
+
+function pdApplyZoom() {
+
+    const img =
+        pdGalleryImageEl();
+
+
+    if (!img) {
+        return;
+    }
+
+
+    img.style.transform =
+        "translate3d(" +
+        pdZoomTx +
+        "px," +
+        pdZoomTy +
+        "px,0) scale(" +
+        pdZoomScale +
+        ")";
+
+
+    img.classList.toggle(
+        "pd-zoomed",
+        pdZoomScale > 1.01
+    );
+
+}
+
+
+function pdClampZoom() {
+
+    const img =
+        pdGalleryImageEl();
+
+    const main =
+        pdGalleryMainEl();
+
+
+    if (!img || !main) {
+        return;
+    }
+
+
+    const baseW =
+        img.offsetWidth || 0;
+
+    const baseH =
+        img.offsetHeight || 0;
+
+
+    const maxTx =
+        Math.max(
+            0,
+            (
+                baseW *
+                pdZoomScale -
+                main.clientWidth
+            ) / 2
+        );
+
+    const maxTy =
+        Math.max(
+            0,
+            (
+                baseH *
+                pdZoomScale -
+                main.clientHeight
+            ) / 2
+        );
+
+
+    pdZoomTx =
+        Math.min(
+            maxTx,
+            Math.max(
+                -maxTx,
+                pdZoomTx
+            )
+        );
+
+    pdZoomTy =
+        Math.min(
+            maxTy,
+            Math.max(
+                -maxTy,
+                pdZoomTy
+            )
+        );
+
+}
+
+
+function pdResetZoom() {
+
+    pdZoomScale = 1;
+    pdZoomTx = 0;
+    pdZoomTy = 0;
+    pdDragging = false;
+
+
+    const main =
+        pdGalleryMainEl();
+
+
+    if (main) {
+        main.classList.remove(
+            "pd-grabbing"
+        );
+    }
+
+
+    pdApplyZoom();
+
+}
+
+
+function pdZoomAt(
+    newScale,
+    clientX,
+    clientY
+) {
+
+    const main =
+        pdGalleryMainEl();
+
+
+    if (!main) {
+        return;
+    }
+
+
+    newScale =
+        Math.min(
+            PD_ZOOM_MAX,
+            Math.max(
+                1,
+                newScale
+            )
+        );
+
+
+    const rect =
+        main.getBoundingClientRect();
+
+    const cx =
+        rect.left +
+        rect.width / 2;
+
+    const cy =
+        rect.top +
+        rect.height / 2;
+
+    const px =
+        (
+            typeof clientX ===
+            "number"
+        )
+            ? clientX
+            : cx;
+
+    const py =
+        (
+            typeof clientY ===
+            "number"
+        )
+            ? clientY
+            : cy;
+
+
+    const ratio =
+        newScale /
+        pdZoomScale;
+
+
+    pdZoomTx =
+        px - cx -
+        (
+            px - cx -
+            pdZoomTx
+        ) * ratio;
+
+    pdZoomTy =
+        py - cy -
+        (
+            py - cy -
+            pdZoomTy
+        ) * ratio;
+
+
+    pdZoomScale =
+        newScale;
+
+
+    if (pdZoomScale <= 1.001) {
+
+        pdZoomScale = 1;
+        pdZoomTx = 0;
+        pdZoomTy = 0;
+
+    } else {
+
+        pdClampZoom();
+
+    }
+
+
+    pdApplyZoom();
+
+}
+
+
+function pdToggleZoom(
+    clientX,
+    clientY
+) {
+
+    if (pdZoomScale > 1.01) {
+
+        pdResetZoom();
+
+    } else {
+
+        pdZoomAt(
+            2.4,
+            clientX,
+            clientY
+        );
+
+    }
+
+}
+
+
+function pdInGalleryMain(target) {
+
+    const main =
+        pdGalleryMainEl();
+
+
+    return !!(
+        main &&
+        target &&
+        main.contains(target)
+    );
+
+}
+
+
+/* WHEEL — DESKTOP ZOOM */
+
+document.addEventListener(
+    "wheel",
+    function(event) {
+
+        if (!pdGalleryActive()) {
+            return;
+        }
+
+
+        if (
+            event.target.closest &&
+            event.target.closest(
+                ".gallery-bottom"
+            )
+        ) {
+            return;
+        }
+
+
+        event.preventDefault();
+
+
+        const factor =
+            Math.exp(
+                -event.deltaY *
+                0.0018
+            );
+
+
+        pdZoomAt(
+            pdZoomScale * factor,
+            event.clientX,
+            event.clientY
+        );
+
+    },
+    { passive: false }
+);
+
+
+/* TOUCH — PINCH ZOOM + PAN */
+
+function pdTouchDistance(
+    touches
+) {
+
+    const dx =
+        touches[0].clientX -
+        touches[1].clientX;
+
+    const dy =
+        touches[0].clientY -
+        touches[1].clientY;
+
+
+    return Math.sqrt(
+        dx * dx + dy * dy
+    ) || 1;
+
+}
+
+
+document.addEventListener(
+    "touchstart",
+    function(event) {
+
+        if (!pdGalleryActive()) {
+            return;
+        }
+
+
+        if (
+            !pdInGalleryMain(
+                event.target
+            )
+        ) {
+            return;
+        }
+
+
+        if (event.touches.length === 2) {
+
+            pdTouchMoved = true;
+
+            pdPinchStartDist =
+                pdTouchDistance(
+                    event.touches
+                );
+
+            pdPinchStartScale =
+                pdZoomScale;
+
+            pdPinchStartTx =
+                pdZoomTx;
+
+            pdPinchStartTy =
+                pdZoomTy;
+
+        } else if (
+            event.touches.length === 1
+        ) {
+
+            pdTouchMoved = false;
+
+            pdPanStartX =
+                event.touches[0].clientX;
+
+            pdPanStartY =
+                event.touches[0].clientY;
+
+            pdPanStartTx =
+                pdZoomTx;
+
+            pdPanStartTy =
+                pdZoomTy;
+
+        }
+
+    },
+    { passive: true }
+);
+
+
+document.addEventListener(
+    "touchmove",
+    function(event) {
+
+        if (!pdGalleryActive()) {
+            return;
+        }
+
+
+        if (
+            !pdInGalleryMain(
+                event.target
+            )
+        ) {
+            return;
+        }
+
+
+        if (event.touches.length === 2) {
+
+            event.preventDefault();
+
+
+            const dist =
+                pdTouchDistance(
+                    event.touches
+                );
+
+            const midX =
+                (
+                    event.touches[0].clientX +
+                    event.touches[1].clientX
+                ) / 2;
+
+            const midY =
+                (
+                    event.touches[0].clientY +
+                    event.touches[1].clientY
+                ) / 2;
+
+
+            pdZoomScale =
+                pdPinchStartScale;
+
+            pdZoomTx =
+                pdPinchStartTx;
+
+            pdZoomTy =
+                pdPinchStartTy;
+
+
+            pdZoomAt(
+                pdPinchStartScale *
+                (
+                    dist /
+                    pdPinchStartDist
+                ),
+                midX,
+                midY
+            );
+
+        } else if (
+            event.touches.length === 1 &&
+            pdZoomScale > 1
+        ) {
+
+            event.preventDefault();
+
+
+            const dx =
+                event.touches[0].clientX -
+                pdPanStartX;
+
+            const dy =
+                event.touches[0].clientY -
+                pdPanStartY;
+
+
+            if (
+                Math.abs(dx) > 4 ||
+                Math.abs(dy) > 4
+            ) {
+
+                pdTouchMoved = true;
+
+            }
+
+
+            pdZoomTx =
+                pdPanStartTx + dx;
+
+            pdZoomTy =
+                pdPanStartTy + dy;
+
+
+            pdClampZoom();
+
+            pdApplyZoom();
+
+        }
+
+    },
+    { passive: false }
+);
+
+
+document.addEventListener(
+    "touchend",
+    function(event) {
+
+        if (!pdGalleryActive()) {
+            return;
+        }
+
+
+        if (event.touches.length === 0) {
+
+            if (
+                !pdTouchMoved &&
+                event.changedTouches.length === 1
+            ) {
+
+                const touch =
+                    event.changedTouches[0];
+
+                const now =
+                    Date.now();
+
+
+                if (
+                    now -
+                    pdLastTapTime <
+                    320 &&
+                    Math.abs(
+                        touch.clientX -
+                        pdLastTapX
+                    ) < 30 &&
+                    Math.abs(
+                        touch.clientY -
+                        pdLastTapY
+                    ) < 30
+                ) {
+
+                    pdLastTapTime = 0;
+
+                    pdLastTouchDoubleTap =
+                        Date.now();
+
+                    pdToggleZoom(
+                        touch.clientX,
+                        touch.clientY
+                    );
+
+                } else {
+
+                    pdLastTapTime =
+                        now;
+
+                    pdLastTapX =
+                        touch.clientX;
+
+                    pdLastTapY =
+                        touch.clientY;
+
+                }
+
+            }
+
+
+            if (pdZoomScale <= 1.01) {
+
+                pdResetZoom();
+
+            }
+
+        } else if (
+            event.touches.length === 1
+        ) {
+
+            pdPanStartX =
+                event.touches[0].clientX;
+
+            pdPanStartY =
+                event.touches[0].clientY;
+
+            pdPanStartTx =
+                pdZoomTx;
+
+            pdPanStartTy =
+                pdZoomTy;
+
+        }
+
+    },
+    { passive: true }
+);
+
+
+/* MOUSE — DRAG PAN WHEN ZOOMED */
+
+document.addEventListener(
+    "mousedown",
+    function(event) {
+
+        if (!pdGalleryActive()) {
+            return;
+        }
+
+
+        if (event.button !== 0) {
+            return;
+        }
+
+
+        if (
+            !pdInGalleryMain(
+                event.target
+            )
+        ) {
+            return;
+        }
+
+
+        if (
+            event.target.closest &&
+            event.target.closest(
+                "button"
+            )
+        ) {
+            return;
+        }
+
+
+        if (pdZoomScale <= 1) {
+            return;
+        }
+
+
+        event.preventDefault();
+
+
+        pdDragging = true;
+
+        pdPanStartX =
+            event.clientX;
+
+        pdPanStartY =
+            event.clientY;
+
+        pdPanStartTx =
+            pdZoomTx;
+
+        pdPanStartTy =
+            pdZoomTy;
+
+
+        const main =
+            pdGalleryMainEl();
+
+
+        if (main) {
+            main.classList.add(
+                "pd-grabbing"
+            );
+        }
+
+    }
+);
+
+
+document.addEventListener(
+    "mousemove",
+    function(event) {
+
+        if (!pdDragging) {
+            return;
+        }
+
+
+        pdZoomTx =
+            pdPanStartTx +
+            (
+                event.clientX -
+                pdPanStartX
+            );
+
+        pdZoomTy =
+            pdPanStartTy +
+            (
+                event.clientY -
+                pdPanStartY
+            );
+
+
+        pdClampZoom();
+
+        pdApplyZoom();
+
+    }
+);
+
+
+document.addEventListener(
+    "mouseup",
+    function() {
+
+        if (!pdDragging) {
+            return;
+        }
+
+
+        pdDragging = false;
+
+
+        const main =
+            pdGalleryMainEl();
+
+
+        if (main) {
+            main.classList.remove(
+                "pd-grabbing"
+            );
+        }
+
+    }
+);
+
+
+/* DOUBLE CLICK — RESET / ZOOM IN */
+
+document.addEventListener(
+    "dblclick",
+    function(event) {
+
+        if (!pdGalleryActive()) {
+            return;
+        }
+
+
+        if (
+            !pdInGalleryMain(
+                event.target
+            )
+        ) {
+            return;
+        }
+
+
+        if (
+            event.target.closest &&
+            event.target.closest(
+                "button"
+            )
+        ) {
+            return;
+        }
+
+
+        if (
+            Date.now() -
+            pdLastTouchDoubleTap <
+            700
+        ) {
+            return;
+        }
+
+
+        event.preventDefault();
+
+
+        pdToggleZoom(
+            event.clientX,
+            event.clientY
+        );
+
+    }
+);
+
+
+/* KEEP ZOOM IN BOUNDS ON RESIZE */
+
+window.addEventListener(
+    "resize",
+    function() {
+
+        if (!pdGalleryActive()) {
+            return;
+        }
+
+
+        if (pdZoomScale > 1) {
+
+            pdClampZoom();
+
+            pdApplyZoom();
+
+        }
+
+    }
+);
 
 
 </script>
