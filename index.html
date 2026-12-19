@@ -1975,6 +1975,59 @@ body:not(.admin-mode) .review-badge {
     cursor: grabbing;
 }
 
+
+
+/* MOBILE NAVIGATION */
+.mobile-menu-toggle {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .mobile-menu-toggle {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--charcoal);
+        color: var(--gold-light);
+        font-size: 22px;
+        line-height: 1;
+    }
+
+    .nav-links {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 4%;
+        right: 4%;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 8px;
+        background: rgba(13, 13, 13, .98);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+    }
+
+    .nav-links.is-open {
+        display: flex;
+    }
+
+    .nav-links a {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 8px;
+    }
+
+    .nav-links a:hover {
+        background: rgba(212, 175, 55, .08);
+    }
+}
+
 </style>
 </head>
 
@@ -2004,7 +2057,7 @@ body:not(.admin-mode) .review-badge {
 
         </a>
 
-        <nav class="nav-links">
+        <nav class="nav-links" id="primary-navigation">
             <a href="#residential">سكني</a>
             <a href="#land-plot">أراضي</a>
             <a href="#kitchens">مطابخ</a>
@@ -2028,6 +2081,17 @@ body:not(.admin-mode) .review-badge {
                 onclick="openLogin()"
             >
                 ✦ تعديل
+            </button>
+
+            <button
+                type="button"
+                class="mobile-menu-toggle"
+                aria-label="فتح القائمة"
+                aria-controls="primary-navigation"
+                aria-expanded="false"
+                onclick="toggleMobileMenu()"
+            >
+                ☰
             </button>
 
         </div>
@@ -7129,6 +7193,28 @@ window.addEventListener(
 );
 
 
+</script>
+
+
+
+<script>
+function toggleMobileMenu() {
+    const menu = document.getElementById("primary-navigation");
+    const button = document.querySelector(".mobile-menu-toggle");
+    const isOpen = menu.classList.toggle("is-open");
+    button.setAttribute("aria-expanded", String(isOpen));
+}
+
+function closeMobileMenu() {
+    const menu = document.getElementById("primary-navigation");
+    const button = document.querySelector(".mobile-menu-toggle");
+    menu.classList.remove("is-open");
+    button.setAttribute("aria-expanded", "false");
+}
+
+document.querySelectorAll("#primary-navigation a").forEach(function (link) {
+    link.addEventListener("click", closeMobileMenu);
+});
 </script>
 
 </body>
