@@ -60,10 +60,13 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .chip{background:rgba(21,21,26,.92);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;color:var(--muted);backdrop-filter:blur(6px)}
 .chip.on{color:#171204;background:var(--gold);border-color:var(--gold);font-weight:700}
 #hint{position:absolute;bottom:12px;right:12px;left:12px;text-align:center;font-size:12.5px;color:var(--muted);pointer-events:none}
-#toolbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+#toolbar{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
   background:#101014;border-top:1px solid var(--line)}
-.tool{height:60px;border-radius:15px;background:var(--bg3);border:1px solid var(--line);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:var(--txt)}
+.trow{display:grid;gap:6px}
+.trow.r1{grid-template-columns:repeat(4,1fr)}
+.trow.r2{grid-template-columns:repeat(5,1fr)}
+.tool{height:52px;border-radius:14px;background:var(--bg3);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--txt)}
 .tool i{font-size:19px;font-style:normal;line-height:1}
 .tool i{font-size:20px;font-style:normal;line-height:1}
 .tool:active{background:#26262f}
@@ -88,8 +91,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .btn.wide{width:100%;flex:0 0 auto;margin-top:10px}
 .preview{width:100%;border-radius:14px;border:1px solid var(--line);display:block;margin-bottom:12px;background:#0c0c10}
 .small{font-size:12.5px;color:var(--muted);line-height:1.8;text-align:center;margin-top:10px}
-#toast{position:fixed;top:calc(150px + env(safe-area-inset-top));right:50%;transform:translateX(50%);
-  background:rgba(212,175,55,.96);color:#171204;font-weight:700;font-size:14px;padding:11px 20px;border-radius:999px;
+#toast{position:fixed;bottom:calc(136px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%);
+  background:rgba(212,175,55,.96);color:#171204;font-weight:700;font-size:13px;padding:9px 16px;border-radius:999px;
   z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.show{opacity:1}
 </style>
@@ -122,12 +125,19 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
     <div id="hint">اضغط على الأرض عشان تضيف نقطة، واسحب بإصبعين للتقريب</div>
   </div>
   <div id="toolbar">
-    <button class="tool" id="undo"><i>↶</i>تراجع</button>
-    <button class="tool" id="newroom"><i>▱</i>غرفة</button>
-    <button class="tool" id="addcol"><i>◼</i>عمود</button>
-    <button class="tool" id="photo"><i>📷</i>صورة</button>
-    <button class="tool" id="export"><i>⤓</i>تصدير</button>
-    <button class="tool gold" id="measure"><i>↔</i>مقاس</button>
+    <div class="trow r1">
+      <button class="tool" id="addcol"><i>◼</i>عمود</button>
+      <button class="tool" id="adddoor"><i>▯</i>باب</button>
+      <button class="tool" id="addwin"><i>▭</i>شباك</button>
+      <button class="tool" id="openings"><i>☰</i>الفتحات</button>
+    </div>
+    <div class="trow r2">
+      <button class="tool" id="undo"><i>↶</i>تراجع</button>
+      <button class="tool" id="newroom"><i>▱</i>غرفة</button>
+      <button class="tool" id="photo"><i>📷</i>صورة</button>
+      <button class="tool" id="export"><i>⤓</i>تصدير</button>
+      <button class="tool gold" id="measure"><i>↔</i>مقاس</button>
+    </div>
   </div>
 </section>
 
@@ -142,6 +152,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 var LS='pd_sketch_v2';
 var DB={projects:[]};
 var P=null, undoStack=[], view={x:0,y:0,s:1}, sel=null, mode='draw';
+var DRAG={kind:null,idx:-1,txt:null};
 var GRID=10, TAPMOVE=10, HITPT=22, HITSEG=18;
 var canvas=document.getElementById('cv'), ctx=canvas.getContext('2d');
 var stage=document.getElementById('stage');
@@ -229,6 +240,7 @@ function updateHud(){
     if(!any){hEl.textContent='اضغط على الأرض عشان تضيف نقطة، واسحب بإصبعين للتقريب';hEl.style.opacity='1';}
     else if(!P.scale){hEl.textContent='اضغط على أي ضلع واكتب طوله بالمتر عشان تعاير الرسم';hEl.style.opacity='1';}
     else if(mode==='col'){hEl.textContent='اضغط على مكان العمود في الرسم';hEl.style.opacity='1';}
+    else if(mode==='door'||mode==='win'){hEl.textContent='دوس على الضلع اللي عايز تحط عليه';hEl.style.opacity='1';}
     else{hEl.style.opacity='0';}
   }
   var m=$('pmeta');
@@ -269,6 +281,12 @@ function draw(){
   P.polys.forEach(function(pl,pi){if(pl.closed&&pl.pts.length>2)roomLabel(pl,pi);});
   P.polys.forEach(function(pl,pi){segLabels(pl,pi);});
   P.polys.forEach(function(pl){handles(pl);});
+  if(DRAG.kind&&DRAG.txt){
+    var anchor=null;
+    if(DRAG.kind==='col'&&P.cols[DRAG.idx]){anchor=w2s({x:P.cols[DRAG.idx].x,y:P.cols[DRAG.idx].y});}
+    else if(DRAG.kind==='opn'&&P.wins[DRAG.idx]){var gg=opnGeom(P.wins[DRAG.idx]);if(gg)anchor=w2s(gg.mid);}
+    if(anchor)pill(anchor.x,anchor.y-44,DRAG.txt,'rgba(212,175,55,.96)','#171204');
+  }
   scaleBar(rect);
 }
 function grid(rect){
@@ -314,6 +332,9 @@ function handles(pl){
 function pill(x,y,text,fill,color){
   ctx.font='700 12.5px "Segoe UI",Tahoma,sans-serif';
   var w=ctx.measureText(text).width+14,h=20;
+  var cw=ctx.canvas.width/DPR, ch=ctx.canvas.height/DPR;
+  x=Math.max(w/2+6,Math.min(cw-w/2-6,x));
+  y=Math.max(h/2+6,Math.min(ch-h/2-6,y));
   var r=8,x0=x-w/2,y0=y-h/2;
   ctx.beginPath();
   ctx.moveTo(x0+r,y0);ctx.arcTo(x0+w,y0,x0+w,y0+h,r);ctx.arcTo(x0+w,y0+h,x0,y0+h,r);
@@ -390,8 +411,18 @@ canvas.addEventListener('pointerdown',function(e){
   pointers.set(e.pointerId,{x:p.x,y:p.y});
   if(pointers.size===1){
     moved=false;panning=false;downPt=p;
-    var h=hitPoint(s2w(p.x,p.y));
-    drag=h?{pi:h.pi,i:h.i}:null;
+    var wp=s2w(p.x,p.y);
+    var h=hitPoint(wp);
+    if(h){drag={pi:h.pi,i:h.i};DRAG.kind='point';}
+    else{
+      var ci=hitColumn(wp);
+      if(ci>=0){drag=null;DRAG.kind='col';DRAG.idx=ci;snapshot();}
+      else{
+        var wi=hitWindow(wp);
+        if(wi>=0){drag=null;DRAG.kind='opn';DRAG.idx=wi;snapshot();}
+        else{drag=null;DRAG.kind=null;}
+      }
+    }
   }else{
     drag=null;pinch=pinchState();
   }
@@ -412,6 +443,12 @@ canvas.addEventListener('pointermove',function(e){
     }
     pinch=ns;draw();return;
   }
+  if(DRAG.kind==='col'&&DRAG.idx>=0){
+    moveCol(DRAG.idx,s2w(p.x,p.y));moved=true;draw();return;
+  }
+  if(DRAG.kind==='opn'&&DRAG.idx>=0){
+    moveOpn(DRAG.idx,s2w(p.x,p.y));moved=true;draw();return;
+  }
   if(drag){
     var sn=snap(s2w(p.x,p.y)),pt=P.polys[drag.pi].pts[drag.i];
     pt.x=sn.x;pt.y=sn.y;moved=true;draw();return;
@@ -424,7 +461,18 @@ function endPointer(e){
   pointers.delete(e.pointerId);
   if(pointers.size<2)pinch=null;
   if(pointers.size===0){
-    if(drag){if(!moved){handleTap(s2w(downPt.x,downPt.y));}else{touch();updateHud();draw();}}
+    if(DRAG.kind){
+      if(!moved){
+        var k=DRAG.kind,ix=DRAG.idx,dp=downPt;
+        DRAG.kind=null;DRAG.txt=null;drag=null;panning=false;moved=false;downPt=null;
+        if(k==='col'){openColumn(ix);}
+        else if(k==='opn'&&P.wins[ix]){openWindowSheet(P.wins[ix].pi,P.wins[ix].si,ix);}
+        else if(dp){handleTap(s2w(dp.x,dp.y));}
+        return;
+      }
+      touch();updateHud();DRAG.kind=null;DRAG.txt=null;draw();
+    }
+    else if(drag){if(!moved){handleTap(s2w(downPt.x,downPt.y));}else{touch();updateHud();draw();}}
     else if(!moved&&downPt){handleTap(s2w(downPt.x,downPt.y));}
     drag=null;panning=false;moved=false;downPt=null;
   }
@@ -439,6 +487,21 @@ function handleTap(w){
     P.cols.push({x:w.x,y:w.y,w:25,h:60});
     mode='draw';touch();draw();updateHud();
     openColumn(P.cols.length-1);
+    return;
+  }
+  if(mode==='door'||mode==='win'){
+    var hs0=hitSeg(w);
+    if(!hs0){toast('دوس على الضلع اللي عايز تحط عليه');return;}
+    var pl0=P.polys[hs0.pi],sg0=segsOf(pl0)[hs0.si];
+    var a0=pl0.pts[sg0[0]],b0=pl0.pts[sg0[1]],L0=dist(a0,b0);
+    var ux0=(b0.x-a0.x)/L0,uy0=(b0.y-a0.y)/L0;
+    var t0=Math.max(0,Math.min(L0,(w.x-a0.x)*ux0+(w.y-a0.y)*uy0));
+    var pos0=L0>0?t0/L0:0.5;
+    var typ=mode;mode='draw';
+    snapshot();
+    P.wins.push({pi:hs0.pi,si:hs0.si,pos:pos0,w:(typ==='door'?0.9:1.2),h:(typ==='door'?2.1:1.4),type:typ,leaf:'single',sill:(typ==='win'?90:0)});
+    touch();draw();updateHud();
+    openWindowSheet(hs0.pi,hs0.si,P.wins.length-1);
     return;
   }
   var pl=activePoly();
@@ -475,7 +538,7 @@ function drawCols(){
     ctx.fillRect(a.x,a.y,bw,bh);
     ctx.lineWidth=2;ctx.strokeStyle='#0b0b0d';
     ctx.strokeRect(a.x,a.y,bw,bh);
-    if(view.s>0.35)pill(a.x+bw/2,b.y+bh+14,iso(c.w+'×'+c.h),'rgba(11,11,13,.88)','#f0d98a');
+    if(view.s>0.35)pill(a.x+bw/2,b.y+bh+14,c.w+'×'+c.h,'rgba(11,11,13,.88)','#f0d98a');
   });
 }
 function openColumn(i){
@@ -505,6 +568,7 @@ $('addcol').onclick=function(){
 };
 
 /* ---------- windows and doors ---------- */
+function iso(s){return '\u2066'+s+'\u2069';}
 function opnWidth(o){var s=P.scale||60;return o.w*s;}
 function opnGeom(o){
   var pl=P.polys[o.pi];if(!pl)return null;
@@ -527,6 +591,18 @@ function hitWindow(w){
   }
   return -1;
 }
+function opnLabel(o){
+  var t=(o.type==='door'?'باب ':'شباك ')+n2(o.w)+' × '+n2(o.h);
+  if(o.type==='win'&&o.sill)t+=' · عتبة '+n2(o.sill/100);
+  return t;
+}
+function leaf(g,s1,s2,ix,iy,len){
+  var tip={x:s1.x+ix*len,y:s1.y+iy*len};
+  var angA=Math.atan2(tip.y-s1.y,tip.x-s1.x),angB=Math.atan2(s2.y-s1.y,s2.x-s1.x);
+  g.beginPath();g.moveTo(s1.x,s1.y);g.lineTo(tip.x,tip.y);g.stroke();
+  var dd=angB-angA;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;
+  g.beginPath();g.arc(s1.x,s1.y,len,angA,angA+dd,dd<0);g.stroke();
+}
 function drawWins(){
   var bg='#171510';
   P.wins.forEach(function(o){
@@ -542,16 +618,9 @@ function drawWins(){
       var mx=(s1.x+s2.x)/2,my=(s1.y+s2.y)/2;
       var vx=ctd.x-mx,vy=ctd.y-my,vl=Math.hypot(vx,vy)||1;
       var ix=vx/vl,iy=vy/vl;
-      var hinge=s1,leaf={x:s1.x+ix*dl,y:s1.y+iy*dl};
-      var angA=Math.atan2(leaf.y-hinge.y,leaf.x-hinge.x);
-      var angB=Math.atan2(s2.y-hinge.y,s2.x-hinge.x);
       ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(hinge.x,hinge.y);ctx.lineTo(leaf.x,leaf.y);ctx.stroke();
-      ctx.lineWidth=1.4;
-      ctx.beginPath();
-      var d=angB-angA;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
-      ctx.arc(hinge.x,hinge.y,dl,angA,angA+d,d<0);
-      ctx.stroke();
+      if(o.leaf==='double'){leaf(ctx,s1,s2,ix,iy,dl/2);leaf(ctx,s2,s1,ix,iy,dl/2);}
+      else{leaf(ctx,s1,s2,ix,iy,dl);}
     }else{
       ctx.lineWidth=1.7;
       [-2.6,2.6].forEach(function(off){
@@ -570,40 +639,145 @@ function drawWins(){
     }
   });
 }
-function iso(s){return '\u2066'+s+'\u2069';}
-function opnLabel(o){return (o.type==='door'?'باب ':'شباك ')+iso(n2(o.w)+' × '+n2(o.h));}
 function respaceWins(pi,si){
   var list=P.wins.filter(function(o){return o.pi===pi&&o.si===si;});
   list.forEach(function(o,k){o.pos=(k+1)/(list.length+1);});
 }
+function wallLen(pi,si){
+  var pl=P.polys[pi];if(!pl)return 0;
+  var sg=segsOf(pl)[si];if(!sg)return 0;
+  var L=dist(pl.pts[sg[0]],pl.pts[sg[1]]);
+  return P.scale?L/P.scale:0;
+}
 function openWindowSheet(pi,si,idx,type){
   var isNew=(idx==null||idx<0);
-  var o=isNew?{w:(type==='door'?0.9:1.2),h:(type==='door'?2.1:1.4)}:P.wins[idx];
+  var o=isNew?{w:(type==='door'?0.9:1.2),h:(type==='door'?2.1:1.4),type:type,leaf:'single',sill:(type==='win'?90:0),pos:0.5}:P.wins[idx];
   var isDoor=(o.type||type)==='door';
   var h='<h3>'+(isNew?(isDoor?'إضافة باب':'إضافة شباك'):(isDoor?'تعديل الباب':'تعديل الشباك'))+'</h3>';
-  h+='<p class="sub">'+roomName(pi)+' · ضلع '+(ARD[si]||(si+1))+' — العرض والارتفاع بالمتر.</p>';
+  h+='<p class="sub">'+roomName(pi)+' · ضلع '+(ARD[si]||(si+1))+' — المقاسات بالمتر.</p>';
   h+='<div class="field"><input id="o-w" type="number" inputmode="decimal" step="0.05" value="'+n2(o.w)+'"/><span>العرض م</span></div>';
   h+='<div class="field"><input id="o-h" type="number" inputmode="decimal" step="0.05" value="'+n2(o.h)+'"/><span>الارتفاع م</span></div>';
+  if(isDoor){
+    h+='<div class="row" style="margin-bottom:10px">';
+    h+='<button class="btn'+((o.leaf||'single')==='single'?' primary':'')+'" id="o-single">ضلفة واحدة</button>';
+    h+='<button class="btn'+((o.leaf==='double')?' primary':'')+'" id="o-double">ضلفتين</button></div>';
+  }else{
+    h+='<div class="field"><input id="o-sill" type="number" inputmode="decimal" step="5" value="'+(o.sill||0)+'"/><span>العتبة سم</span></div>';
+  }
+  if(!isNew)h+='<div class="field"><input id="o-pos" type="number" inputmode="decimal" step="0.05" value="'+n2(o.pos*wallLen(pi,si))+'"/><span>من أول الضلع م</span></div>';
   h+='<div class="row"><button class="btn" id="o-c">إلغاء</button><button class="btn primary" id="o-s">احفظ</button></div>';
   if(!isNew)h+='<button class="btn wide danger" id="o-d">امسح '+(isDoor?'الباب':'الشباك')+'</button>';
+  var leafVal=(o.leaf||'single');
   sheet(h,function(){
+    if($('o-single'))$('o-single').onclick=function(){leafVal='single';$('o-single').classList.add('primary');$('o-double').classList.remove('primary');};
+    if($('o-double'))$('o-double').onclick=function(){leafVal='double';$('o-double').classList.add('primary');$('o-single').classList.remove('primary');};
     $('o-c').onclick=closeSheet;
     $('o-s').onclick=function(){
       var a=parseFloat($('o-w').value),b=parseFloat($('o-h').value);
       if(!(a>0)||!(b>0)){toast('اكتب عرض وارتفاع أكبر من صفر');return;}
       snapshot();
-      if(isNew){
-        P.wins.push({pi:pi,si:si,pos:0.5,w:a,h:b,type:isDoor?'door':'win'});
-        respaceWins(pi,si);
-      }else{o.w=a;o.h=b;}
+      var rec=isNew?{pi:pi,si:si,pos:0.5,type:isDoor?'door':'win'}:o;
+      rec.w=a;rec.h=b;
+      if(isDoor){rec.leaf=leafVal;rec.sill=0;}
+      else{rec.sill=Math.max(0,parseFloat($('o-sill').value)||0);}
+      if(!isNew&&$('o-pos')){
+        var L=wallLen(pi,si),m=parseFloat($('o-pos').value);
+        if(m>=0&&L>0)rec.pos=Math.max(0,Math.min(1,m/L));
+      }
+      if(isNew)P.wins.push(rec);
       touch();closeSheet();draw();updateHud();
-      toast(isNew?(isDoor?'الباب اتضاف ✓':'الشباك اتضاف ✓'):'اتحفظ ✓');
+      toast(isNew?'اتضاف ✓':'اتحفظ ✓');
     };
     if($('o-d'))$('o-d').onclick=function(){
-      snapshot();P.wins.splice(idx,1);respaceWins(pi,si);touch();closeSheet();draw();updateHud();
-      toast('اتمسح');
+      snapshot();P.wins.splice(idx,1);touch();closeSheet();draw();updateHud();toast('اتمسح');
     };
   });
+}
+function openingsList(){
+  if(!P)return;
+  if(!P.wins.length){toast('مفيش أبواب أو شبابيك لسه');return;}
+  var h='<h3>الفتحات</h3><p class="sub">كل باب وشباك في المشروع — اضغط على أي واحد تعدّله أو تمسحه.</p>';
+  P.wins.forEach(function(o,k){
+    var off=wallLen(o.pi,o.si)*o.pos;
+    var sub=roomName(o.pi)+' · ضلع '+(ARD[o.si]||(o.si+1))+' · على '+n2(off)+' م من أول الضلع';
+    if(o.type==='door')sub+=' · '+(o.leaf==='double'?'ضلفتين':'ضلفة واحدة');
+    h+='<button class="btn wide" data-opnl="'+k+'" style="justify-content:space-between;padding:0 14px;text-align:right;height:auto;min-height:60px">'
+      +'<span style="font-size:14px;font-weight:700">'+opnLabel(o)
+      +'<br><small style="color:var(--muted);font-size:11.5px;font-weight:400">'+sub+'</small></span>'
+      +'<span style="color:var(--gold)">✎</span></button>';
+  });
+  sheet(h,function(){
+    Array.prototype.forEach.call($('sheet').querySelectorAll('[data-opnl]'),function(b){
+      b.onclick=function(){var k=+b.getAttribute('data-opnl');var o=P.wins[k];closeSheet();openWindowSheet(o.pi,o.si,k);};
+    });
+  });
+}
+$('openings').onclick=openingsList;
+function startPlacement(kind){
+  if(!P)return;
+  mode=(mode===kind)?'draw':kind;
+  updateHud();draw();
+  if(mode==='draw')toast('اتلغى');else toast('دوس على الضلع اللي عايز تحط عليه');
+}
+$('adddoor').onclick=function(){startPlacement('door');};
+$('addwin').onclick=function(){startPlacement('win');};
+function moveOpn(i,w){
+  var o=P.wins[i],g=opnGeom(o);if(!g)return;
+  var s=P.scale||60;
+  var t=(w.x-g.a.x)*g.ux+(w.y-g.a.y)*g.uy;
+  t=Math.max(g.half,Math.min(g.L-g.half,t));
+  o.pos=t/g.L;
+  DRAG.txt='على '+Math.round(t/s*100)+' سم من أول الضلع';
+}
+function nearestWall(p){
+  var best=null,bd=1e9;
+  P.polys.forEach(function(pl){
+    segsOf(pl).forEach(function(sg){
+      var a=pl.pts[sg[0]],b=pl.pts[sg[1]],L=dist(a,b);
+      if(L<1)return;
+      var ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
+      var t=Math.max(0,Math.min(L,(p.x-a.x)*ux+(p.y-a.y)*uy));
+      var f={x:a.x+ux*t,y:a.y+uy*t},d=dist(f,p);
+      if(d<bd){bd=d;best={d:d,t:t,L:L,pl:pl,sg:sg,nx:-uy,ny:ux};}
+    });
+  });
+  return best;
+}
+function colInfo(c){
+  if(!P.scale)return null;
+  var nw=nearestWall({x:c.x,y:c.y});
+  if(!nw)return null;
+  return 'بعد '+Math.round(nw.d/P.scale*100)+' سم · على '+Math.round(nw.t/P.scale*100)+' سم';
+}
+function moveCol(i,w){
+  var c=P.cols[i];if(!c)return;
+  var tol=18/view.s,best=null,bd=tol;
+  P.polys.forEach(function(pl){
+    pl.pts.forEach(function(p){
+      var d=dist(p,w);
+      if(d<bd){bd=d;best={x:p.x,y:p.y,kind:'corner'};}
+    });
+    segsOf(pl).forEach(function(sg){
+      var a=pl.pts[sg[0]],b=pl.pts[sg[1]],L=dist(a,b);
+      if(L<1)return;
+      var ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
+      var t=Math.max(0,Math.min(L,(w.x-a.x)*ux+(w.y-a.y)*uy));
+      var f={x:a.x+ux*t,y:a.y+uy*t},d=dist(f,w);
+      if(d<bd){bd=d;best={x:f.x,y:f.y,kind:'wall',pl:pl,nx:-uy,ny:ux};}
+    });
+  });
+  if(best){
+    if(best.kind==='wall'){
+      var sz=colSize(c);
+      var ctd=centroidOf(best.pl.pts);
+      var sgn=((best.x-ctd.x)*best.nx+(best.y-ctd.y)*best.ny)>0?-1:1;
+      var off=Math.min(sz.w,sz.h)/2*sgn;
+      c.x=best.x+best.nx*off;c.y=best.y+best.ny*off;
+    }else{c.x=best.x;c.y=best.y;}
+  }else{
+    var sn=snap(w);c.x=sn.x;c.y=sn.y;
+  }
+  DRAG.txt=colInfo(c);
 }
 
 /* ---------- undo ---------- */
@@ -823,13 +997,9 @@ function exportSheet(theme){
       var ct=centroidOf(P.polys[o.pi].pts),ctp={x:X(ct.x),y:Y(ct.y)};
       var mx=(s1.x+s2.x)/2,my=(s1.y+s2.y)/2;
       var vx=ctp.x-mx,vy=ctp.y-my,vl=Math.hypot(vx,vy)||1;
-      var leaf={x:s1.x+(vx/vl)*dl,y:s1.y+(vy/vl)*dl};
-      var angA=Math.atan2(leaf.y-s1.y,leaf.x-s1.x),angB=Math.atan2(s2.y-s1.y,s2.x-s1.x);
       g.lineWidth=3.2;
-      g.beginPath();g.moveTo(s1.x,s1.y);g.lineTo(leaf.x,leaf.y);g.stroke();
-      g.lineWidth=2;
-      var dd=angB-angA;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;
-      g.beginPath();g.arc(s1.x,s1.y,dl,angA,angA+dd,dd<0);g.stroke();
+      if(o.leaf==='double'){leaf(g,s1,s2,vx/vl,vy/vl,dl/2);leaf(g,s2,s1,vx/vl,vy/vl,dl/2);}
+      else{leaf(g,s1,s2,vx/vl,vy/vl,dl);}
     }else{
       g.lineWidth=2.6;
       [-7,7].forEach(function(off){
@@ -845,7 +1015,12 @@ function exportSheet(theme){
       var ct2=centroidOf(pl2.pts),c2p={x:X(ct2.x),y:Y(ct2.y)};
       var mx2=(s1.x+s2.x)/2,my2=(s1.y+s2.y)/2;
       var vx2=c2p.x-mx2,vy2=c2p.y-my2,vl2=Math.hypot(vx2,vy2)||1;
-      label(g,mx2+(vx2/vl2)*52,my2+(vy2/vl2)*52,opnLabel(o),paper,ink,26);
+      var bb2=bboxOf(pl2.pts);
+      g.font='700 26px "Segoe UI",Tahoma,sans-serif';g.direction='rtl';
+      var hw2=g.measureText(opnLabel(o)).width/2+18;
+      var lx2=Math.max(X(bb2.x)+hw2,Math.min(X(bb2.x+bb2.w)-hw2,mx2+(vx2/vl2)*80));
+      var ly2=Math.max(Y(bb2.y)+30,Math.min(Y(bb2.y+bb2.h)-30,my2+(vy2/vl2)*80));
+      label(g,lx2,ly2,opnLabel(o),paper,ink,26);
     }
   });
 
@@ -855,7 +1030,7 @@ function exportSheet(theme){
     g.fillStyle=ink;g.fillRect(x1,y1,Math.max(x2-x1,8),Math.max(y2-y1,8));
     g.direction='ltr';g.textAlign='left';g.textBaseline='middle';
     g.font='700 24px "Segoe UI",Tahoma,sans-serif';g.fillStyle=soft;
-    g.fillText(iso(col.w+'×'+col.h),x2+10,(y1+y2)/2);
+    g.fillText(col.w+'×'+col.h,x2+10,(y1+y2)/2);
   });
 
   P.polys.forEach(function(pl,pi){
