@@ -140,6 +140,20 @@ button{border:0;background:none;cursor:pointer;padding:0}
   background:rgba(201,162,39,.97);color:#161203;font-weight:700;font-size:12.5px;padding:9px 15px;
   border-radius:999px;z-index:90;opacity:0;transition:opacity .18s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.show{opacity:1}
+#inline{position:absolute;z-index:60;display:flex;flex-direction:column;gap:6px;direction:rtl;
+  background:rgba(16,16,21,.97);border:1px solid rgba(201,162,39,.55);border-radius:14px;
+  padding:7px 8px;box-shadow:0 10px 26px rgba(0,0,0,.55);max-width:calc(100% - 12px)}
+#inline .ifr{display:flex;gap:6px;align-items:flex-end}
+#inline .if{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px}
+#inline .if span{font-size:10px;color:#9C9484;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#inline input{width:100%;height:34px;border-radius:9px;background:#0C0C10;border:1px solid #2A2A33;
+  color:#F3EFE6;font:700 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:0 4px;direction:ltr}
+#inline input:focus{outline:none;border-color:#C9A227}
+#inline .ib{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-start}
+#inline .ib button{height:34px;padding:0 10px;border-radius:9px;background:#1A1A20;border:1px solid #2A2A33;
+  color:#F3EFE6;font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;white-space:nowrap}
+#inline .ib button.danger{color:#FF7A6B;border-color:#4A2320}
+#inline .ib button:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -164,6 +178,7 @@ button{border:0;background:none;cursor:pointer;padding:0}
   </header>
   <div id="stage">
     <canvas id="cv"></canvas>
+    <div id="inline" class="hidden"></div>
     <div id="hud">
       <div class="chip" id="chip-scale">—</div>
       <div class="chip" id="chip-total">—</div>
@@ -212,6 +227,8 @@ var angEdited=false;
 var undoStack=[], redoStack=[];
 var mode='draw';           // draw | door | win | col | measure | photo
 var wallStart=null, wallPi=-1;   // wall in progress: start point + its draft polyline index
+var editSeg=null;                // wall whose length field is focused
+var inlineState=null;            // in-place editor currently shown
 var sel=null;              // {kind:'vert'|'wall'|'opn'|'col'|'room', ...}
 var view={cx:0,cy:0,px:60}; // metres at centre, px per metre
 var canvas=document.getElementById('cv'), ctx=canvas.getContext('2d');
@@ -851,6 +868,7 @@ function joinPass(){
 var preWallSnap=null;
 function beginWall(p0){
   if(!P||!p0)return;
+  hideInline();sel=null;editSeg=null;
   preWallSnap=JSON.stringify(P);
   P.polys.push({pts:[{x:p0.x,y:p0.y}],closed:false,name:''});
   wallPi=P.polys.length-1;
@@ -872,9 +890,14 @@ function commitWall(pt){
     if(undoStack.length>60)undoStack.shift();
     redoStack.length=0;preWallSnap=null;
   }
+  var A={x:wallStart.x,y:wallStart.y},B={x:pt.x,y:pt.y};
   wallStart=null;wallPi=-1;
   joinPass();
-  touch();draw();syncUI();hint('');
+  var hit=findSegByPts(A,B);
+  if(hit)editSeg=hit;
+  touch();draw();syncUI();
+  if(hit)focusLen();
+  else hint('');
 }
 function cancelDraft(){
   if(P&&wallPi>=0&&P.polys[wallPi]&&P.polys[wallPi].pts.length<2){
@@ -889,6 +912,7 @@ function cancelDraft(){
 /* live rubber band from the wall start to where it would end */
 function drawDraft(){
   if(!P||!wallStart||!lastPtr||mode!=='draw')return;
+  var st=snapTarget(lastPtr);
   var tgt=draftTarget(lastPtr);
   var a=S(wallStart),b=S(tgt);
   var L=Math.hypot(tgt.x-wallStart.x,tgt.y-wallStart.y);
@@ -897,16 +921,164 @@ function drawDraft(){
   ctx.setLineDash([7,5]);ctx.lineWidth=2;ctx.strokeStyle=C.gold;ctx.globalAlpha=.85;
   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
   ctx.setLineDash([]);ctx.globalAlpha=1;
-  ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.fillStyle=C.gold;ctx.fill();
   ctx.beginPath();ctx.arc(a.x,a.y,4.5,0,Math.PI*2);ctx.fillStyle='#0A0A0C';ctx.fill();
   ctx.lineWidth=2;ctx.strokeStyle=C.gold;ctx.stroke();
-  if(L>0.02){
-    var txt=fmt(L)+' · '+fmtAng((ang%360+360)%360)+'°';
-    pill((a.x+b.x)/2,(a.y+b.y)/2-16,txt,'rgba(8,8,10,.86)',C.txt,11.5);
+  if(st&&st.kind==='v'){
+    ctx.beginPath();ctx.arc(b.x,b.y,11,0,Math.PI*2);ctx.setLineDash([4,3]);ctx.lineWidth=1.6;ctx.strokeStyle=C.snap;ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.PI/4);
+    ctx.fillStyle=C.snap;ctx.fillRect(-4.5,-4.5,9,9);ctx.restore();
+  }else{
+    ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.fillStyle=C.gold;ctx.fill();
   }
   ctx.restore();
+  if(L>0.02){
+    var txt=fmt(L)+' · '+fmtAng((ang%360+360)%360)+'°';
+    pill(lastPtr.x+72,lastPtr.y-28,txt,'rgba(8,8,10,.92)',C.txt,12);
+  }
   var af=$('d-ang');
   if(af&&document.activeElement!==af&&!angEdited)af.value=fmtAng((ang%360+360)%360);
+}
+
+/* ================= in-place editor over the canvas ================= */
+function showInline(ax,ay,fields,btns){
+  var el=$('inline');if(!el)return;
+  var h='<div class="ifr">';
+  fields.forEach(function(f){
+    h+='<label class="if"><input id="'+f.id+'" inputmode="decimal" autocomplete="off" value="'+f.value+'"/><span>'+f.label+'</span></label>';
+  });
+  h+='</div>';
+  if(btns&&btns.length){
+    h+='<div class="ib">';
+    btns.forEach(function(b,i){h+='<button data-i="'+i+'" class="'+(b.cls||'')+'">'+b.label+'</button>';});
+    h+='</div>';
+  }
+  el.innerHTML=h;
+  el.classList.remove('hidden');
+  var st=stage.getBoundingClientRect(),r=el.getBoundingClientRect();
+  var left=Math.max(6,Math.min(st.width-r.width-6,ax-r.width/2));
+  var top=ay-r.height-16;
+  if(top<8)top=ay+22;
+  if(top+r.height>st.height-8)top=Math.max(8,st.height-r.height-8);
+  el.style.left=left+'px';el.style.top=top+'px';
+  fields.forEach(function(f){
+    var inp=document.getElementById(f.id);if(!inp)return;
+    inp.addEventListener('input',function(){f.oninput(inp.value);});
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){e.preventDefault();inp.blur();}
+      if(e.key==='Escape'){e.preventDefault();inp.blur();hideInline();sel=null;editSeg=null;draw();syncUI();}
+    });
+  });
+  if(btns)btns.forEach(function(b,i){
+    var btn=el.querySelector('button[data-i="'+i+'"]');
+    if(btn)btn.onclick=function(e){e.preventDefault();e.stopPropagation();b.onclick();};
+  });
+}
+function hideInline(){var el=$('inline');if(!el)return;el.classList.add('hidden');el.innerHTML='';inlineState=null;}
+function inlineVal(id,v){var el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v;}
+
+/* wall selected: length + thickness editable in place, plus a small toolbar */
+function wallInline(pi,si){
+  var pl=P.polys[pi];if(!pl)return;
+  var sg=segs(pl)[si];if(!sg)return;
+  sel={kind:'wall',pi:pi,si:si};editSeg={pi:pi,si:si};
+  inlineState={kind:'wall',pi:pi,si:si};
+  draw();
+  var a=pl.pts[sg[0]],b=pl.pts[sg[1]],L=segLen(pl,sg);
+  var sp=S({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  var dl=$('d-len');if(dl)dl.value=fmt0(L);
+  showInline(sp.x,sp.y,[
+    {id:'if-l',label:'الطول '+uS(),value:fmt0(L),oninput:function(v){
+      var n=parseL(v);if(!(n>0.05))return;
+      setWallLen(pi,si,n);touch();draw();syncUI();
+    }},
+    {id:'if-t',label:'السمك '+uS(),value:fmt0(P.thick/100),oninput:function(v){
+      var n=parseL(v);if(!(n>0.02))return;
+      P.thick=Math.round(n*100);touch();draw();syncUI();
+    }}
+  ],[
+    {label:'نسخ',onclick:function(){copyWall(pi,si);}},
+    {label:'مسح',cls:'danger',onclick:function(){hideInline();sel=null;editSeg=null;deleteWall(pi,si);syncUI();draw();}},
+    {label:'✕',onclick:function(){hideInline();sel=null;editSeg=null;draw();syncUI();}}
+  ]);
+  syncUI();
+}
+function copyWall(pi,si){
+  if(locked()){toast('الرسم مقفل');return;}
+  var pl=P.polys[pi],sg=segs(pl)[si];if(!sg)return;
+  var a=pl.pts[sg[0]],b=pl.pts[sg[1]];
+  var L=Math.hypot(b.x-a.x,b.y-a.y);if(!L)return;
+  var nx=-(b.y-a.y)/L,ny=(b.x-a.x)/L,off=0.5;
+  snapUndo();
+  P.polys.push({pts:[{x:a.x+nx*off,y:a.y+ny*off},{x:b.x+nx*off,y:b.y+ny*off}],closed:false,name:''});
+  hideInline();sel=null;editSeg=null;
+  touch();draw();syncUI();toast('اتنسخ — اسحبه لمكانه');
+}
+
+/* door / window selected: width + both end offsets editable in place */
+function opnInline(i){
+  var o=P.openings[i];if(!o)return;
+  var pl=P.polys[o.pi];if(!pl)return;
+  var sg=segs(pl)[o.si];if(!sg)return;
+  var a=pl.pts[sg[0]],b=pl.pts[sg[1]],L=segLen(pl,sg);if(!L)return;
+  var ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
+  var sp=S({x:a.x+ux*o.pos,y:a.y+uy*o.pos});
+  sel={kind:'opn',i:i};inlineState={kind:'opn',i:i};
+  draw();
+  var d1=Math.max(0,o.pos-o.w/2),d2=Math.max(0,L-o.pos-o.w/2);
+  var btns=[];
+  if(o.type==='door')btns.push({label:'قلب الضلفة',onclick:function(){
+    o.swing=(o.swing==='in')?'out':'in';touch();draw();toast(o.swing==='in'?'الضلفة للداخل':'الضلفة للبره');}});
+  btns.push({label:'تفاصيل',onclick:function(){hideInline();openOpening(i);}});
+  btns.push({label:'مسح',cls:'danger',onclick:function(){
+    snapUndo();P.openings.splice(i,1);hideInline();sel=null;touch();draw();syncUI();toast('اتمسح');}});
+  btns.push({label:'✕',onclick:function(){hideInline();sel=null;draw();}});
+  showInline(sp.x,sp.y,[
+    {id:'if-w',label:'العرض '+uS(),value:fmt0(o.w),oninput:function(v){
+      var n=parseL(v);if(!(n>0.2))return;
+      o.w=Math.min(n,L-0.05);
+      o.pos=Math.max(o.w/2,Math.min(L-o.w/2,o.pos));
+      touch();draw();opnInlineVals(o,L);
+    }},
+    {id:'if-d1',label:'من الأول '+uS(),value:fmt0(d1),oninput:function(v){
+      var n=parseL(v);if(!(n>=0))return;
+      o.pos=Math.min(L-o.w/2,n+o.w/2);
+      touch();draw();opnInlineVals(o,L);
+    }},
+    {id:'if-d2',label:'من التاني '+uS(),value:fmt0(d2),oninput:function(v){
+      var n=parseL(v);if(!(n>=0))return;
+      o.pos=Math.max(o.w/2,L-n-o.w/2);
+      touch();draw();opnInlineVals(o,L);
+    }}
+  ],btns);
+}
+function opnInlineVals(o,L){
+  var d1=Math.max(0,o.pos-o.w/2),d2=Math.max(0,L-o.pos-o.w/2);
+  inlineVal('if-w',fmt0(o.w));inlineVal('if-d1',fmt0(d1));inlineVal('if-d2',fmt0(d2));
+}
+
+/* the wall just drawn: put the caret in its length field */
+function findSegByPts(A,B){
+  var hit=null;
+  P.polys.forEach(function(pl,pi){
+    if(hit)return;
+    segs(pl).forEach(function(sg,si){
+      if(hit)return;
+      var a=pl.pts[sg[0]],b=pl.pts[sg[1]];
+      if((ptsEq(a,A)&&ptsEq(b,B))||(ptsEq(a,B)&&ptsEq(b,A)))hit={pi:pi,si:si};
+    });
+  });
+  return hit;
+}
+function focusLen(){
+  if(!P||!editSeg)return;
+  var pl=P.polys[editSeg.pi];if(!pl)return;
+  var sg=segs(pl)[editSeg.si];if(!sg)return;
+  var inp=$('d-len');
+  if(inp)inp.value=fmt0(segLen(pl,sg));
+  syncUI();
+  if(inp)setTimeout(function(){try{inp.focus();inp.select();}catch(e){}},80);
+  hint('اكتب الطول ودوس Enter — أو لمّس مكان جديد');
 }
 
 /* ================= pointer ================= */
@@ -938,11 +1110,13 @@ canvas.addEventListener('pointerdown',function(e){
 
   if(mode==='draw'&&wallStart){drag={kind:'wallend'};return;}
   if(v&&!locked()){
+    hideInline();
     drag={kind:'vert',pi:v.pi,i:v.i,start:w,orig:{x:P.polys[v.pi].pts[v.i].x,y:P.polys[v.pi].pts[v.i].y}};
     startLong(function(){openVertex(v.pi,v.i);});
     return;
   }
   if(o&&!locked()){
+    hideInline();
     drag={kind:'opn',i:o.i,start:w,orig:P.openings[o.i].pos,pi:P.openings[o.i].pi,si:P.openings[o.i].si};
     startLong(function(){openOpening(o.i);});
     return;
@@ -1041,7 +1215,10 @@ function endPointer(e){
     var p=downPt;
     if(!moved&&!longFired&&p) tapAt(p);
     else if(drag&&drag.kind==='wallend'&&dragMoved){commitWall(draftTarget(lastPtr||p));}
-    else if(drag&&drag.kind!=='pan'&&dragMoved){touch();syncUI();draw();}
+    else if(drag&&drag.kind!=='pan'&&dragMoved){
+      if(drag.kind==='opn')opnInline(drag.i);
+      touch();syncUI();draw();
+    }
     drag=null;panning=false;moved=false;dragMoved=false;downPt=null;longFired=false;
   }
 }
@@ -1075,18 +1252,18 @@ function tapAt(sp){
     }
     /* first tap: a new wall starts at this exact point */
     if(v){var vp=P.polys[v.pi].pts[v.i];beginWall({x:vp.x,y:vp.y});return;}
-    if(o){openOpening(o.i);return;}
+    if(o){opnInline(o.i);return;}
     if(c){openCol(c.i);return;}
-    if(wl){openWall(wl.pi,wl.si);return;}
+    if(wl){wallInline(wl.pi,wl.si);return;}
     var st0=snapTarget(sp);
     beginWall(st0?st0.pt:snapFree(w));
     return;
   }
   /* not drawing: select */
   if(v){snapUndo();openVertex(v.pi,v.i);return;}
-  if(o){openOpening(o.i);return;}
+  if(o){opnInline(o.i);return;}
   if(c){openCol(c.i);return;}
-  if(wl){openWall(wl.pi,wl.si);return;}
+  if(wl){wallInline(wl.pi,wl.si);return;}
   /* tap on a closed room area -> room sheet */
   var ri=roomAt(w);
   if(ri>=0){openRoom(ri);return;}
@@ -1121,8 +1298,9 @@ function pointInPoly(p,pts){
 /* ================= drawbar ================= */
 function syncUI(){
   var db=$('drawbar');
-  if(wallStart&&!locked()){db.classList.remove('hidden');$('hint').style.bottom='76px';}
+  if((wallStart||(editSeg&&!inlineState))&&!locked()){db.classList.remove('hidden');$('hint').style.bottom='76px';}
   else{db.classList.add('hidden');$('hint').style.bottom='10px';}
+  var da=$('d-add');if(da)da.textContent=wallStart?'＋ ضلع':'تم';
   var tt=$('toast');if(tt&&tt.classList.contains('show'))placeToast();
   var g=$('guardbtn');
   g.textContent=P.guard===2?'🔒':(P.guard===1?'✏️':'🔓');
@@ -1160,7 +1338,7 @@ function addOpening(wl,type){
   var o={id:uid(),pi:wl.pi,si:wl.si,type:type,pos:Math.max(w/2,Math.min(L-w/2,wl.pos)),
     w:w,h:type==='door'?2.10:1.40,sill:type==='win'?0.90:0,leaf:'L',swing:'in'};
   P.openings.push(o);touch();draw();syncUI();
-  openOpening(P.openings.length-1,true);
+  opnInline(P.openings.length-1);
 }
 function addCol(wl){
   snapUndo();
@@ -1835,8 +2013,9 @@ function dataURLtoBytes(u){
 }
 function safeName(ext){return (P.name||'plan').replace(/[\\/:*?"<>|]+/g,' ').trim()+'.'+ext;}
 
+function hasWalls(){return !!(P&&P.polys&&P.polys.some(function(pl){return pl.pts&&pl.pts.length>=2;}));}
 function openExport(){
-  if(!P.polys.length){toast('ارسم الأول');return;}
+  if(!hasWalls()){toast('ارسم حيطة الأول');return;}
   var theme='light';
   function build(){
     var cv;
@@ -2130,6 +2309,7 @@ function buildDXF(P){
   P2(9,'$EXTMIN');P2(10,nm(Math.min(minx,-0.1)));P2(20,nm(Math.min(miny,-0.1)));P2(30,'0.0');
   P2(9,'$EXTMAX');P2(10,nm(Math.max(maxx,bx1-ox)+0.1));P2(20,nm(Math.max(maxy,by1-oy)+0.1));P2(30,'0.0');
   P2(0,'ENDSEC');
+  P2(0,'SECTION');P2(2,'CLASSES');P2(0,'ENDSEC');
 
   P2(0,'SECTION');P2(2,'TABLES');
   /* VPORT */
@@ -2200,8 +2380,7 @@ function buildDXF(P){
   P2(2,'*Paper_Space');P2(70,0);P2(10,'0.0');P2(20,'0.0');P2(30,'0.0');P2(3,'*Paper_Space');P2(1,'');
   P2(0,'ENDBLK');P2(5,'1D');P2(330,'1B');P2(100,'AcDbEntity');P2(8,'0');P2(100,'AcDbBlockEnd');
   /* dimension blocks: full rendered dimension (extension lines, dim line, arrows, text) */
-  var blkH=0x500;
-  function bh(){return (blkH++).toString(16).toUpperCase();}
+  function bh(){return H();}
   function bLine(owner,a,b){
     P2(0,'LINE');P2(5,bh());P2(330,owner);P2(100,'AcDbEntity');P2(8,'DIM');P2(100,'AcDbLine');
     P2(10,nm(a.x-ox));P2(20,nm(a.y-oy));P2(30,'0.0');P2(11,nm(b.x-ox));P2(21,nm(b.y-oy));P2(31,'0.0');
@@ -2260,13 +2439,50 @@ function buildDXF(P){
     P2(100,'AcDbRotatedDimension');
   });
   P2(0,'ENDSEC');
+
+  /* OBJECTS: root dictionary + group dictionary + layout dictionary + Model layout */
+  P2(0,'SECTION');P2(2,'OBJECTS');
+  P2(0,'DICTIONARY');P2(5,'C');P2(330,'0');P2(100,'AcDbDictionary');P2(281,1);
+  P2(3,'ACAD_GROUP');P2(350,'F');
+  P2(3,'ACAD_LAYOUT');P2(350,'10');
+  P2(0,'DICTIONARY');P2(5,'F');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
+  P2(0,'DICTIONARY');P2(5,'10');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
+  P2(3,'Model');P2(350,'1E');
+  P2(0,'LAYOUT');P2(5,'1E');P2(330,'10');P2(100,'AcDbPlotSettings');
+  P2(1,'');P2(4,'A3');P2(6,'');
+  P2(40,'7.5');P2(41,'20.0');P2(42,'7.5');P2(43,'20.0');P2(44,'420.0');P2(45,'297.0');
+  P2(46,'0.0');P2(47,'0.0');P2(48,'0.0');P2(49,'0.0');
+  P2(140,'0.0');P2(141,'0.0');P2(142,'1.0');P2(143,'1.0');
+  P2(70,1024);P2(72,1);P2(73,0);P2(74,5);P2(7,'');P2(75,16);P2(76,0);P2(77,2);P2(78,300);
+  P2(147,'1.0');P2(148,'0.0');P2(149,'0.0');
+  P2(100,'AcDbLayout');P2(1,'Model');P2(70,1);P2(71,0);
+  P2(10,'0.0');P2(20,'0.0');P2(30,'0.0');
+  P2(11,nm(Math.max(maxx,0.1)));P2(21,nm(Math.max(maxy,0.1)));P2(31,'0.0');
+  P2(12,'0.0');P2(22,'0.0');P2(32,'0.0');
+  P2(14,'1e+20');P2(24,'1e+20');P2(34,'1e+20');
+  P2(15,'-1e+20');P2(25,'-1e+20');P2(35,'-1e+20');
+  P2(146,'0.0');
+  P2(13,'0.0');P2(23,'0.0');P2(33,'0.0');
+  P2(16,'1.0');P2(26,'0.0');P2(36,'0.0');
+  P2(17,'0.0');P2(27,'1.0');P2(37,'0.0');
+  P2(76,0);P2(330,'1F');
+  P2(0,'ENDSEC');
+
+  /* handseed must be larger than every handle written */
+  var hmax=0x100;
+  for(var hi=0;hi<dxf.length-1;hi++){
+    if(dxf[hi]==='5'){var hv=parseInt(dxf[hi+1],16);if(!isNaN(hv)&&hv>hmax)hmax=hv;}
+  }
+  for(var hj=0;hj<dxf.length-2;hj++){
+    if(dxf[hj]==='9'&&dxf[hj+1]==='$HANDSEED'){dxf[hj+3]=(hmax+0x10).toString(16).toUpperCase();break;}
+  }
   P2(0,'EOF');
   return dxf.join('\r\n')+'\r\n';
 }
 
 /* the app's DXF export entry point */
 function exportDXF(){
-  if(!P||!P.polys.length)return null;
+  if(!hasWalls())return null;
   return buildDXF(P);
 }
 
@@ -2500,21 +2716,51 @@ $('t-export').onclick=function(){if(P)openExport();};
 $('t-undo').onclick=function(){undo();};
 $('d-add').onclick=function(){
   if(!P||locked())return;
-  if(!wallStart){toast('دوس الأول في المكان اللي عايز تبدأ منه');return;}
   var len=parseL($('d-len').value);
-  var ang=parseFloat(String($('d-ang').value).replace(',','.'));
-  if(!(len>0)){toast('اكتب الطول الأول');return;}
-  if(isNaN(ang))ang=0;
-  if(P.ortho&&!angEdited)ang=Math.round(ang/90)*90;
-  commitWall(pointAt(wallStart,ang,len));
-  angEdited=false;
+  if(wallStart){
+    var ang=parseFloat(String($('d-ang').value).replace(',','.'));
+    if(!(len>0)){toast('اكتب الطول الأول');return;}
+    if(isNaN(ang))ang=0;
+    if(P.ortho&&!angEdited)ang=Math.round(ang/90)*90;
+    commitWall(pointAt(wallStart,ang,len));
+    angEdited=false;
+    return;
+  }
+  if(editSeg){
+    if(!(len>0)){toast('اكتب طول أكبر من صفر');return;}
+    snapUndo();setWallLen(editSeg.pi,editSeg.si,len);
+    touch();draw();syncUI();toast('اتظبط على '+fmt(len));
+    return;
+  }
+  toast('دوس الأول في المكان اللي عايز تبدأ منه');
 };
-$('d-cancel').onclick=function(){cancelDraft();};
+$('d-len').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();$('d-add').click();}
+});
+$('d-cancel').onclick=function(){
+  if(wallStart){cancelDraft();return;}
+  if(editSeg){editSeg=null;hideInline();sel=null;syncUI();draw();return;}
+  hideInline();
+};
 $('import-proj').onclick=function(){$('projfile').click();};
 $('projfile').onchange=function(e){if(e.target.files&&e.target.files[0])importProjectFile(e.target.files[0]);e.target.value='';};
 $('photoinput').onchange=function(e){if(e.target.files&&e.target.files[0])loadPhoto(e.target.files[0]);e.target.value='';};
 
 /* ================= init ================= */
+window.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  if(wallStart){cancelDraft();return;}
+  var il=$('inline');
+  if(il&&!il.classList.contains('hidden')){hideInline();sel=null;editSeg=null;draw();syncUI();return;}
+  if(P&&editSeg){editSeg=null;draw();syncUI();return;}
+  var sh=$('sheet');
+  if(sh&&!sh.classList.contains('hidden'))closeSheet();
+});
+stage.addEventListener('contextmenu',function(e){
+  e.preventDefault();
+  if(wallStart)cancelDraft();
+  else if(inlineState){hideInline();sel=null;editSeg=null;draw();syncUI();}
+});
 window.addEventListener('resize',function(){resize();});
 window.addEventListener('orientationchange',function(){setTimeout(resize,250);});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&P){persist();}});
