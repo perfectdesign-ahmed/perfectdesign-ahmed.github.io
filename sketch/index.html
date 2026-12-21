@@ -168,7 +168,6 @@ button{border:0;background:none;cursor:pointer;padding:0}
       <div class="chip" id="chip-scale">—</div>
       <div class="chip" id="chip-total">—</div>
       <div class="chip" id="chip-rooms">—</div>
-      <div class="chip tap hidden" id="chip-new">حائط جديد</div>
       <div class="chip tap" id="chip-ortho">أورثو</div>
       <div class="chip tap" id="chip-ang">زاوية 90°</div>
     </div>
@@ -176,7 +175,7 @@ button{border:0;background:none;cursor:pointer;padding:0}
       <div class="fld"><span>الطول</span><input id="d-len" type="text" inputmode="decimal" placeholder="—"/></div>
       <div class="fld"><span>الزاوية°</span><input id="d-ang" type="text" inputmode="decimal" placeholder="0"/></div>
       <button class="go" id="d-add">＋ ضلع</button>
-      <button class="go alt" id="d-close">اقفل</button>
+      <button class="go alt" id="d-cancel">إلغاء</button>
     </div>
     <div id="hint"></div>
   </div>
@@ -209,9 +208,10 @@ button{border:0;background:none;cursor:pointer;padding:0}
 var LS='pd_sketch_v3', LSOLD='pd_sketch_v2';
 var DB={projects:[]};
 var P=null;
-var angEdited=false, chainOff=false;
+var angEdited=false;
 var undoStack=[], redoStack=[];
 var mode='draw';           // draw | door | win | col | measure | photo
+var wallStart=null, wallPi=-1;   // wall in progress: start point + its draft polyline index
 var sel=null;              // {kind:'vert'|'wall'|'opn'|'col'|'room', ...}
 var view={cx:0,cy:0,px:60}; // metres at centre, px per metre
 var canvas=document.getElementById('cv'), ctx=canvas.getContext('2d');
@@ -268,6 +268,9 @@ function load(){
   if(!DB.projects.length) migrateV1();
 }
 function persist(){
+  if(P&&!wallStart&&P.polys&&P.polys.length){
+    while(P.polys.length&&P.polys[P.polys.length-1].pts.length<2)P.polys.pop();
+  }
   try{localStorage.setItem(LS,JSON.stringify(DB));return true;}
   catch(e){toast('مساحة التخزين اتملت — امسح صورة قديمة');return false;}
 }
@@ -340,7 +343,7 @@ function undo(){
   var s=undoStack.pop(), o=JSON.parse(s);
   var i=curIdx();
   o.id=P.id; DB.projects[i]=o; P=o;
-  persist();sel=null;draw();syncUI();toast('اترجع');
+  persist();sel=null;wallStart=null;wallPi=-1;draw();syncUI();toast('اترجع');
 }
 
 /* ================= geometry ================= */
@@ -439,6 +442,7 @@ function draw(){
   drawHandles();
   drawOpnOffsets();
   drawGhost();
+  drawDraft();
   drawSnap();
 }
 function grid(){
@@ -640,7 +644,7 @@ function drawHandles(){
 }
 function drawGhost(){}
 function drawSnap(){
-  if(!P||!lastPtr||!activePoly())return;
+  if(!P||!lastPtr||mode!=='draw')return;
   var st=snapTarget(lastPtr);
   if(!st){snapPt=null;return;}
   snapPt=st.pt;
@@ -698,10 +702,8 @@ function hitCol(sp){
   return best;
 }
 function activePoly(){
-  if(!P||!P.polys.length)return null;
-  if(chainOff)return null;
-  var pl=P.polys[P.polys.length-1];
-  return pl.closed?null:pl;
+  if(!P||wallPi<0||!P.polys[wallPi])return null;
+  return P.polys[wallPi];
 }
 function activeIdx(){return P.polys.length-1;}
 
@@ -746,6 +748,167 @@ function pointAt(from,angDeg,len){
   return {x:from.x+Math.cos(r)*len,y:from.y+Math.sin(r)*len};
 }
 
+/* ================= one wall at a time: join + close ================= */
+var JOIN_TOL=0.004;
+function ptsEq(a,b){return a&&b&&Math.abs(a.x-b.x)<JOIN_TOL&&Math.abs(a.y-b.y)<JOIN_TOL;}
+function snapFree(p){
+  var g={x:Math.round(p.x/GRIDM)*GRIDM,y:Math.round(p.y/GRIDM)*GRIDM};
+  var a=S(g),b=S(p);
+  return Math.hypot(a.x-b.x,a.y-b.y)<=5?g:{x:p.x,y:p.y};
+}
+function snapWallLine(sp){
+  if(!P)return null;
+  var w=Wd(sp.x,sp.y),best=null,bd=12/view.px;
+  P.polys.forEach(function(pl){
+    if(!pl.pts||pl.pts.length<2)return;
+    segs(pl).forEach(function(sg){
+      var pr=projectToSeg(w,pl.pts[sg[0]],pl.pts[sg[1]]);
+      if(pr.d<bd){bd=pr.d;best={x:pr.x,y:pr.y};}
+    });
+  });
+  return best;
+}
+/* where the wall would end for a tap at screen point sp */
+function draftTarget(sp){
+  var w=Wd(sp.x,sp.y);
+  var st=snapTarget(sp);
+  if(st)return {x:st.pt.x,y:st.pt.y};
+  var onw=snapWallLine(sp);
+  if(onw)return onw;
+  var free=snapFree(w);
+  if(!wallStart)return free;
+  return angSnap(wallStart,free,P.angMode,P.ortho).pt;
+}
+/* remap doors/windows/columns of one polyline after it is reversed or merged */
+function flipSegs(pl,pi,map,flip){
+  P.openings.forEach(function(o){
+    if(o.pi!==pi)return;
+    var L=segLen(pl,[o.si,o.si+1]);
+    if(flip)o.pos=L-o.pos;
+    o.si=map(o.si);
+  });
+  P.cols.forEach(function(c){
+    if(c.pi!==pi)return;
+    var L=segLen(pl,[c.si,c.si+1]);
+    if(flip)c.pos=L-c.pos;
+    c.si=map(c.si);
+  });
+}
+function mergePolys(a,b){
+  if(a>b){var t=a;a=b;b=t;}
+  var A=P.polys[a],B=P.polys[b];
+  if(!A||!B||A.closed||B.closed)return false;
+  var nA=A.pts.length,nB=B.pts.length;
+  if(nA<2||nB<2)return false;
+  var aF=A.pts[0],aL=A.pts[nA-1],bF=B.pts[0],bL=B.pts[nB-1];
+  var pts=null,mapA=null,mapB=null,flipA=false,flipB=false;
+  if(ptsEq(aL,bF)){
+    pts=A.pts.concat(B.pts.slice(1));
+    mapA=function(s){return s;};mapB=function(s){return (nA-1)+s;};
+  }else if(ptsEq(aL,bL)){
+    pts=A.pts.concat(B.pts.slice().reverse().slice(1));
+    mapA=function(s){return s;};mapB=function(s){return (nA-1)+((nB-2)-s);};flipB=true;
+  }else if(ptsEq(aF,bL)){
+    pts=B.pts.concat(A.pts.slice(1));
+    mapB=function(s){return s;};mapA=function(s){return (nB-1)+s;};
+  }else if(ptsEq(aF,bF)){
+    pts=A.pts.slice().reverse().concat(B.pts.slice(1));
+    mapA=function(s){return (nA-2)-s;};mapB=function(s){return (nA-1)+s;};flipA=true;
+  }else return false;
+  flipSegs(A,a,mapA,flipA);
+  flipSegs(B,b,mapB,flipB);
+  P.openings.forEach(function(o){if(o.pi===b)o.pi=a;});
+  P.cols.forEach(function(c){if(c.pi===b)c.pi=a;});
+  A.pts=pts;
+  P.polys.splice(b,1);
+  P.openings.forEach(function(o){if(o.pi>b)o.pi--;});
+  P.cols.forEach(function(c){if(c.pi>b)c.pi--;});
+  return true;
+}
+/* after a wall lands: weld it to walls it touches, and close a room when the loop is done */
+function joinPass(){
+  if(!P)return;
+  var guard=0,merged=true;
+  while(merged&&guard++<60){
+    merged=false;
+    for(var a=0;a<P.polys.length&&!merged;a++){
+      if(P.polys[a].closed||P.polys[a].pts.length<2)continue;
+      for(var b=0;b<P.polys.length;b++){
+        if(a===b||P.polys[b].closed||P.polys[b].pts.length<2)continue;
+        if(mergePolys(a,b)){merged=true;break;}
+      }
+    }
+  }
+  P.polys.forEach(function(pl){
+    if(pl.closed||pl.pts.length<4)return;
+    if(ptsEq(pl.pts[0],pl.pts[pl.pts.length-1])){
+      pl.pts.pop();
+      if(!pl.name)pl.name=nextRoomName();
+      pl.closed=true;
+    }
+  });
+}
+var preWallSnap=null;
+function beginWall(p0){
+  if(!P||!p0)return;
+  preWallSnap=JSON.stringify(P);
+  P.polys.push({pts:[{x:p0.x,y:p0.y}],closed:false,name:''});
+  wallPi=P.polys.length-1;
+  wallStart={x:p0.x,y:p0.y};
+  touch();draw();syncUI();
+  hint('دوس على نهاية الحيطة — أو اكتب الطول والزاوية');
+}
+function commitWall(pt){
+  if(!P||!wallStart)return;
+  var pl=(wallPi>=0&&P.polys[wallPi])?P.polys[wallPi]:null;
+  if(!pl){
+    P.polys.push({pts:[{x:wallStart.x,y:wallStart.y}],closed:false,name:''});
+    pl=P.polys[P.polys.length-1];
+  }
+  if(!pl.pts.length)pl.pts.push({x:wallStart.x,y:wallStart.y});
+  pl.pts.push({x:pt.x,y:pt.y});
+  if(preWallSnap){
+    undoStack.push(preWallSnap);
+    if(undoStack.length>60)undoStack.shift();
+    redoStack.length=0;preWallSnap=null;
+  }
+  wallStart=null;wallPi=-1;
+  joinPass();
+  touch();draw();syncUI();hint('');
+}
+function cancelDraft(){
+  if(P&&wallPi>=0&&P.polys[wallPi]&&P.polys[wallPi].pts.length<2){
+    P.polys.splice(wallPi,1);
+    P.openings.forEach(function(o){if(o.pi>wallPi)o.pi--;});
+    P.cols.forEach(function(c){if(c.pi>wallPi)c.pi--;});
+  }
+  wallStart=null;wallPi=-1;preWallSnap=null;
+  hint('');
+  if(P){draw();syncUI();}
+}
+/* live rubber band from the wall start to where it would end */
+function drawDraft(){
+  if(!P||!wallStart||!lastPtr||mode!=='draw')return;
+  var tgt=draftTarget(lastPtr);
+  var a=S(wallStart),b=S(tgt);
+  var L=Math.hypot(tgt.x-wallStart.x,tgt.y-wallStart.y);
+  var ang=Math.atan2(tgt.y-wallStart.y,tgt.x-wallStart.x)*180/Math.PI;
+  ctx.save();
+  ctx.setLineDash([7,5]);ctx.lineWidth=2;ctx.strokeStyle=C.gold;ctx.globalAlpha=.85;
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+  ctx.beginPath();ctx.arc(b.x,b.y,4,0,Math.PI*2);ctx.fillStyle=C.gold;ctx.fill();
+  ctx.beginPath();ctx.arc(a.x,a.y,4.5,0,Math.PI*2);ctx.fillStyle='#0A0A0C';ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle=C.gold;ctx.stroke();
+  if(L>0.02){
+    var txt=fmt(L)+' · '+fmtAng((ang%360+360)%360)+'°';
+    pill((a.x+b.x)/2,(a.y+b.y)/2-16,txt,'rgba(8,8,10,.86)',C.txt,11.5);
+  }
+  ctx.restore();
+  var af=$('d-ang');
+  if(af&&document.activeElement!==af&&!angEdited)af.value=fmtAng((ang%360+360)%360);
+}
+
 /* ================= pointer ================= */
 function local(e){var r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
 function pinchState(){
@@ -773,6 +936,7 @@ canvas.addEventListener('pointerdown',function(e){
 
   if(mode==='photo'&&P.underlay&&!locked()){drag={kind:'under',start:w,ux:P.underlay.x,uy:P.underlay.y};return;}
 
+  if(mode==='draw'&&wallStart){drag={kind:'wallend'};return;}
   if(v&&!locked()){
     drag={kind:'vert',pi:v.pi,i:v.i,start:w,orig:{x:P.polys[v.pi].pts[v.i].x,y:P.polys[v.pi].pts[v.i].y}};
     startLong(function(){openVertex(v.pi,v.i);});
@@ -788,7 +952,7 @@ canvas.addEventListener('pointerdown',function(e){
     startLong(function(){openCol(c.i);});
     return;
   }
-  if(wl&&!locked()&&!activePoly()){
+  if(wl&&!locked()&&!wallStart){
     var sgw=segs(P.polys[wl.pi])[wl.si];
     var aw=P.polys[wl.pi].pts[sgw[0]],bw=P.polys[wl.pi].pts[sgw[1]];
     drag={kind:'wall',pi:wl.pi,si:wl.si,sg:sgw,start:w,origA:{x:aw.x,y:aw.y},origB:{x:bw.x,y:bw.y}};
@@ -829,6 +993,7 @@ canvas.addEventListener('pointermove',function(e){
     return;
   }
   dragMoved=true;
+  if(drag.kind==='wallend'){draw();return;}
   if(!dragSnapped){snapUndo();dragSnapped=true;}
   var w=Wd(p.x,p.y);
   if(drag.kind==='vert'){
@@ -875,6 +1040,7 @@ function endPointer(e){
   if(pointers.size===0){
     var p=downPt;
     if(!moved&&!longFired&&p) tapAt(p);
+    else if(drag&&drag.kind==='wallend'&&dragMoved){commitWall(draftTarget(lastPtr||p));}
     else if(drag&&drag.kind!=='pan'&&dragMoved){touch();syncUI();draw();}
     drag=null;panning=false;moved=false;dragMoved=false;downPt=null;longFired=false;
   }
@@ -899,22 +1065,22 @@ function tapAt(sp){
   }
   if(mode==='photo'&&calibOn){calibTap(sp);return;}
 
-  if(ap){
-    var first=ap.pts[0];
-    var sFirst=S(first);
-    if(ap.pts.length>=3&&Math.hypot(sFirst.x-sp.x,sFirst.y-sp.y)<HIT_V){
-      snapUndo();
-      if(!ap.name)ap.name=nextRoomName();
-      ap.closed=true;
-      touch();draw();syncUI();hint('');toast('الغرفة اتقفلت');return;
+  if(mode==='draw'){
+    if(wallStart){                      /* second tap: finish this wall right here */
+      var tgt=draftTarget(sp);
+      var L=Math.hypot(tgt.x-wallStart.x,tgt.y-wallStart.y);
+      if(L<0.02){cancelDraft();toast('الحيطة قصيرة جدًا');return;}
+      commitWall(tgt);
+      return;
     }
-    var st=snapTarget(sp);
-    var prev=ap.pts[ap.pts.length-1];
-    var target=st?st.pt:snapGrid(w);
-    var res=angSnap(prev,target,P.angMode,P.ortho);
-    snapUndo();
-    ap.pts.push(res.pt);
-    touch();draw();syncUI();return;
+    /* first tap: a new wall starts at this exact point */
+    if(v){var vp=P.polys[v.pi].pts[v.i];beginWall({x:vp.x,y:vp.y});return;}
+    if(o){openOpening(o.i);return;}
+    if(c){openCol(c.i);return;}
+    if(wl){openWall(wl.pi,wl.si);return;}
+    var st0=snapTarget(sp);
+    beginWall(st0?st0.pt:snapFree(w));
+    return;
   }
   /* not drawing: select */
   if(v){snapUndo();openVertex(v.pi,v.i);return;}
@@ -924,13 +1090,15 @@ function tapAt(sp){
   /* tap on a closed room area -> room sheet */
   var ri=roomAt(w);
   if(ri>=0){openRoom(ri);return;}
-  /* start new polyline */
-  snapUndo();
-  chainOff=false;
+  /* nothing hit and not drawing: a tap on empty space starts a wall too */
   var st2=snapTarget(sp);
-  var p0=st2?st2.pt:snapGrid(w);
-  P.polys.push({pts:[{x:p0.x,y:p0.y}],closed:false,name:''});
-  touch();draw();syncUI();hint('دوس عشان تحط الركن اللي بعده — أو اكتب الطول والزاوية تحت');
+  var q0=st2?st2.pt:snapFree(w);
+  snapUndo();
+  P.polys.push({pts:[{x:q0.x,y:q0.y}],closed:false,name:''});
+  wallPi=P.polys.length-1;
+  wallStart={x:q0.x,y:q0.y};
+  touch();draw();syncUI();
+  hint('دوس على نهاية الحيطة — أو اكتب الطول والزاوية');
 }
 function roomAt(w){
   for(var i=0;i<P.polys.length;i++){
@@ -952,20 +1120,10 @@ function pointInPoly(p,pts){
 
 /* ================= drawbar ================= */
 function syncUI(){
-  var ap=activePoly();
   var db=$('drawbar');
-  if(ap&&!locked()){db.classList.remove('hidden');$('hint').style.bottom='76px';}
+  if(wallStart&&!locked()){db.classList.remove('hidden');$('hint').style.bottom='76px';}
   else{db.classList.add('hidden');$('hint').style.bottom='10px';}
   var tt=$('toast');if(tt&&tt.classList.contains('show'))placeToast();
-  if(ap&&ap.pts.length>=2){
-    var n=ap.pts.length;
-    var a=ap.pts[n-2],b=ap.pts[n-1];
-    var ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
-    if(document.activeElement!==$('d-ang'))$('d-ang').value=fmtAng((ang%360+360)%360);
-    if(document.activeElement!==$('d-len'))$('d-len').value='';
-  }
-  $('d-close').disabled=!(ap&&ap.pts.length>=3);
-  $('d-close').style.opacity=(ap&&ap.pts.length>=3)?1:.4;
   var g=$('guardbtn');
   g.textContent=P.guard===2?'🔒':(P.guard===1?'✏️':'🔓');
   g.style.color=P.guard?'var(--gold)':'var(--txt)';
@@ -982,8 +1140,6 @@ function syncUI(){
     $(id).classList.toggle('on',mode===m&&m!=='draw');
   });
   $('t-draw').classList.toggle('on',mode==='draw');
-  var cn=$('chip-new');
-  if(cn){var drawActive=!!activePoly();if(drawActive)cn.classList.remove('hidden');else cn.classList.add('hidden');}
   var co=$('chip-ortho');if(co){co.className='chip tap'+(P.ortho?' on':'');}
   var ca=$('chip-ang');if(ca){ca.textContent='زاوية '+(P.angMode?P.angMode+'°':'حر');ca.className='chip tap'+(P.angMode?'':' on');}
 }
@@ -1964,6 +2120,7 @@ function buildDXF(P){
 
   P2(0,'SECTION');P2(2,'HEADER');
   P2(9,'$ACADVER');P2(1,'AC1021');
+  P2(9,'$DWGCODEPAGE');P2(3,'UTF-8');
   P2(9,'$INSUNITS');P2(70,6);
   P2(9,'$MEASUREMENT');P2(70,1);
   P2(9,'$LUNITS');P2(70,2);
@@ -2282,7 +2439,7 @@ function openProject(id){
   if(!P.thick)P.thick=10;
   if(!P.angMode&&P.angMode!==0)P.angMode=90;
   if(P.ortho===undefined)P.ortho=false;
-  undoStack=[];redoStack=[];sel=null;mode='draw';
+  undoStack=[];redoStack=[];sel=null;mode='draw';wallStart=null;wallPi=-1;
   $('list-view').classList.add('hidden');
   $('editor-view').classList.remove('hidden');
   ensureUnderlayImg();
@@ -2326,11 +2483,6 @@ $('chip-ang').onclick=function(){
   P.angMode=order[(i+1)%order.length];
   touch();syncUI();toast('قيد الزاوية: '+(P.angMode?P.angMode+'°':'حر'));
 };
-$('chip-new').onclick=function(){
-  if(!P)return;
-  chainOff=true;hint('');syncUI();draw();
-  toast('حائط جديد — دوس في المكان اللي عايز تبدأ منه');
-};
 $('chip-ortho').onclick=function(){
   if(!P)return;
   P.ortho=!P.ortho;
@@ -2348,26 +2500,16 @@ $('t-export').onclick=function(){if(P)openExport();};
 $('t-undo').onclick=function(){undo();};
 $('d-add').onclick=function(){
   if(!P||locked())return;
-  var ap=activePoly();
-  if(!ap||!ap.pts.length){toast('ابدأ بلمسة على الأرض');return;}
+  if(!wallStart){toast('دوس الأول في المكان اللي عايز تبدأ منه');return;}
   var len=parseL($('d-len').value);
   var ang=parseFloat(String($('d-ang').value).replace(',','.'));
   if(!(len>0)){toast('اكتب الطول الأول');return;}
   if(isNaN(ang))ang=0;
   if(P.ortho&&!angEdited)ang=Math.round(ang/90)*90;
-  var prev=ap.pts[ap.pts.length-1];
-  var np=pointAt(prev,ang,len);
-  snapUndo();
-  ap.pts.push(np);
+  commitWall(pointAt(wallStart,ang,len));
   angEdited=false;
-  touch();draw();syncUI();hint('');
 };
-$('d-close').onclick=function(){
-  var ap=activePoly();
-  if(!ap||ap.pts.length<3){toast('محتاج ٣ أركان على الأقل');return;}
-  snapUndo();if(!ap.name)ap.name=nextRoomName();ap.closed=true;
-  touch();draw();syncUI();hint('');toast('الغرفة اتقفلت');
-};
+$('d-cancel').onclick=function(){cancelDraft();};
 $('import-proj').onclick=function(){$('projfile').click();};
 $('projfile').onchange=function(e){if(e.target.files&&e.target.files[0])importProjectFile(e.target.files[0]);e.target.value='';};
 $('photoinput').onchange=function(e){if(e.target.files&&e.target.files[0])loadPhoto(e.target.files[0]);e.target.value='';};
