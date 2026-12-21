@@ -593,17 +593,21 @@ function colDir(c){
 }
 function colAttach(c,tol){
   if(!P)return;
-  tol=tol||0.35;
-  var p=colXY(c),best=null,bd=tol;
+  tol=tol||0.55;
+  var p=colXY(c),best=null,bd=tol,bt=wallT();
+  var face=bt/2+(c.d||0.6)/2;      /* column face touching the wall face */
   P.polys.forEach(function(pl,pi){
     segs(pl).forEach(function(sg,si){
-      var pr=projectToSeg(p,pl.pts[sg[0]],pl.pts[sg[1]]);
-      if(pr.d<bd){bd=pr.d;best={pi:pi,si:si,pos:pr.t*segLen(pl,sg)};}
+      var a=pl.pts[sg[0]],b=pl.pts[sg[1]],L=segLen(pl,sg)||1;
+      var pr=projectToSeg(p,a,b);
+      var ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,nx=-uy,ny=ux;
+      var perp=(p.x-pr.x)*nx+(p.y-pr.y)*ny;
+      var dd=Math.abs(Math.abs(perp)-face);
+      if(dd<bd){bd=dd;best={pi:pi,si:si,pos:pr.t*L,off:(perp<0?-face:face)};}
     });
   });
-  if(best){c.pi=best.pi;c.si=best.si;c.pos=best.pos;}
-  else {c.pi=-1;c.si=0;c.pos=0;}
-  if(best){colSetPos(c);}else{c.x=p.x;c.y=p.y;}
+  if(best){c.pi=best.pi;c.si=best.si;c.pos=best.pos;c.off=best.off;colSetPos(c);}
+  else {c.pi=-1;c.si=0;c.pos=0;c.off=0;c.x=p.x;c.y=p.y;}
 }
 function colMove(c,x,y){c.x=x;c.y=y;colAttach(c);}
 
@@ -611,6 +615,27 @@ function colCorners(c){
   var g=colDir(c),cc=colXY(c),ux=g.ux,uy=g.uy,hw=c.w/2,hd=c.d/2;
   return [{x:cc.x-ux*hw+uy*hd,y:cc.y-uy*hw-ux*hd},{x:cc.x+ux*hw+uy*hd,y:cc.y+uy*hw-ux*hd},
           {x:cc.x+ux*hw-uy*hd,y:cc.y+uy*hw+ux*hd},{x:cc.x-ux*hw-uy*hd,y:cc.y-uy*hw+ux*hd}];
+}
+function hitColCorner(sp){
+  if(colSel<0||!P.cols[colSel])return -1;
+  var pts=colCorners(P.cols[colSel]);
+  for(var i=0;i<4;i++){var s=S(pts[i]);if(Math.hypot(s.x-sp.x,s.y-sp.y)<=16)return i;}
+  return -1;
+}
+function colResize(c,k,w){
+  var g=colDir(c),cc=colXY(c);
+  var ux=g.ux,uy=g.uy,nx=-uy,ny=ux;
+  var hw=c.w/2,hd=c.d/2;
+  var su=[-1,1,1,-1][k],sn=[-1,-1,1,1][k];
+  var fx=cc.x-ux*hw*su-nx*hd*sn, fy=cc.y-uy*hw*su-ny*hd*sn;   /* fixed (opposite) corner */
+  var dx=w.x-fx,dy=w.y-fy;
+  var along=dx*ux+dy*uy, perp=dx*nx+dy*ny;
+  var nw=Math.max(0.10,Math.min(3,Math.abs(along)));
+  var nd=Math.max(0.10,Math.min(3,Math.abs(perp)));
+  c.w=nw;c.d=nd;
+  var ncx=fx+ux*(along/2)+nx*(perp/2), ncy=fy+uy*(along/2)+ny*(perp/2);
+  c.x=ncx;c.y=ncy;
+  colAttach(c,0.9);
 }
 function hitColHandle(sp){
   if(colSel<0||!P.cols[colSel])return -1;
@@ -1129,7 +1154,9 @@ function opnInline(i){
 }
 function colSetPos(c){
   var g=colDir(c);if(!g.a)return;
-  c.x=g.a.x+g.ux*c.pos;c.y=g.a.y+g.uy*c.pos;
+  var nx=-g.uy,ny=g.ux,off=c.off||0;
+  c.x=g.a.x+g.ux*c.pos+nx*off;
+  c.y=g.a.y+g.uy*c.pos+ny*off;
 }
 function colInlineVals(c){
   if(!c)return;
@@ -1237,6 +1264,10 @@ canvas.addEventListener('pointerdown',function(e){
   if(mode==='photo'&&P.underlay&&!locked()){drag={kind:'under',start:w,ux:P.underlay.x,uy:P.underlay.y};return;}
 
   if(mode==='draw'&&wallStart){drag={kind:'wallend'};return;}
+  if(!locked()&&colSel>=0&&P.cols[colSel]){
+    var kk=hitColCorner(p);
+    if(kk>=0){drag={kind:'colsize',i:colSel,k:kk};return;}
+  }
   var hh=hitColHandle(p);
   if(hh>=0&&!locked()){
     drag={kind:'col',i:hh,start:w};
@@ -1332,6 +1363,12 @@ canvas.addEventListener('pointermove',function(e){
     plw.pts[drag.sg[0]]={x:drag.origA.x+ddx,y:drag.origA.y+ddy};
     plw.pts[drag.sg[1]]={x:drag.origB.x+ddx,y:drag.origB.y+ddy};
     draw();return;
+  }
+  if(drag.kind==='colsize'){
+    var cs1=P.cols[drag.i];
+    colResize(cs1,drag.k,w);
+    draw();colInlineVals(cs1);
+    return;
   }
   if(drag.kind==='col'){
     var c2=P.cols[drag.i];
@@ -1488,9 +1525,19 @@ function addCol(pt){
   colInline(P.cols.length-1);
 }
 /* snapping for a column: corners first, then the wall centreline */
+function snapVert(sp){
+  var w=Wd(sp.x,sp.y),best=null,bd=11/view.px;
+  P.polys.forEach(function(pl){
+    pl.pts.forEach(function(p){
+      var d=Math.hypot(p.x-w.x,p.y-w.y);
+      if(d<bd){bd=d;best={x:p.x,y:p.y};}
+    });
+  });
+  return best;
+}
 function colSnap(w,except){
-  var sp=S(w),st=snapTarget(sp);
-  if(st)return {x:st.pt.x,y:st.pt.y};
+  var sp=S(w),st=snapVert(sp);          /* corners only: never the wall midpoint */
+  if(st)return st;
   var onw=snapWallLine(sp);
   if(onw)return onw;
   return snapFree(w);
