@@ -168,6 +168,7 @@ button{border:0;background:none;cursor:pointer;padding:0}
       <div class="chip" id="chip-scale">—</div>
       <div class="chip" id="chip-total">—</div>
       <div class="chip" id="chip-rooms">—</div>
+      <div class="chip tap" id="chip-ang">زاوية 90°</div>
     </div>
     <div id="drawbar" class="hidden">
       <div class="fld"><span>الطول</span><input id="d-len" type="text" inputmode="decimal" placeholder="—"/></div>
@@ -931,6 +932,7 @@ function syncUI(){
     $(id).classList.toggle('on',mode===m&&m!=='draw');
   });
   $('t-draw').classList.toggle('on',mode==='draw');
+  var ca=$('chip-ang');if(ca){ca.textContent='زاوية '+(P.angMode?P.angMode+'°':'حر');ca.className='chip tap'+(P.angMode?'':' on');}
 }
 function n2(v){return (Math.round(v*100)/100).toString();}
 function hint(t){var h=$('hint');h.textContent=t||'';h.style.opacity=t?1:0;}
@@ -984,7 +986,7 @@ function openVertex(pi,i){
   var n=pl.pts.length,segsIdx=[];
   if(i>0)segsIdx.push(i-1);
   if(i<n-1)segsIdx.push(i);
-  if(pl.closed&&i===0)segsIdx.push(n-1);
+  if(pl.closed&&(i===0||i===n-1)&&segsIdx.indexOf(n-1)<0)segsIdx.push(n-1);
   var h='<h3>الركن</h3><p class="sub">'+(pl.name||('غرفة '+(pi+1)))+' · ركن '+(i+1)+' من '+n+'</p>';
   if(!segsIdx.length)h+='<p class="sub">الركن ده لسه ملوش حوائط.</p>';
   segsIdx.forEach(function(si,k){
@@ -1364,7 +1366,7 @@ function renderSheet(theme){
   var dark=(theme==='dark');
   var paper=dark?'#121216':'#FFFFFF', ink=dark?'#F3EFE6':'#0E0E10', soft=dark?'#B9B2A0':'#5E5E5E', line2=dark?'#2C2C36':'#D8D8D8';
   var c=document.createElement('canvas');c.width=PAPER.w;c.height=PAPER.h;
-  var g=c.getContext('2d');
+  var g=c.getContext('2d');g.direction='rtl';
   g.fillStyle=paper;g.fillRect(0,0,PAPER.w,PAPER.h);
   var M=90,IN=112;
   g.strokeStyle=ink;g.lineWidth=4;g.strokeRect(M,M,PAPER.w-M*2,PAPER.h-M*2);
@@ -1501,7 +1503,7 @@ function renderSheet(theme){
   g.fillText('كروكي بمقاسات — سكتش',tx+tw-26,ly);ly+=44;
   g.fillText('التاريخ: '+dateStr(P.updated||Date.now()),tx+tw-26,ly);ly+=44;
   g.fillText('المقياس: 1:'+den,tx+tw-26,ly);ly+=44;
-  g.fillText('سمك الحائط: '+P.thick+' سم',tx+tw-26,ly);ly+=44;
+  g.fillText('سمك الحائط: '+fmt(P.thick/100),tx+tw-26,ly);ly+=44;
   g.fillText('إجمالي أطوال الحوائط: '+fmt(totalWallLen()),tx+tw-26,ly);ly+=44;
   g.fillText('المساحة الكلية: '+n2(totalArea())+' م²',tx+tw-26,ly);ly+=44;
   g.font='500 20px "Segoe UI",Tahoma,sans-serif';
@@ -1517,7 +1519,7 @@ function renderSheet(theme){
   var headH=58,labH=48;
   g.fillStyle=soft;g.font='600 21px "Segoe UI",Tahoma,sans-serif';g.textBaseline='middle';
   g.textAlign='right';g.fillText('الاسم',sx+sw-22,sy+headH+labH/2);
-  g.textAlign='center';g.fillText('المساحة م²',sx+300,sy+headH+labH/2);g.fillText('المحيط',sx+130,sy+headH+labH/2);
+  g.textAlign='center';g.fillText('المساحة م²',sx+300,sy+headH+labH/2);g.fillText('المحيط ('+uS()+')',sx+130,sy+headH+labH/2);
   g.strokeStyle=line2;g.lineWidth=1.2;
   g.beginPath();g.moveTo(sx,sy+headH+labH);g.lineTo(sx+sw,sy+headH+labH);g.stroke();
   var rowH=Math.min(52,(sh-headH-labH)/Math.max(rr.length,1));
@@ -1961,6 +1963,13 @@ $('guardbtn').onclick=function(){
   toast(P.guard===1?'وضع التعديل — الهيكل متجمّد، والفتحات والأعمدة شغالة':(P.guard===2?'الرسم مقفل — عرض وتصدير بس':'الرسم مفتوح'));
 };
 $('pname').onclick=function(){if(P)openProjectSheet();};
+$('chip-ang').onclick=function(){
+  if(!P)return;
+  var order=[90,45,0];
+  var i=order.indexOf(P.angMode);if(i<0)i=0;
+  P.angMode=order[(i+1)%order.length];
+  touch();syncUI();toast('قيد الزاوية: '+(P.angMode?P.angMode+'°':'حر'));
+};
 $('t-draw').onclick=function(){mode='draw';syncUI();hint('');draw();};
 $('t-door').onclick=function(){if(locked())return toast('الرسم مقفل');mode=(mode==='door'?'draw':'door');syncUI();hint(mode==='door'?'دوس على الحائط اللي عايز تحط عليه الباب':'');};
 $('t-win').onclick=function(){if(locked())return toast('الرسم مقفل');mode=(mode==='win'?'draw':'win');syncUI();hint(mode==='win'?'دوس على الحائط اللي عايز تحط عليه الشباك':'');};
