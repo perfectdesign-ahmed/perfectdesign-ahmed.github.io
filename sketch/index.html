@@ -475,7 +475,7 @@ function openMeasure(pi,si){
   if(px<1){toast('الضلع ده قصير أوي');return;}
   var cur=P.scale?px/P.scale:null;
   sel={pi:pi,si:si};draw();
-  var h='<h3>طول الضلع · '+roomName(pi)+' · '+(si+1)+'</h3><p class="sub">'+(cur!==null?'الطول الحالي '+fmtLen(cur)+'. اكتب الطول الحقيقي بالمتر.':'اكتب الطول الحقيقي بالمتر، والمعايرة هتتظبط على الضلع ده.')+'</p>';
+  var h='<h3>طول الضلع · '+roomName(pi)+' · ضلع '+(ARD[si]||(si+1))+'</h3><p class="sub">'+(cur!==null?'الطول الحالي '+fmtLen(cur)+'. اكتب الطول الحقيقي بالمتر.':'اكتب الطول الحقيقي بالمتر، والمعايرة هتتظبط على الضلع ده.')+'</p>';
   h+='<div class="field"><input id="m-input" type="number" inputmode="decimal" step="0.01" placeholder="3.5" value="'+(cur!==null?n2(cur):'')+'"/><span>متر</span></div>';
   h+='<div class="row"><button class="btn" id="m-cancel">إلغاء</button><button class="btn primary" id="m-save">احفظ</button></div>';
   if(P.scale)h+='<button class="btn wide" id="m-cal">خلي الضلع ده هو المعايرة (يظبط الرسم كله عليه)</button>';
