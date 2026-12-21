@@ -504,7 +504,7 @@ function handleTap(w){
     snapshot();
     P.wins.push({pi:hs0.pi,si:hs0.si,pos:pos0,w:(typ==='door'?0.9:1.2),h:(typ==='door'?2.1:1.4),type:typ,leaf:'single',sill:(typ==='win'?90:0)});
     touch();draw();updateHud();
-    openWindowSheet(hs0.pi,hs0.si,P.wins.length-1);
+    openWindowSheet(hs0.pi,hs0.si,P.wins.length-1,typ,true);
     return;
   }
   var pl=activePoly();
@@ -652,11 +652,12 @@ function wallLen(pi,si){
   var L=dist(pl.pts[sg[0]],pl.pts[sg[1]]);
   return P.scale?L/P.scale:0;
 }
-function openWindowSheet(pi,si,idx,type){
+function openWindowSheet(pi,si,idx,type,fresh){
   var isNew=(idx==null||idx<0);
+  var isFresh=!isNew&&!!fresh;
   var o=isNew?{w:(type==='door'?0.9:1.2),h:(type==='door'?2.1:1.4),type:type,leaf:'single',sill:(type==='win'?90:0),pos:0.5}:P.wins[idx];
   var isDoor=(o.type||type)==='door';
-  var h='<h3>'+(isNew?(isDoor?'إضافة باب':'إضافة شباك'):(isDoor?'تعديل الباب':'تعديل الشباك'))+'</h3>';
+  var h='<h3>'+((isNew||isFresh)?(isDoor?'إضافة باب':'إضافة شباك'):(isDoor?'تعديل الباب':'تعديل الشباك'))+'</h3>';
   h+='<p class="sub">'+roomName(pi)+' · ضلع '+(ARD[si]||(si+1))+' — المقاسات بالمتر.</p>';
   h+='<div class="field"><input id="o-w" type="number" inputmode="decimal" step="0.05" value="'+n2(o.w)+'"/><span>العرض م</span></div>';
   h+='<div class="field"><input id="o-h" type="number" inputmode="decimal" step="0.05" value="'+n2(o.h)+'"/><span>الارتفاع م</span></div>';
@@ -667,14 +668,18 @@ function openWindowSheet(pi,si,idx,type){
   }else{
     h+='<div class="field"><input id="o-sill" type="number" inputmode="decimal" step="5" value="'+(o.sill||0)+'"/><span>العتبة سم</span></div>';
   }
-  if(!isNew)h+='<div class="field"><input id="o-pos" type="number" inputmode="decimal" step="0.05" value="'+n2(o.pos*wallLen(pi,si))+'"/><span>من أول الضلع م</span></div>';
-  h+='<div class="row"><button class="btn" id="o-c">إلغاء</button><button class="btn primary" id="o-s">احفظ</button></div>';
-  if(!isNew)h+='<button class="btn wide danger" id="o-d">امسح '+(isDoor?'الباب':'الشباك')+'</button>';
+  if(!isNew&&!isFresh)h+='<div class="field"><input id="o-pos" type="number" inputmode="decimal" step="0.05" value="'+n2(o.pos*wallLen(pi,si))+'"/><span>من أول الضلع م</span></div>';
+  h+='<div class="row"><button class="btn" id="o-c">إلغاء</button><button class="btn primary" id="o-s">'+(isFresh?'تم':'احفظ')+'</button></div>';
+  if(isFresh)h+='<p class="sub" style="margin:10px 0 0">لو الضلع غلط، اضغط إلغاء وهيرجع الرسم زي ما كان.</p>';
+  if(!isNew&&!isFresh)h+='<button class="btn wide danger" id="o-d">امسح '+(isDoor?'الباب':'الشباك')+'</button>';
   var leafVal=(o.leaf||'single');
   sheet(h,function(){
     if($('o-single'))$('o-single').onclick=function(){leafVal='single';$('o-single').classList.add('primary');$('o-double').classList.remove('primary');};
     if($('o-double'))$('o-double').onclick=function(){leafVal='double';$('o-double').classList.add('primary');$('o-single').classList.remove('primary');};
-    $('o-c').onclick=closeSheet;
+    $('o-c').onclick=function(){
+      if(isFresh){P.wins.splice(idx,1);touch();closeSheet();draw();updateHud();toast('اتلغى — الرسم رجع زي ما كان');return;}
+      closeSheet();
+    };
     $('o-s').onclick=function(){
       var a=parseFloat($('o-w').value),b=parseFloat($('o-h').value);
       if(!(a>0)||!(b>0)){toast('اكتب عرض وارتفاع أكبر من صفر');return;}
