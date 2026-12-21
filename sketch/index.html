@@ -2091,6 +2091,8 @@ function makePDF(jpg,w,h){
 /* ---------- DXF ---------- */
 /* DXF writer: metres, real walls with thickness, doors with leaf+arc, windows, DIMENSION entities.
    Self-contained: buildDXF(project) -> string. */
+var DXF_CLASSES="0\nSECTION\n2\nCLASSES\n0\nCLASS\n1\nACDBDICTIONARYWDFLT\n2\nAcDbDictionaryWithDefault\n3\nObjectDBX Classes\n90\n0\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nSUN\n2\nAcDbSun\n3\nSCENEOE\n90\n1153\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nVISUALSTYLE\n2\nAcDbVisualStyle\n3\nObjectDBX Classes\n90\n4095\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nMATERIAL\n2\nAcDbMaterial\n3\nObjectDBX Classes\n90\n1153\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nSCALE\n2\nAcDbScale\n3\nObjectDBX Classes\n90\n1153\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nTABLESTYLE\n2\nAcDbTableStyle\n3\nObjectDBX Classes\n90\n4095\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nMLEADERSTYLE\n2\nAcDbMLeaderStyle\n3\nACDB_MLEADERSTYLE_CLASS\n90\n4095\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nDICTIONARYVAR\n2\nAcDbDictionaryVar\n3\nObjectDBX Classes\n90\n0\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nCELLSTYLEMAP\n2\nAcDbCellStyleMap\n3\nObjectDBX Classes\n90\n1152\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nMENTALRAYRENDERSETTINGS\n2\nAcDbMentalRayRenderSettings\n3\nSCENEOE\n90\n1024\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nACDBDETAILVIEWSTYLE\n2\nAcDbDetailViewStyle\n3\nObjectDBX Classes\n90\n1025\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nACDBSECTIONVIEWSTYLE\n2\nAcDbSectionViewStyle\n3\nObjectDBX Classes\n90\n1025\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nRASTERVARIABLES\n2\nAcDbRasterVariables\n3\nISM\n90\n0\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nACDBPLACEHOLDER\n2\nAcDbPlaceHolder\n3\nObjectDBX Classes\n90\n0\n91\n0\n280\n0\n281\n0\n0\nCLASS\n1\nLAYOUT\n2\nAcDbLayout\n3\nObjectDBX Classes\n90\n0\n91\n0\n280\n0\n281\n0\n0\nENDSEC";
+var DXF_OBJECTS="0\nSECTION\n2\nOBJECTS\n0\nDICTIONARY\n5\nC\n330\n0\n100\nAcDbDictionary\n281\n1\n3\nACAD_GROUP\n350\nF\n3\nACAD_LAYOUT\n350\n10\n3\nACAD_COLOR\n350\n30\n3\nACAD_MATERIAL\n350\n31\n3\nACAD_MLEADERSTYLE\n350\n32\n3\nACAD_MLINESTYLE\n350\n33\n3\nACAD_PLOTSETTINGS\n350\n34\n3\nACAD_PLOTSTYLENAME\n350\n35\n3\nACAD_SCALELIST\n350\n37\n3\nACAD_TABLESTYLE\n350\n38\n3\nACAD_VISUALSTYLE\n350\n39\n3\nEZDXF_META\n350\n52D\n0\nDICTIONARY\n5\n30\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n31\n330\nC\n100\nAcDbDictionary\n281\n1\n3\nByBlock\n350\n522\n3\nByLayer\n350\n523\n3\nGlobal\n350\n524\n0\nDICTIONARY\n5\n32\n330\nC\n100\nAcDbDictionary\n281\n1\n3\nStandard\n350\n52A\n0\nDICTIONARY\n5\n33\n330\nC\n100\nAcDbDictionary\n281\n1\n3\nStandard\n350\n525\n0\nDICTIONARY\n5\n34\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n35\n330\nC\n100\nAcDbDictionary\n281\n1\n3\nNormal\n350\n36\n0\nACDBPLACEHOLDER\n5\n36\n330\n35\n0\nDICTIONARY\n5\n37\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n38\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n39\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\nF\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n10\n330\nC\n100\nAcDbDictionary\n281\n1\n3\nModel\n350\n1E\n3\nLayout1\n350\n521\n0\nLAYOUT\n5\n1E\n330\n10\n100\nAcDbPlotSettings\n1\n\n4\nA3\n6\n\n40\n7.5\n41\n20.0\n42\n7.5\n43\n20.0\n44\n420.0\n45\n297.0\n46\n0.0\n47\n0.0\n48\n0.0\n49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n70\n1024\n72\n1\n73\n0\n74\n5\n7\n\n75\n16\n76\n0\n77\n2\n78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n1\nModel\n70\n1\n71\n0\n10\n0.0\n20\n0.0\n11\n5.65\n21\n5.75\n12\n0.0\n22\n0.0\n32\n0.0\n14\n1e+20\n24\n1e+20\n34\n1e+20\n15\n-1e+20\n25\n-1e+20\n35\n-1e+20\n146\n0.0\n13\n0.0\n23\n0.0\n33\n0.0\n16\n1.0\n26\n0.0\n36\n0.0\n17\n0.0\n27\n1.0\n37\n0.0\n76\n0\n330\n1F\n0\nLAYOUT\n5\n521\n330\n10\n100\nAcDbPlotSettings\n1\n\n4\nA3\n6\n\n40\n7.5\n41\n20.0\n42\n7.5\n43\n20.0\n44\n420.0\n45\n297.0\n46\n0.0\n47\n0.0\n48\n0.0\n49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n70\n0\n72\n1\n73\n0\n74\n5\n7\n\n75\n16\n76\n0\n77\n2\n78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n1\nLayout1\n70\n1\n71\n1\n10\n0.0\n20\n0.0\n11\n420.0\n21\n297.0\n12\n0.0\n22\n0.0\n32\n0.0\n14\n1e+20\n24\n1e+20\n34\n1e+20\n15\n-1e+20\n25\n-1e+20\n35\n-1e+20\n146\n0.0\n13\n0.0\n23\n0.0\n33\n0.0\n16\n1.0\n26\n0.0\n36\n0.0\n17\n0.0\n27\n1.0\n37\n0.0\n76\n1\n330\n1B\n0\nMATERIAL\n5\n522\n102\n{ACAD_REACTORS\n330\n31\n102\n}\n330\n31\n100\nAcDbMaterial\n1\nByBlock\n2\n\n70\n0\n40\n1.0\n71\n1\n41\n1.0\n91\n-1023410177\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n44\n0.5\n73\n0\n45\n1.0\n46\n1.0\n77\n1\n4\n\n78\n1\n79\n1\n170\n1\n48\n1.0\n171\n1\n6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n9\n\n274\n1\n275\n1\n276\n1\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n94\n63\n0\nMATERIAL\n5\n523\n102\n{ACAD_REACTORS\n330\n31\n102\n}\n330\n31\n100\nAcDbMaterial\n1\nByLayer\n2\n\n70\n0\n40\n1.0\n71\n1\n41\n1.0\n91\n-1023410177\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n44\n0.5\n73\n0\n45\n1.0\n46\n1.0\n77\n1\n4\n\n78\n1\n79\n1\n170\n1\n48\n1.0\n171\n1\n6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n9\n\n274\n1\n275\n1\n276\n1\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n94\n63\n0\nMATERIAL\n5\n524\n102\n{ACAD_REACTORS\n330\n31\n102\n}\n330\n31\n100\nAcDbMaterial\n1\nGlobal\n2\n\n70\n0\n40\n1.0\n71\n1\n41\n1.0\n91\n-1023410177\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n44\n0.5\n73\n0\n45\n1.0\n46\n1.0\n77\n1\n4\n\n78\n1\n79\n1\n170\n1\n48\n1.0\n171\n1\n6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n9\n\n274\n1\n275\n1\n276\n1\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n94\n63\n0\nMLINESTYLE\n5\n525\n102\n{ACAD_REACTORS\n330\n33\n102\n}\n330\n33\n100\nAcDbMlineStyle\n2\nStandard\n70\n0\n3\n\n62\n256\n51\n90.0\n52\n90.0\n71\n2\n49\n0.5\n62\n256\n6\nBYLAYER\n49\n-0.5\n62\n256\n6\nBYLAYER\n0\nMLEADERSTYLE\n5\n52A\n102\n{ACAD_REACTORS\n330\n32\n102\n}\n330\n32\n100\nAcDbMLeaderStyle\n179\n2\n170\n2\n171\n1\n172\n0\n90\n2\n40\n0.0\n41\n0.0\n173\n1\n91\n-1056964608\n92\n-2\n290\n1\n42\n2.0\n291\n1\n43\n8.0\n3\nStandard\n44\n4.0\n300\n\n342\n11\n174\n1\n175\n1\n176\n0\n178\n1\n93\n-1056964608\n45\n4.0\n292\n0\n297\n0\n46\n4.0\n94\n-1056964608\n47\n1.0\n49\n1.0\n140\n1.0\n294\n1\n141\n0.0\n177\n0\n142\n1.0\n295\n0\n296\n0\n143\n3.75\n271\n0\n272\n9\n273\n9\n0\nDICTIONARY\n5\n52D\n330\nC\n100\nAcDbDictionary\n280\n1\n281\n1\n3\nWRITTEN_BY_EZDXF\n350\n52E\n0\nDICTIONARYVAR\n5\n52E\n330\n52D\n100\nDictionaryVariables\n280\n0\n1\n1.4.5 @ 2026-12-21T14:52:45.571216+00:00\n0\nENDSEC\n0\nEOF";
 function buildDXF(P){
   var TH=(P&&P.thick?P.thick:10)/100;      /* wall thickness in metres */
   var out=[], hn=0x100;
@@ -2300,6 +2302,16 @@ function buildDXF(P){
 
   var dxf=[];
   function P2(c,v){dxf.push(String(c));dxf.push(String(v));}
+  function pushChunk(t){
+    var L=t.split('\n');
+    for(var ci=0;ci+1<L.length;ci+=2)dxf.push(L[ci].trim(),L[ci+1]);
+  }
+  function pad3(c){var x=String(c);while(x.length<3)x=' '+x;return x;}
+  function serialize(){
+    var o='';
+    for(var si=0;si+1<dxf.length;si+=2){o+=pad3(dxf[si])+'\n'+String(dxf[si+1])+'\n';}
+    return o;
+  }
 
   P2(0,'SECTION');P2(2,'HEADER');
   P2(9,'$ACADVER');P2(1,'AC1021');
@@ -2343,8 +2355,9 @@ function buildDXF(P){
   P2(9,'$FINGERPRINTGUID');P2(2,'{'+guidHex()+'}');
   P2(9,'$VERSIONGUID');P2(2,'{'+guidHex()+'}');
   P2(9,'$DIMASSOC');P2(280,2);
+  P2(9,'$CMATERIAL');P2(347,'524');
   P2(0,'ENDSEC');
-  P2(0,'SECTION');P2(2,'CLASSES');P2(0,'ENDSEC');
+  pushChunk(DXF_CLASSES);
 
   P2(0,'SECTION');P2(2,'TABLES');
   /* VPORT */
@@ -2475,53 +2488,6 @@ function buildDXF(P){
   });
   P2(0,'ENDSEC');
 
-  /* OBJECTS: root dictionary + group dictionary + layout dictionary + Model layout */
-  P2(0,'SECTION');P2(2,'OBJECTS');
-  P2(0,'DICTIONARY');P2(5,'C');P2(330,'0');P2(100,'AcDbDictionary');P2(281,1);
-  P2(3,'ACAD_GROUP');P2(350,'F');
-  P2(3,'ACAD_LAYOUT');P2(350,'10');
-  P2(3,'ACAD_COLOR');P2(350,'30');
-  P2(3,'ACAD_MATERIAL');P2(350,'31');
-  P2(3,'ACAD_MLEADERSTYLE');P2(350,'32');
-  P2(3,'ACAD_MLINESTYLE');P2(350,'33');
-  P2(3,'ACAD_PLOTSETTINGS');P2(350,'34');
-  P2(3,'ACAD_PLOTSTYLENAME');P2(350,'35');
-  P2(3,'ACAD_SCALELIST');P2(350,'37');
-  P2(3,'ACAD_TABLESTYLE');P2(350,'38');
-  P2(3,'ACAD_VISUALSTYLE');P2(350,'39');
-  P2(0,'DICTIONARY');P2(5,'30');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
-  P2(0,'DICTIONARY');P2(5,'31');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
-  P2(0,'DICTIONARY');P2(5,'32');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
-  P2(0,'DICTIONARY');P2(5,'33');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
-  P2(0,'DICTIONARY');P2(5,'34');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
-  P2(0,'DICTIONARY');P2(5,'35');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);P2(3,'Normal');P2(350,'36');
-  P2(0,'ACDBPLACEHOLDER');P2(5,'36');P2(330,'35');
-  P2(0,'DICTIONARY');P2(5,'37');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
-  P2(0,'DICTIONARY');P2(5,'38');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
-  P2(0,'DICTIONARY');P2(5,'39');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
-  P2(0,'DICTIONARY');P2(5,'F');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
-  P2(0,'DICTIONARY');P2(5,'10');P2(330,'C');P2(100,'AcDbDictionary');P2(281,1);
-  P2(3,'Model');P2(350,'1E');
-  P2(0,'LAYOUT');P2(5,'1E');P2(330,'10');P2(100,'AcDbPlotSettings');
-  P2(1,'');P2(4,'A3');P2(6,'');
-  P2(40,'7.5');P2(41,'20.0');P2(42,'7.5');P2(43,'20.0');P2(44,'420.0');P2(45,'297.0');
-  P2(46,'0.0');P2(47,'0.0');P2(48,'0.0');P2(49,'0.0');
-  P2(140,'0.0');P2(141,'0.0');P2(142,'1.0');P2(143,'1.0');
-  P2(70,1024);P2(72,1);P2(73,0);P2(74,5);P2(7,'');P2(75,16);P2(76,0);P2(77,2);P2(78,300);
-  P2(147,'1.0');P2(148,'0.0');P2(149,'0.0');
-  P2(100,'AcDbLayout');P2(1,'Model');P2(70,1);P2(71,0);
-  P2(10,'0.0');P2(20,'0.0');P2(30,'0.0');
-  P2(11,nm(Math.max(maxx,0.1)));P2(21,nm(Math.max(maxy,0.1)));P2(31,'0.0');
-  P2(12,'0.0');P2(22,'0.0');P2(32,'0.0');
-  P2(14,'1e+20');P2(24,'1e+20');P2(34,'1e+20');
-  P2(15,'-1e+20');P2(25,'-1e+20');P2(35,'-1e+20');
-  P2(146,'0.0');
-  P2(13,'0.0');P2(23,'0.0');P2(33,'0.0');
-  P2(16,'1.0');P2(26,'0.0');P2(36,'0.0');
-  P2(17,'0.0');P2(27,'1.0');P2(37,'0.0');
-  P2(76,0);P2(330,'1F');
-  P2(0,'ENDSEC');
-
   /* handseed must be larger than every handle written */
   var hmax=0x100;
   for(var hi=0;hi<dxf.length-1;hi++){
@@ -2530,8 +2496,9 @@ function buildDXF(P){
   for(var hj=0;hj<dxf.length-2;hj++){
     if(dxf[hj]==='9'&&dxf[hj+1]==='$HANDSEED'){dxf[hj+3]=(hmax+0x10).toString(16).toUpperCase();break;}
   }
-  P2(0,'EOF');
-  return dxf.join('\r\n')+'\r\n';
+  /* OBJECTS section: taken verbatim from an ezdxf-written reference file (constant skeleton) */
+  pushChunk(DXF_OBJECTS);
+  return serialize();
 }
 
 /* the app's DXF export entry point */
