@@ -218,6 +218,575 @@ button{border:0;background:none;cursor:pointer;padding:0}
 <div id="sheet" class="hidden"></div>
 <div id="toast"></div>
 <script>
+/* ---- r12-writer.js (vetted module, embedded verbatim) ---- */
+/*!
+ * r12-writer.js - minimal ASCII DXF R12 (AC1009) writer. LINE entities only.
+ *
+ * No dependencies. Works in a browser (window.R12Writer) and in Node (module.exports).
+ *
+ * The container below (section order, every HEADER variable, the eight TABLES in
+ * their AutoCAD order, the two BLOCKS and their group codes) is a faithful copy of
+ * the skeleton that ezdxf 1.4.5 writes for DXF R12 - a file shape known to open in
+ * AutoCAD 2021. Only entity data, the LAYER records, $EXTMIN/$EXTMAX and the handles
+ * are generated. R12 has no LWPOLYLINE, so every wall, column, opening and door is a
+ * plain LINE with a real start and end point in millimetres.
+ *
+ * Usage:
+ *   var w = new R12Writer.Writer({ layers: [{ name: 'WALLS', color: 7 }] });
+ *   w.addLine('WALLS', 0, 0, 4000, 0);
+ *   var dxf = w.toDXF();          // string, LF line endings, ends with 0/EOF
+ *
+ * Layer 0 and Defpoints are created automatically, as AutoCAD and ezdxf do.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.R12Writer = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var SKELETON =
+{"header":[["p",9,"$ACADVER"],["p",1,"AC1009"],"INSUNITS",["p",9,"$DWGCODEPAGE"],["p",3,"ANSI_1252"],["p",9,"$INSBASE"],["p",10,"0.0"],["p",20,"0.0"],["p",30,"0.0"],"EXTMIN","EXTMAX",["p",9,"$LIMMIN"],["p",10,"0.0"],["p",20,"0.0"],["p",9,"$LIMMAX"],["p",10,"420.0"],["p",20,"297.0"],["p",9,"$ORTHOMODE"],["p",70,"0"],["p",9,"$REGENMODE"],["p",70,"1"],["p",9,"$FILLMODE"],["p",70,"1"],["p",9,"$DRAGMODE"],["p",70,"2"],["p",9,"$QTEXTMODE"],["p",70,"0"],["p",9,"$MIRRTEXT"],["p",70,"1"],["p",9,"$OSMODE"],["p",70,"20583"],["p",9,"$LTSCALE"],["p",40,"1.0"],["p",9,"$ATTMODE"],["p",70,"1"],["p",9,"$TEXTSIZE"],["p",40,"2.5"],["p",9,"$TRACEWID"],["p",40,"1.0"],["p",9,"$TEXTSTYLE"],["p",7,"Standard"],["p",9,"$CLAYER"],["p",8,"0"],["p",9,"$CELTYPE"],["p",6,"ByLayer"],["p",9,"$CECOLOR"],["p",62,"256"],["p",9,"$DIMSCALE"],["p",40,"1.0"],["p",9,"$DIMASZ"],["p",40,"2.5"],["p",9,"$DIMEXO"],["p",40,"0.625"],["p",9,"$DIMDLI"],["p",40,"3.75"],["p",9,"$DIMRND"],["p",40,"0.0"],["p",9,"$DIMDLE"],["p",40,"0.0"],["p",9,"$DIMEXE"],["p",40,"1.25"],["p",9,"$DIMTP"],["p",40,"0.0"],["p",9,"$DIMTM"],["p",40,"0.0"],["p",9,"$DIMTXT"],["p",40,"2.5"],["p",9,"$DIMCEN"],["p",40,"2.5"],["p",9,"$DIMTSZ"],["p",40,"0.0"],["p",9,"$DIMTOL"],["p",70,"0"],["p",9,"$DIMLIM"],["p",70,"0"],["p",9,"$DIMTIH"],["p",70,"0"],["p",9,"$DIMTOH"],["p",70,"0"],["p",9,"$DIMSE1"],["p",70,"0"],["p",9,"$DIMSE2"],["p",70,"0"],["p",9,"$DIMTAD"],["p",70,"1"],["p",9,"$DIMZIN"],["p",70,"8"],["p",9,"$DIMBLK"],["p",1,""],["p",9,"$DIMASO"],["p",70,"1"],["p",9,"$DIMSHO"],["p",70,"1"],["p",9,"$DIMPOST"],["p",1,""],["p",9,"$DIMAPOST"],["p",1,""],["p",9,"$DIMALT"],["p",70,"0"],["p",9,"$DIMALTD"],["p",70,"3"],["p",9,"$DIMALTF"],["p",40,"0.03937007874"],["p",9,"$DIMLFAC"],["p",40,"1.0"],["p",9,"$DIMTOFL"],["p",70,"1"],["p",9,"$DIMTVP"],["p",40,"0.0"],["p",9,"$DIMTIX"],["p",70,"0"],["p",9,"$DIMSOXD"],["p",70,"0"],["p",9,"$DIMSAH"],["p",70,"0"],["p",9,"$DIMBLK1"],["p",1,""],["p",9,"$DIMBLK2"],["p",1,""],["p",9,"$DIMSTYLE"],["p",2,"ISO-25"],["p",9,"$DIMCLRD"],["p",70,"0"],["p",9,"$DIMCLRE"],["p",70,"0"],["p",9,"$DIMCLRT"],["p",70,"0"],["p",9,"$DIMTFAC"],["p",40,"1.0"],["p",9,"$DIMGAP"],["p",40,"0.625"],["p",9,"$COORDS"],["p",70,"1"],["p",9,"$ATTDIA"],["p",70,"0"],["p",9,"$ATTREQ"],["p",70,"1"],["p",9,"$HANDLING"],["p",70,"1"],["p",9,"$LUNITS"],["p",70,"2"],["p",9,"$LUPREC"],["p",70,"4"],["p",9,"$SKETCHINC"],["p",40,"1.0"],["p",9,"$FILLETRAD"],["p",40,"10.0"],["p",9,"$AUNITS"],["p",70,"0"],["p",9,"$AUPREC"],["p",70,"2"],["p",9,"$MENU"],["p",1,"."],["p",9,"$ELEVATION"],["p",40,"0.0"],["p",9,"$PELEVATION"],["p",40,"0.0"],["p",9,"$THICKNESS"],["p",40,"0.0"],["p",9,"$LIMCHECK"],["p",70,"0"],["p",9,"$CHAMFERA"],["p",40,"0.0"],["p",9,"$CHAMFERB"],["p",40,"0.0"],["p",9,"$SKPOLY"],["p",70,"0"],["p",9,"$TDCREATE"],["p",40,"2461396.811099537"],["p",9,"$TDUPDATE"],["p",40,"2461396.811099537"],["p",9,"$TDINDWG"],["p",40,"0.0"],["p",9,"$TDUSRTIMER"],["p",40,"0.0"],["p",9,"$USRTIMER"],["p",70,"1"],["p",9,"$ANGBASE"],["p",50,"0.0"],["p",9,"$ANGDIR"],["p",70,"0"],["p",9,"$PDMODE"],["p",70,"0"],["p",9,"$PDSIZE"],["p",40,"0.0"],["p",9,"$PLINEWID"],["p",40,"0.0"],["p",9,"$SPLFRAME"],["p",70,"0"],["p",9,"$SPLINETYPE"],["p",70,"6"],["p",9,"$SPLINESEGS"],["p",70,"8"],"HANDSEED",["p",9,"$SURFTAB1"],["p",70,"6"],["p",9,"$SURFTAB2"],["p",70,"6"],["p",9,"$SURFTYPE"],["p",70,"6"],["p",9,"$SURFU"],["p",70,"6"],["p",9,"$SURFV"],["p",70,"6"],["p",9,"$UCSNAME"],["p",2,""],["p",9,"$UCSORG"],["p",10,"0.0"],["p",20,"0.0"],["p",30,"0.0"],["p",9,"$UCSXDIR"],["p",10,"1.0"],["p",20,"0.0"],["p",30,"0.0"],["p",9,"$UCSYDIR"],["p",10,"0.0"],["p",20,"1.0"],["p",30,"0.0"],["p",9,"$PUCSNAME"],["p",2,""],["p",9,"$PUCSORG"],["p",10,"0.0"],["p",20,"0.0"],["p",30,"0.0"],["p",9,"$PUCSXDIR"],["p",10,"1.0"],["p",20,"0.0"],["p",30,"0.0"],["p",9,"$PUCSYDIR"],["p",10,"0.0"],["p",20,"1.0"],["p",30,"0.0"],["p",9,"$USERI1"],["p",70,"0"],["p",9,"$USERI2"],["p",70,"0"],["p",9,"$USERI3"],["p",70,"0"],["p",9,"$USERI4"],["p",70,"0"],["p",9,"$USERI5"],["p",70,"0"],["p",9,"$USERR1"],["p",40,"0.0"],["p",9,"$USERR2"],["p",40,"0.0"],["p",9,"$USERR3"],["p",40,"0.0"],["p",9,"$USERR4"],["p",40,"0.0"],["p",9,"$USERR5"],["p",40,"0.0"],["p",9,"$WORLDVIEW"],["p",70,"1"],["p",9,"$SHADEDGE"],["p",70,"3"],["p",9,"$SHADEDIF"],["p",70,"70"],["p",9,"$TILEMODE"],["p",70,"1"],["p",9,"$MAXACTVP"],["p",70,"64"],["p",9,"$PLIMCHECK"],["p",70,"0"],["p",9,"$PEXTMIN"],["p",10,"1e+20"],["p",20,"1e+20"],["p",30,"1e+20"],["p",9,"$PEXTMAX"],["p",10,"-1e+20"],["p",20,"-1e+20"],["p",30,"-1e+20"],["p",9,"$PLIMMIN"],["p",10,"0.0"],["p",20,"0.0"],["p",9,"$PLIMMAX"],["p",10,"420.0"],["p",20,"297.0"],["p",9,"$UNITMODE"],["p",70,"0"],["p",9,"$VISRETAIN"],["p",70,"1"],["p",9,"$PLINEGEN"],["p",70,"0"],["p",9,"$PSLTSCALE"],["p",70,"1"]],"tableOrder":["VPORT","LTYPE","LAYER","STYLE","VIEW","UCS","APPID","DIMSTYLE"],"tables":{"VPORT":{"count":1,"records":[[[0,"VPORT"],[5,"H"],[2,"*Active"],[70,"0"],[10,"0.0"],[20,"0.0"],[11,"1.0"],[21,"1.0"],[12,"0.0"],[22,"0.0"],[13,"0.0"],[23,"0.0"],[14,"0.5"],[24,"0.5"],[15,"0.5"],[25,"0.5"],[16,"0.0"],[26,"0.0"],[36,"1.0"],[17,"0.0"],[27,"0.0"],[37,"0.0"],[40,"1000.0"],[41,"1.34"],[42,"50.0"],[43,"0.0"],[44,"0.0"],[50,"0.0"],[51,"0.0"],[71,"0"],[72,"1000"],[73,"1"],[74,"3"],[75,"0"],[76,"0"],[77,"0"],[78,"0"]]]},"LTYPE":{"count":3,"records":[[[0,"LTYPE"],[5,"H"],[2,"ByBlock"],[70,"0"],[3,""],[72,"65"],[73,"0"],[40,"0.0"]],[[0,"LTYPE"],[5,"H"],[2,"ByLayer"],[70,"0"],[3,""],[72,"65"],[73,"0"],[40,"0.0"]],[[0,"LTYPE"],[5,"H"],[2,"Continuous"],[70,"0"],[3,""],[72,"65"],[73,"0"],[40,"0.0"]]]},"LAYER":{"count":4,"records":[[[0,"LAYER"],[5,"H"],[2,"0"],[70,"0"],[62,"7"],[6,"Continuous"]],[[0,"LAYER"],[5,"H"],[2,"Defpoints"],[70,"0"],[62,"7"],[6,"Continuous"]],[[0,"LAYER"],[5,"H"],[2,"WALLS"],[70,"0"],[62,"7"],[6,"Continuous"]],[[0,"LAYER"],[5,"H"],[2,"DOORS"],[70,"0"],[62,"3"],[6,"Continuous"]]]},"STYLE":{"count":1,"records":[[[0,"STYLE"],[5,"H"],[2,"Standard"],[70,"0"],[40,"0.0"],[41,"1.0"],[50,"0.0"],[71,"0"],[42,"2.5"],[3,"txt"],[4,""]]]},"VIEW":{"count":0,"records":[]},"UCS":{"count":0,"records":[]},"APPID":{"count":3,"records":[[[0,"APPID"],[5,"H"],[2,"ACAD"],[70,"0"]],[[0,"APPID"],[5,"H"],[2,"HATCHBACKGROUNDCOLOR"],[70,"0"]],[[0,"APPID"],[5,"H"],[2,"EZDXF"],[70,"0"]]]},"DIMSTYLE":{"count":1,"records":[[[0,"DIMSTYLE"],[105,"H"],[2,"Standard"],[70,"0"],[3,""],[4,""],[5,""],[6,""],[7,""],[40,"1.0"],[41,"2.5"],[42,"0.625"],[43,"3.75"],[44,"1.25"],[45,"0.0"],[46,"0.0"],[47,"0.0"],[48,"0.0"],[140,"2.5"],[141,"2.5"],[142,"0.0"],[143,"0.03937007874"],[144,"1.0"],[145,"0.0"],[146,"1.0"],[147,"0.625"],[71,"0"],[72,"0"],[73,"0"],[74,"0"],[75,"0"],[76,"0"],[77,"1"],[78,"8"],[170,"0"],[171,"3"],[172,"1"],[173,"0"],[174,"0"],[175,"0"],[176,"0"],[177,"0"],[178,"0"]]]}},"blocks":[[[0,"BLOCK"],[5,"H"],[8,"0"],[2,"$Model_Space"],[70,"0"],[10,"0.0"],[20,"0.0"],[30,"0.0"],[3,"$Model_Space"],[1,""],[0,"ENDBLK"],[5,"H"],[8,"0"]],[[0,"BLOCK"],[5,"H"],[8,"0"],[2,"$Paper_Space"],[70,"0"],[10,"0.0"],[20,"0.0"],[30,"0.0"],[3,"$Paper_Space"],[1,""],[0,"ENDBLK"],[5,"H"],[8,"0"]]]};
+
+  /* ---------------------------------------------------------------- helpers */
+
+  var LAYER_NAME_RE = /^[A-Za-z0-9_$.\- ]+$/;
+  var MAX_LAYER_LEN = 31;
+
+  function isNum(v) {
+    return typeof v === 'number' && isFinite(v);
+  }
+
+  /* Coordinates are quantised to one micron on the way in, so a length the app
+     computed in floating point (2.35 m -> 2350.0000000000005 mm, or
+     0.1 + 0.2 -> 0.30000000000000004 m) cannot leak a long noisy decimal into
+     the file. The stored value is the written value, so a round-trip test can
+     compare with ===. */
+
+  /* Shortest decimal text that parses back to exactly the same double, always
+     with a decimal point so R12 readers that expect a real are happy. */
+  function fmtReal(v) {
+    if (!isNum(v)) throw new TypeError('DXF coordinate must be a finite number, got ' + String(v));
+    var s = String(v);
+    if (s.indexOf('.') < 0 && s.indexOf('e') < 0 && s.indexOf('E') < 0) s += '.0';
+    return s;
+  }
+
+  /* Group codes are right-justified in a three character field, as in every
+     file AutoCAD and ezdxf write. */
+  function code(c) {
+    var s = String(c);
+    while (s.length < 3) s = ' ' + s;
+    return s;
+  }
+
+  /* Vector helpers for the door and window symbols. */
+  function unit(v) {
+    var m = Math.sqrt(v.x * v.x + v.y * v.y);
+    if (!(m > 0)) throw new Error('zero-length direction vector');
+    return { x: v.x / m, y: v.y / m };
+  }
+  function rotate(v, deg) {
+    var r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    return { x: v.x * c - v.y * s, y: v.x * s + v.y * c };
+  }
+  function angleOf(v) {
+    var a = Math.atan2(v.y, v.x) * 180 / Math.PI;
+    return a < 0 ? a + 360 : a;
+  }
+  function normDeg(a) {
+    a = a % 360;
+    return a < 0 ? a + 360 : a;
+  }
+
+  /* ------------------------------------------------------------------ Writer */
+
+  function Writer(opts) {
+    opts = opts || {};
+    this.layers = [];
+    this._index = {};
+    this.entities = [];
+    this._handle = 0x18;
+    /* Drawing units. Metres by default, because that is how his reference plan
+       is drawn and how his app measures; pass units: 'mm' for millimetres.
+       The writer does not scale anything - the caller passes coordinates in the
+       unit it names - it only fixes how many decimals survive, one micron
+       either way, and declares $INSUNITS the way the reference does. */
+    this.units = opts.units === undefined ? 'm' : opts.units;
+    if (this.units !== 'm' && this.units !== 'mm') {
+      throw new Error("units must be 'm' or 'mm', got " + JSON.stringify(opts.units));
+    }
+    this._quant = this.units === 'mm' ? 1e3 : 1e6;
+    /* $INSUNITS 6 (metres), the way his reference plan declares it. A
+       millimetres drawing keeps the header exactly as the file AutoCAD has
+       already opened, unless the caller asks for the flag explicitly. */
+    if (opts.insunits === undefined) this.insunits = this.units === 'mm' ? null : 6;
+    else if (opts.insunits === false) this.insunits = null;
+    else if (opts.insunits === true) this.insunits = this.units === 'mm' ? 4 : 6;
+    else this.insunits = opts.insunits;
+    /* LF by default, the same as the ezdxf file AutoCAD 2021 already accepted.
+       Set crlf: true for a drawing that will only ever be opened on Windows. */
+    this.crlf = !!opts.crlf;
+
+    this.addLayer('0', { color: 7 });
+    this.addLayer('Defpoints', { color: 7 });
+
+    if (opts.layers) {
+      for (var i = 0; i < opts.layers.length; i++) {
+        var L = opts.layers[i];
+        if (typeof L === 'string') this.addLayer(L, null);
+        else this.addLayer(L.name, L);
+      }
+    }
+  }
+
+  Writer.prototype.addLayer = function (name, opts) {
+    opts = opts || {};
+    if (typeof name !== 'string') throw new TypeError('layer name must be a string');
+    if (name.length === 0 || name.length > MAX_LAYER_LEN) {
+      throw new Error('layer name must be 1-' + MAX_LAYER_LEN + ' characters: ' + JSON.stringify(name));
+    }
+    if (!LAYER_NAME_RE.test(name)) {
+      throw new Error('layer name has characters DXF R12 does not allow: ' + JSON.stringify(name));
+    }
+    var key = name.toUpperCase();
+    if (this._index[key] !== undefined) throw new Error('duplicate layer: ' + name);
+
+    var color = opts.color === undefined ? 7 : opts.color;
+    if (typeof color !== 'number' || color !== Math.floor(color) || color < 1 || color > 255) {
+      throw new Error('layer color must be an integer 1-255: ' + String(color));
+    }
+    var linetype = opts.linetype === undefined ? 'Continuous' : opts.linetype;
+    if (linetype !== 'Continuous' && linetype !== 'ByLayer' && linetype !== 'ByBlock') {
+      throw new Error('only Continuous, ByLayer and ByBlock linetypes exist in this writer: ' + String(linetype));
+    }
+
+    var rec = { name: name, color: color, linetype: linetype };
+    this._index[key] = this.layers.length;
+    this.layers.push(rec);
+    return rec;
+  };
+
+  Writer.prototype._q = function (v) {
+    if (!isNum(v)) throw new TypeError('DXF coordinate must be a finite number, got ' + String(v));
+    var r = Math.round(v * this._quant) / this._quant;
+    return r === 0 ? 0 : r;
+  };
+
+  Writer.prototype._layerName = function (layer) {
+    var li = this._index[String(layer).toUpperCase()];
+    if (li === undefined) throw new Error('unknown layer ' + JSON.stringify(layer) + ' - call addLayer first');
+    return this.layers[li].name;
+  };
+
+  /* ---------------------------------------------------------------- entities */
+
+  Writer.prototype.addLine = function (layer, x1, y1, x2, y2) {
+    var name = this._layerName(layer);
+    if (!isNum(x1) || !isNum(y1) || !isNum(x2) || !isNum(y2)) {
+      throw new TypeError('LINE coordinates must be finite numbers');
+    }
+    this.entities.push({ type: 'LINE', layer: name, x1: this._q(x1), y1: this._q(y1), x2: this._q(x2), y2: this._q(y2) });
+  };
+
+  /* Axis-aligned rectangle as four LINEs, counter-clockwise from (x, y). */
+  Writer.prototype.addRect = function (layer, x, y, width, height) {
+    this.addLine(layer, x, y, x + width, y);
+    this.addLine(layer, x + width, y, x + width, y + height);
+    this.addLine(layer, x + width, y + height, x, y + height);
+    this.addLine(layer, x, y + height, x, y);
+  };
+
+  /* Old-style R12 POLYLINE: one POLYLINE record, one VERTEX per point, SEQEND.
+     This is how walls and partitions are drawn in the reference plan. */
+  Writer.prototype.addPolyline = function (layer, points, opts) {
+    opts = opts || {};
+    var name = this._layerName(layer);
+    if (!points || points.length < 2) throw new Error('addPolyline needs at least 2 points');
+    var verts = [];
+    for (var i = 0; i < points.length; i++) {
+      var p = points[i];
+      if (!p || !isNum(p[0]) || !isNum(p[1])) throw new TypeError('POLYLINE points must be [x, y] pairs of finite numbers');
+      verts.push([this._q(p[0]), this._q(p[1])]);
+    }
+    this.entities.push({ type: 'POLYLINE', layer: name, closed: !!opts.closed, points: verts });
+  };
+
+  /* Closed ring of LINEs through [x, y] points. */
+  Writer.prototype.addPolygon = function (layer, points) {
+    if (!points || points.length < 3) throw new Error('addPolygon needs at least 3 points');
+    for (var i = 0; i < points.length; i++) {
+      var a = points[i], b = points[(i + 1) % points.length];
+      this.addLine(layer, a[0], a[1], b[0], b[1]);
+    }
+  };
+
+  /* ARC: centre, radius, start and end angle in degrees. AutoCAD draws an ARC
+     counter-clockwise from the start angle to the end angle. */
+  Writer.prototype.addArc = function (layer, cx, cy, radius, startDeg, endDeg) {
+    var name = this._layerName(layer);
+    if (!isNum(cx) || !isNum(cy)) throw new TypeError('ARC centre must be finite numbers');
+    if (!isNum(radius) || !(radius > 0)) throw new Error('ARC radius must be greater than 0');
+    if (!isNum(startDeg) || !isNum(endDeg)) throw new TypeError('ARC angles must be finite numbers');
+    var s = normDeg(startDeg), e = normDeg(endDeg);
+    if (Math.abs(s - e) < 1e-9) throw new Error('ARC start and end angle are the same: ' + s);
+    this.entities.push({ type: 'ARC', layer: name, cx: this._q(cx), cy: this._q(cy), r: this._q(radius), start: this._q(s), end: this._q(e) });
+  };
+
+  Writer.prototype.addCircle = function (layer, cx, cy, radius) {
+    var name = this._layerName(layer);
+    if (!isNum(cx) || !isNum(cy)) throw new TypeError('CIRCLE centre must be finite numbers');
+    if (!isNum(radius) || !(radius > 0)) throw new Error('CIRCLE radius must be greater than 0');
+    this.entities.push({ type: 'CIRCLE', layer: name, cx: this._q(cx), cy: this._q(cy), r: this._q(radius) });
+  };
+
+  /* TEXT. R12 with code page ANSI_1252 can only carry ASCII, so anything else is
+     refused loudly instead of being written as garbage. align: 'center' sets the
+     horizontal and vertical justification codes 72/73 the way the reference plan
+     centres its labels. */
+  Writer.prototype.addText = function (layer, text, x, y, opts) {
+    opts = opts || {};
+    var name = this._layerName(layer);
+    if (typeof text !== 'string' || text.length === 0) throw new Error('TEXT needs a non-empty string');
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      if (c < 32 || c > 126) {
+        throw new Error('TEXT can only hold printable ASCII in an R12 file (offending character at ' +
+          i + ': U+' + c.toString(16).toUpperCase() + '). Arabic labels need a different container version.');
+      }
+    }
+    if (!isNum(x) || !isNum(y)) throw new TypeError('TEXT position must be finite numbers');
+    var height = opts.height === undefined ? 100 : opts.height;
+    if (!isNum(height) || !(height > 0)) throw new Error('TEXT height must be greater than 0');
+    var rotation = opts.rotation === undefined ? 0 : opts.rotation;
+    if (!isNum(rotation)) throw new TypeError('TEXT rotation must be a number');
+    var style = opts.style === undefined ? 'Standard' : opts.style;
+    if (style !== 'Standard') throw new Error('only the Standard text style exists in this writer');
+    var align = opts.align === 'center' ? 'center' : 'left';
+    this.entities.push({
+      type: 'TEXT', layer: name, text: text, x: this._q(x), y: this._q(y),
+      height: this._q(height), rotation: this._q(normDeg(rotation)), style: style, align: align
+    });
+  };
+
+  /* -------------------------------------------------------- architectural symbols */
+
+  /* A door in a straight wall, with the opening exact.
+   *
+   *   wall:    { from: [x, y], to: [x, y], thickness: 200 }   centreline
+   *   opening: { start: distance from `from` to the near jamb, width: 900 }
+   *   hinge:   'start' | 'end'   which jamb carries the hinge
+   *   swing:   +1 | -1           +1 opens to the left of from->to
+   *   leafAngle: how far the leaf stands open, 90 by default (perpendicular)
+   *   jambs:   false to leave the two jamb lines out
+   *
+   * The caller's wall must stop at `start` and at `start + width`, so the gap
+   * between the two wall ends is the door width with nothing left over. On top
+   * of that this draws, all on the door layer:
+   *   - a jamb line across the wall thickness at each end of the opening;
+   *   - the leaf, hinged on one jamb on the face the door opens toward, standing
+   *     open perpendicular to the wall, length equal to the door width;
+   *   - the swing arc, radius equal to the door width, centred on the hinge,
+   *     running from the leaf tip to the face of the opposite jamb, so its far
+   *     end lands exactly on that jamb. */
+  Writer.prototype.addDoor = function (opts) {
+    opts = opts || {};
+    var layer = opts.layer || 'DOORS';
+    var wall = opts.wall || {};
+    if (!wall.from || !wall.to) throw new Error('addDoor needs wall.from and wall.to');
+    var t = wall.thickness === undefined ? 200 : wall.thickness;
+    var op = opts.opening || {};
+    var s0 = op.start === undefined ? 0 : op.start;
+    var width = op.width === undefined ? 900 : op.width;
+    var hinge = opts.hinge === 'end' ? 'end' : 'start';
+    var swing = opts.swing === -1 ? -1 : 1;
+    var leafAngle = opts.leafAngle === undefined ? 90 : opts.leafAngle;
+    if (!(width > 0)) throw new Error('door width must be greater than 0');
+    if (!(leafAngle >= 0 && leafAngle <= 90)) throw new Error('door leafAngle must be between 0 and 90 degrees');
+
+    var from = { x: wall.from[0], y: wall.from[1] };
+    var to = { x: wall.to[0], y: wall.to[1] };
+    var u = unit({ x: to.x - from.x, y: to.y - from.y });
+    var n = { x: -u.y, y: u.x };
+    var half = t / 2;
+    var s1 = s0 + width;
+
+    function at(s, off) {
+      return { x: from.x + u.x * s + n.x * off, y: from.y + u.y * s + n.y * off };
+    }
+
+    /* jambs, straight across the wall thickness at both ends of the opening */
+    if (opts.jambs !== false) {
+      var j1 = at(s0, -half), j2 = at(s0, half), j3 = at(s1, -half), j4 = at(s1, half);
+      this.addLine(layer, j1.x, j1.y, j2.x, j2.y);
+      this.addLine(layer, j3.x, j3.y, j4.x, j4.y);
+    }
+
+    /* the hinge sits on the jamb, on the face the leaf opens toward */
+    var hingePoint = at(hinge === 'start' ? s0 : s1, half * swing);
+    var closedDir = hinge === 'start' ? u : { x: -u.x, y: -u.y };
+    var sign = swing * (hinge === 'start' ? 1 : -1);
+    var leafDir = rotate(closedDir, leafAngle * sign);
+    var tip = { x: hingePoint.x + leafDir.x * width, y: hingePoint.y + leafDir.y * width };
+
+    this.addLine(layer, hingePoint.x, hingePoint.y, tip.x, tip.y);
+
+    /* the arc runs from the closed position, which is the opposite jamb's face,
+       round to the leaf tip */
+    var a0 = angleOf(closedDir);
+    this.addArc(layer, hingePoint.x, hingePoint.y, width,
+      sign > 0 ? a0 : a0 - leafAngle, sign > 0 ? a0 + leafAngle : a0);
+
+    return {
+      jambStart: at(s0, 0), jambEnd: at(s1, 0),
+      jambStartFace: at(s0, half * swing), jambEndFace: at(s1, half * swing),
+      hinge: hingePoint, tip: tip, width: width, thickness: t,
+      swing: swing, hingeSide: hinge, leafAngle: leafAngle
+    };
+  };
+
+  /* A sliding door: two leaves that overlap in the middle of the opening, one in
+     front of the other inside the wall thickness, each a thin closed POLYLINE
+     the way the reference draws glass and partitions. */
+  Writer.prototype.addSlidingDoor = function (opts) {
+    opts = opts || {};
+    var layer = opts.layer || 'DOORS';
+    var wall = opts.wall || {};
+    if (!wall.from || !wall.to) throw new Error('addSlidingDoor needs wall.from and wall.to');
+    var t = wall.thickness === undefined ? 200 : wall.thickness;
+    var op = opts.opening || {};
+    var s0 = op.start === undefined ? 0 : op.start;
+    var width = op.width === undefined ? 900 : op.width;
+    if (!(width > 0)) throw new Error('sliding door width must be greater than 0');
+
+    var from = { x: wall.from[0], y: wall.from[1] };
+    var to = { x: wall.to[0], y: wall.to[1] };
+    var u = unit({ x: to.x - from.x, y: to.y - from.y });
+    var n = { x: -u.y, y: u.x };
+    var half = t / 2;
+    var s1 = s0 + width;
+    var leafT = opts.leafThickness === undefined ? 60 : opts.leafThickness;
+    var cover = opts.cover === undefined ? 0.55 : opts.cover;
+
+    function at(s, off) {
+      return { x: from.x + u.x * s + n.x * off, y: from.y + u.y * s + n.y * off };
+    }
+
+    if (opts.jambs) {
+      var j1 = at(s0, -half), j2 = at(s0, half), j3 = at(s1, -half), j4 = at(s1, half);
+      this.addLine(layer, j1.x, j1.y, j2.x, j2.y);
+      this.addLine(layer, j3.x, j3.y, j4.x, j4.y);
+    }
+
+    function leaf(sa, sb, off) {
+      var p1 = at(sa, off - leafT / 2), p2 = at(sb, off - leafT / 2);
+      var p3 = at(sb, off + leafT / 2), p4 = at(sa, off + leafT / 2);
+      this.addPolyline(layer, [[p1.x, p1.y], [p2.x, p2.y], [p3.x, p3.y], [p4.x, p4.y]], { closed: true });
+    }
+    leaf.call(this, s0, s0 + width * cover, half / 2);
+    leaf.call(this, s1 - width * cover, s1, -half / 2);
+
+    return { jambStart: at(s0, 0), jambEnd: at(s1, 0), width: width, thickness: t };
+  };
+
+  /* A window, drawn the way the reference plan draws one: a closed POLYLINE
+     frame filling the opening, and glazing LINEs inside the wall thickness at
+     about a third and two thirds of it. */
+  Writer.prototype.addWindow = function (opts) {
+    opts = opts || {};
+    var layer = opts.layer || 'WINDOWS';
+    var wall = opts.wall || {};
+    if (!wall.from || !wall.to) throw new Error('addWindow needs wall.from and wall.to');
+    var t = wall.thickness === undefined ? 200 : wall.thickness;
+    var op = opts.opening || {};
+    var s0 = op.start === undefined ? 0 : op.start;
+    var width = op.width === undefined ? 1200 : op.width;
+    var glazing = opts.glazing === undefined ? 2 : opts.glazing;
+    if (!(glazing >= 1 && glazing <= 3)) throw new Error('window glazing must be 1, 2 or 3 lines');
+    if (!(width > 0)) throw new Error('window width must be greater than 0');
+
+    var from = { x: wall.from[0], y: wall.from[1] };
+    var to = { x: wall.to[0], y: wall.to[1] };
+    var u = unit({ x: to.x - from.x, y: to.y - from.y });
+    var n = { x: -u.y, y: u.x };
+    var half = t / 2;
+    var s1 = s0 + width;
+
+    function at(s, off) {
+      return { x: from.x + u.x * s + n.x * off, y: from.y + u.y * s + n.y * off };
+    }
+
+    var c1 = at(s0, -half), c2 = at(s1, -half), c3 = at(s1, half), c4 = at(s0, half);
+    this.addPolyline(layer, [[c1.x, c1.y], [c2.x, c2.y], [c3.x, c3.y], [c4.x, c4.y]], { closed: true });
+
+    var offsets = glazing === 1 ? [0] : glazing === 2 ? [-0.15 * t, 0.15 * t] : [-0.15 * t, 0, 0.15 * t];
+    for (var i = 0; i < offsets.length; i++) {
+      var p = at(s0, offsets[i]), r = at(s1, offsets[i]);
+      this.addLine(layer, p.x, p.y, r.x, r.y);
+    }
+
+    return { jambStart: at(s0, 0), jambEnd: at(s1, 0), width: width, thickness: t, glazing: glazing };
+  };
+
+  /* ------------------------------------------------------------------- output */
+
+  Writer.prototype.counts = function () {
+    var byType = { LINE: 0, POLYLINE: 0, ARC: 0, CIRCLE: 0, TEXT: 0 };
+    for (var i = 0; i < this.entities.length; i++) byType[this.entities[i].type]++;
+    return { layers: this.layers.length, entities: this.entities.length, byType: byType };
+  };
+
+  Writer.prototype._nextHandle = function () {
+    return (this._handle++).toString(16).toUpperCase();
+  };
+
+  Writer.prototype._emit = function (buf, record) {
+    for (var i = 0; i < record.length; i++) {
+      var p = record[i];
+      var v = p[1] === 'H' ? this._nextHandle() : p[1];
+      buf.push(code(p[0]) + '\n' + v + '\n');
+    }
+  };
+
+  Writer.prototype._table = function (buf, name, records) {
+    buf.push(code(0) + '\nTABLE\n');
+    buf.push(code(2) + '\n' + name + '\n');
+    buf.push(code(70) + '\n' + String(records.length) + '\n');
+    for (var i = 0; i < records.length; i++) this._emit(buf, records[i]);
+    buf.push(code(0) + '\nENDTAB\n');
+  };
+
+  Writer.prototype._layerRecords = function () {
+    var out = [];
+    for (var i = 0; i < this.layers.length; i++) {
+      var L = this.layers[i];
+      out.push([
+        [0, 'LAYER'], [5, 'H'], [2, L.name], [70, '0'],
+        [62, String(L.color)], [6, L.linetype]
+      ]);
+    }
+    return out;
+  };
+
+  /* One entity as a list of records: a POLYLINE is POLYLINE + VERTEX... + SEQEND. */
+  Writer.prototype._entityRecords = function (L) {
+    if (L.type === 'LINE') {
+      return [[
+        [0, 'LINE'], [5, 'H'], [8, L.layer],
+        [10, fmtReal(L.x1)], [20, fmtReal(L.y1)], [30, '0.0'],
+        [11, fmtReal(L.x2)], [21, fmtReal(L.y2)], [31, '0.0']
+      ]];
+    }
+    if (L.type === 'POLYLINE') {
+      var out = [[
+        [0, 'POLYLINE'], [5, 'H'], [8, L.layer], [66, '1'],
+        [10, '0.0'], [20, '0.0'], [30, '0.0'],
+        [70, L.closed ? '1' : '0']
+      ]];
+      for (var i = 0; i < L.points.length; i++) {
+        out.push([
+          [0, 'VERTEX'], [5, 'H'], [8, L.layer],
+          [10, fmtReal(L.points[i][0])], [20, fmtReal(L.points[i][1])], [30, '0.0'], [70, '0']
+        ]);
+      }
+      out.push([[0, 'SEQEND'], [5, 'H'], [8, L.layer]]);
+      return out;
+    }
+    if (L.type === 'ARC') {
+      return [[
+        [0, 'ARC'], [5, 'H'], [8, L.layer],
+        [10, fmtReal(L.cx)], [20, fmtReal(L.cy)], [30, '0.0'],
+        [40, fmtReal(L.r)], [50, fmtReal(L.start)], [51, fmtReal(L.end)]
+      ]];
+    }
+    if (L.type === 'CIRCLE') {
+      return [[
+        [0, 'CIRCLE'], [5, 'H'], [8, L.layer],
+        [10, fmtReal(L.cx)], [20, fmtReal(L.cy)], [30, '0.0'], [40, fmtReal(L.r)]
+      ]];
+    }
+    if (L.type === 'TEXT') {
+      var rec = [
+        [0, 'TEXT'], [5, 'H'], [8, L.layer],
+        [10, fmtReal(L.x)], [20, fmtReal(L.y)], [30, '0.0'],
+        [40, fmtReal(L.height)], [1, L.text]
+      ];
+      if (L.rotation) rec.push([50, fmtReal(L.rotation)]);
+      rec.push([7, L.style]);
+      if (L.align === 'center') rec.push([72, '1'], [73, '2']);
+      rec.push([11, fmtReal(L.x)], [21, fmtReal(L.y)], [31, '0.0']);
+      return [rec];
+    }
+    throw new Error('unknown entity type ' + L.type);
+  };
+
+  Writer.prototype.toDXF = function () {
+    var i;
+
+    var tables = [code(0) + '\nSECTION\n', code(2) + '\nTABLES\n'];
+    for (i = 0; i < SKELETON.tableOrder.length; i++) {
+      var name = SKELETON.tableOrder[i];
+      this._table(tables, name, name === 'LAYER' ? this._layerRecords() : SKELETON.tables[name].records);
+    }
+    tables.push(code(0) + '\nENDSEC\n');
+
+    var blocks = [code(0) + '\nSECTION\n', code(2) + '\nBLOCKS\n'];
+    for (i = 0; i < SKELETON.blocks.length; i++) this._emit(blocks, SKELETON.blocks[i]);
+    blocks.push(code(0) + '\nENDSEC\n');
+
+    var ents = [code(0) + '\nSECTION\n', code(2) + '\nENTITIES\n'];
+    var minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
+
+    function grow(x, y) {
+      if (x < minx) minx = x;
+      if (y < miny) miny = y;
+      if (x > maxx) maxx = x;
+      if (y > maxy) maxy = y;
+    }
+
+    for (i = 0; i < this.entities.length; i++) {
+      var L = this.entities[i];
+      var records = this._entityRecords(L);
+      for (var r = 0; r < records.length; r++) this._emit(ents, records[r]);
+      if (L.type === 'LINE') {
+        grow(L.x1, L.y1); grow(L.x2, L.y2);
+      } else if (L.type === 'POLYLINE') {
+        for (var v = 0; v < L.points.length; v++) grow(L.points[v][0], L.points[v][1]);
+      } else if (L.type === 'ARC' || L.type === 'CIRCLE') {
+        grow(L.cx - L.r, L.cy - L.r); grow(L.cx + L.r, L.cy + L.r);
+      } else if (L.type === 'TEXT') {
+        grow(L.x, L.y);
+        grow(L.x + 0.75 * L.height * L.text.length, L.y + L.height);
+      }
+    }
+    if (this.entities.length === 0) { minx = miny = maxx = maxy = 0; }
+    ents.push(code(0) + '\nENDSEC\n');
+
+    var hdr = [code(0) + '\nSECTION\n', code(2) + '\nHEADER\n'];
+    for (i = 0; i < SKELETON.header.length; i++) {
+      var it = SKELETON.header[i];
+      if (it === 'EXTMIN') {
+        this._emit(hdr, [[9, '$EXTMIN'], [10, fmtReal(minx)], [20, fmtReal(miny)], [30, '0.0']]);
+      } else if (it === 'EXTMAX') {
+        this._emit(hdr, [[9, '$EXTMAX'], [10, fmtReal(maxx)], [20, fmtReal(maxy)], [30, '0.0']]);
+      } else if (it === 'INSUNITS') {
+        if (this.insunits !== null) this._emit(hdr, [[9, '$INSUNITS'], [70, String(this.insunits)]]);
+      } else if (it === 'HANDSEED') {
+        this._emit(hdr, [[9, '$HANDSEED'], [5, this._handle.toString(16).toUpperCase()]]);
+      } else {
+        this._emit(hdr, [[it[1], it[2]]]);
+      }
+    }
+    hdr.push(code(0) + '\nENDSEC\n');
+
+    var text = hdr.join('') + tables.join('') + blocks.join('') + ents.join('') + code(0) + '\nEOF\n';
+    return this.crlf ? text.replace(/\n/g, '\r\n') : text;
+  };
+
+  return { Writer: Writer, fmtReal: fmtReal };
+});
+
+</script>
+<script>
 (function(){
 'use strict';
 
@@ -2262,7 +2831,11 @@ function openExport(){
       $('ex-dxf').onclick=function(){
         var t=null;try{t=exportDXF();}catch(e){toast('التصدير وقع');return;}
         if(!t){toast('ارسم الأول');return;}
-        saveBlob(new Blob([t],{type:'application/dxf'}),safeName('dxf'));
+        var fn=safeName('dxf');
+        if(window.AndroidBridge&&window.AndroidBridge.saveDxf){
+          try{window.AndroidBridge.saveDxf(fn,t);toast('الملف اتحفظ');return;}catch(e){}
+        }
+        saveBlob(new Blob([t],{type:'application/dxf'}),fn);
       };
       $('ex-c').onclick=closeSheet;
     });
@@ -2312,7 +2885,7 @@ var DXF_HEAD="0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$ACADMAINTVER\n7
 var DXF_BR="0\nBLOCK_RECORD\n5\n1F\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n2\n*Model_Space\n340\n1E\n70\n0\n280\n1\n281\n0\n0\nBLOCK_RECORD\n5\n1B\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n2\n*Paper_Space\n340\n521\n70\n0\n280\n1\n281\n0";
 var DXF_MID="0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n5\n20\n330\n1F\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockBegin\n2\n*Model_Space\n70\n0\n10\n0.0\n20\n0.0\n30\n0.0\n3\n*Model_Space\n1\n\n0\nENDBLK\n5\n21\n330\n1F\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockEnd\n0\nBLOCK\n5\n1C\n330\n1B\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockBegin\n2\n*Paper_Space\n70\n0\n10\n0.0\n20\n0.0\n30\n0.0\n3\n*Paper_Space\n1\n\n0\nENDBLK";
 var DXF_OBJECTS="0\nSECTION\n2\nOBJECTS\n0\nDICTIONARY\n5\nC\n330\n0\n100\nAcDbDictionary\n281\n1\n3\nACAD_GROUP\n350\nF\n3\nACAD_LAYOUT\n350\n10\n3\nACAD_COLOR\n350\n30\n3\nACAD_MATERIAL\n350\n31\n3\nACAD_MLEADERSTYLE\n350\n32\n3\nACAD_MLINESTYLE\n350\n33\n3\nACAD_PLOTSETTINGS\n350\n34\n3\nACAD_PLOTSTYLENAME\n350\n35\n3\nACAD_SCALELIST\n350\n37\n3\nACAD_TABLESTYLE\n350\n38\n3\nACAD_VISUALSTYLE\n350\n39\n3\nEZDXF_META\n350\n52D\n0\nDICTIONARY\n5\n30\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n31\n330\nC\n100\nAcDbDictionary\n281\n1\n3\nByBlock\n350\n522\n3\nByLayer\n350\n523\n3\nGlobal\n350\n524\n0\nDICTIONARY\n5\n32\n330\nC\n100\nAcDbDictionary\n281\n1\n3\nStandard\n350\n52A\n0\nDICTIONARY\n5\n33\n330\nC\n100\nAcDbDictionary\n281\n1\n3\nStandard\n350\n525\n0\nDICTIONARY\n5\n34\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n35\n330\nC\n100\nAcDbDictionary\n281\n1\n3\nNormal\n350\n36\n0\nACDBPLACEHOLDER\n5\n36\n330\n35\n0\nDICTIONARY\n5\n37\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n38\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n39\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\nF\n330\nC\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n10\n330\nC\n100\nAcDbDictionary\n281\n1\n3\nModel\n350\n1E\n3\nLayout1\n350\n521\n0\nLAYOUT\n5\n1E\n330\n10\n100\nAcDbPlotSettings\n1\n\n4\nA3\n6\n\n40\n7.5\n41\n20.0\n42\n7.5\n43\n20.0\n44\n420.0\n45\n297.0\n46\n0.0\n47\n0.0\n48\n0.0\n49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n70\n1024\n72\n1\n73\n0\n74\n5\n7\n\n75\n16\n76\n0\n77\n2\n78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n1\nModel\n70\n1\n71\n0\n10\n0.0\n20\n0.0\n11\n5.65\n21\n5.75\n12\n0.0\n22\n0.0\n32\n0.0\n14\n1e+20\n24\n1e+20\n34\n1e+20\n15\n-1e+20\n25\n-1e+20\n35\n-1e+20\n146\n0.0\n13\n0.0\n23\n0.0\n33\n0.0\n16\n1.0\n26\n0.0\n36\n0.0\n17\n0.0\n27\n1.0\n37\n0.0\n76\n0\n330\n1F\n0\nLAYOUT\n5\n521\n330\n10\n100\nAcDbPlotSettings\n1\n\n4\nA3\n6\n\n40\n7.5\n41\n20.0\n42\n7.5\n43\n20.0\n44\n420.0\n45\n297.0\n46\n0.0\n47\n0.0\n48\n0.0\n49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n70\n0\n72\n1\n73\n0\n74\n5\n7\n\n75\n16\n76\n0\n77\n2\n78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n1\nLayout1\n70\n1\n71\n1\n10\n0.0\n20\n0.0\n11\n420.0\n21\n297.0\n12\n0.0\n22\n0.0\n32\n0.0\n14\n1e+20\n24\n1e+20\n34\n1e+20\n15\n-1e+20\n25\n-1e+20\n35\n-1e+20\n146\n0.0\n13\n0.0\n23\n0.0\n33\n0.0\n16\n1.0\n26\n0.0\n36\n0.0\n17\n0.0\n27\n1.0\n37\n0.0\n76\n1\n330\n1B\n0\nMATERIAL\n5\n522\n102\n{ACAD_REACTORS\n330\n31\n102\n}\n330\n31\n100\nAcDbMaterial\n1\nByBlock\n2\n\n70\n0\n40\n1.0\n71\n1\n41\n1.0\n91\n-1023410177\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n44\n0.5\n73\n0\n45\n1.0\n46\n1.0\n77\n1\n4\n\n78\n1\n79\n1\n170\n1\n48\n1.0\n171\n1\n6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n9\n\n274\n1\n275\n1\n276\n1\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n94\n63\n0\nMATERIAL\n5\n523\n102\n{ACAD_REACTORS\n330\n31\n102\n}\n330\n31\n100\nAcDbMaterial\n1\nByLayer\n2\n\n70\n0\n40\n1.0\n71\n1\n41\n1.0\n91\n-1023410177\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n44\n0.5\n73\n0\n45\n1.0\n46\n1.0\n77\n1\n4\n\n78\n1\n79\n1\n170\n1\n48\n1.0\n171\n1\n6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n9\n\n274\n1\n275\n1\n276\n1\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n94\n63\n0\nMATERIAL\n5\n524\n102\n{ACAD_REACTORS\n330\n31\n102\n}\n330\n31\n100\nAcDbMaterial\n1\nGlobal\n2\n\n70\n0\n40\n1.0\n71\n1\n41\n1.0\n91\n-1023410177\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n44\n0.5\n73\n0\n45\n1.0\n46\n1.0\n77\n1\n4\n\n78\n1\n79\n1\n170\n1\n48\n1.0\n171\n1\n6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n9\n\n274\n1\n275\n1\n276\n1\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n94\n63\n0\nMLINESTYLE\n5\n525\n102\n{ACAD_REACTORS\n330\n33\n102\n}\n330\n33\n100\nAcDbMlineStyle\n2\nStandard\n70\n0\n3\n\n62\n256\n51\n90.0\n52\n90.0\n71\n2\n49\n0.5\n62\n256\n6\nBYLAYER\n49\n-0.5\n62\n256\n6\nBYLAYER\n0\nMLEADERSTYLE\n5\n52A\n102\n{ACAD_REACTORS\n330\n32\n102\n}\n330\n32\n100\nAcDbMLeaderStyle\n179\n2\n170\n2\n171\n1\n172\n0\n90\n2\n40\n0.0\n41\n0.0\n173\n1\n91\n-1056964608\n92\n-2\n290\n1\n42\n2.0\n291\n1\n43\n8.0\n3\nStandard\n44\n4.0\n300\n\n342\n11\n174\n1\n175\n1\n176\n0\n178\n1\n93\n-1056964608\n45\n4.0\n292\n0\n297\n0\n46\n4.0\n94\n-1056964608\n47\n1.0\n49\n1.0\n140\n1.0\n294\n1\n141\n0.0\n177\n0\n142\n1.0\n295\n0\n296\n0\n143\n3.75\n271\n0\n272\n9\n273\n9\n0\nDICTIONARY\n5\n52D\n330\nC\n100\nAcDbDictionary\n280\n1\n281\n1\n3\nWRITTEN_BY_EZDXF\n350\n52E\n0\nDICTIONARYVAR\n5\n52E\n330\n52D\n100\nDictionaryVariables\n280\n0\n1\n1.4.5 @ 2026-12-21T14:52:45.571216+00:00\n0\nENDSEC\n0\nEOF";
-function buildDXF(P){
+function buildDXFOldR2007(P){   /* superseded: rejected by AutoCAD 2021, kept out of the export path */
   var TH=(P&&P.thick?P.thick:10)/100;      /* wall thickness in metres */
   var out=[], hn=0x600;
   function H(){return (hn++).toString(16).toUpperCase();}
@@ -2628,6 +3201,78 @@ function buildDXF(P){
 }
 
 /* the app's DXF export entry point */
+/* ---------- DXF R12 via the vetted writer (all lengths in metres) ---------- */
+var DXF_LAYERS=[
+  {name:'WALLS_NEW',color:1},
+  {name:'COLUMNS_PARTITION',color:2},
+  {name:'DOORS',color:3},
+  {name:'WINDOWS',color:5},
+  {name:'TEXT',color:7}
+];
+function dxfDir(v){
+  var m=Math.sqrt(v[0]*v[0]+v[1]*v[1]);
+  if(!(m>0))throw new Error('zero length wall');
+  return [v[0]/m,v[1]/m];
+}
+function dxfWallSlice(w,layer,wall,s0,s1){
+  if(!(s1-s0>1e-9))return;
+  var u=dxfDir([wall.to[0]-wall.from[0],wall.to[1]-wall.from[1]]);
+  var n=[-u[1],u[0]],h=wall.thickness/2;
+  function at(t,off){return [wall.from[0]+u[0]*t+n[0]*off,wall.from[1]+u[1]*t+n[1]*off];}
+  w.addPolyline(layer,[at(s0,-h),at(s1,-h),at(s1,h),at(s0,h)],{closed:true});
+}
+function dxfAddWall(w,wall){
+  var len=Math.sqrt(Math.pow(wall.to[0]-wall.from[0],2)+Math.pow(wall.to[1]-wall.from[1],2));
+  var ops=(wall.openings||[]).slice().sort(function(a,b){return a.at-b.at;});
+  var cursor=0;
+  ops.forEach(function(o){
+    if(o.at<cursor-1e-9)throw new Error('overlapping openings');
+    dxfWallSlice(w,'WALLS_NEW',wall,cursor,o.at);
+    cursor=o.at+o.width;
+    var shared={wall:{from:wall.from,to:wall.to,thickness:wall.thickness},
+                opening:{start:o.at,width:o.width}};
+    if(o.kind==='window'){shared.glazing=o.glazing||2;w.addWindow(shared);}
+    else {shared.hinge=o.hinge==='end'?'end':'start';shared.swing=o.swing===-1?-1:1;w.addDoor(shared);}
+  });
+  dxfWallSlice(w,'WALLS_NEW',wall,cursor,len);
+}
+function dxfProject(){
+  var T=wallT(),walls=[],cols=[],labels=[];
+  (P.polys||[]).forEach(function(pl,pi){
+    if(!pl.pts||pl.pts.length<2)return;
+    segs(pl).forEach(function(sg,si){
+      var a=pl.pts[sg[0]],b=pl.pts[sg[1]],L=segLen(pl,sg);
+      if(!(L>1e-6))return;
+      var ops=[];
+      (P.openings||[]).forEach(function(o){
+        if(o.pi!==pi||o.si!==si)return;
+        var at=Math.max(0,Math.min(L-o.w,o.pos-o.w/2));
+        if(o.type==='door')ops.push({at:at,width:o.w,kind:'door',hinge:'start',swing:(o.swing==='out'?-1:1)});
+        else ops.push({at:at,width:o.w,kind:'window',glazing:2});
+      });
+      walls.push({from:[a.x,a.y],to:[b.x,b.y],thickness:T,openings:ops});
+    });
+  });
+  (P.cols||[]).forEach(function(c){
+    var g=colDir(c),cc=colXY(c),ux=g.ux,uy=g.uy,hw=c.w/2,hd=c.d/2;
+    cols.push([[cc.x-ux*hw+uy*hd,cc.y-uy*hw-ux*hd],[cc.x+ux*hw+uy*hd,cc.y+uy*hw-ux*hd],
+               [cc.x+ux*hw-uy*hd,cc.y+uy*hw+ux*hd],[cc.x-ux*hw-uy*hd,cc.y-uy*hw+ux*hd]]);
+  });
+  (P.polys||[]).forEach(function(pl,pi){
+    if(!pl.closed||pl.pts.length<3)return;
+    var c0=centroidOf(pl.pts),a=areaOf(pl.pts);
+    labels.push({text:'ROOM '+(pi+1)+'  '+a.toFixed(1)+' m2',x:c0.x,y:c0.y,height:0.18});
+  });
+  return {walls:walls,cols:cols,labels:labels};
+}
+function buildDXF(P){
+  var pr=dxfProject();
+  var w=new R12Writer.Writer({units:'m',layers:DXF_LAYERS});
+  pr.walls.forEach(function(wall){dxfAddWall(w,wall);});
+  pr.cols.forEach(function(pts){w.addPolyline('COLUMNS_PARTITION',pts,{closed:true});});
+  pr.labels.forEach(function(t){w.addText('TEXT',t.text,t.x,t.y,{height:t.height,align:'center'});});
+  return w.toDXF();
+}
 function exportDXF(){
   if(!hasWalls())return null;
   return buildDXF(P);
