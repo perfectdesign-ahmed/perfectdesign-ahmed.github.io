@@ -168,6 +168,7 @@ button{border:0;background:none;cursor:pointer;padding:0}
       <div class="chip" id="chip-scale">—</div>
       <div class="chip" id="chip-total">—</div>
       <div class="chip" id="chip-rooms">—</div>
+      <div class="chip tap hidden" id="chip-new">حائط جديد</div>
       <div class="chip tap" id="chip-ortho">أورثو</div>
       <div class="chip tap" id="chip-ang">زاوية 90°</div>
     </div>
@@ -208,7 +209,7 @@ button{border:0;background:none;cursor:pointer;padding:0}
 var LS='pd_sketch_v3', LSOLD='pd_sketch_v2';
 var DB={projects:[]};
 var P=null;
-var angEdited=false;
+var angEdited=false, chainOff=false;
 var undoStack=[], redoStack=[];
 var mode='draw';           // draw | door | win | col | measure | photo
 var sel=null;              // {kind:'vert'|'wall'|'opn'|'col'|'room', ...}
@@ -220,7 +221,7 @@ var W=360,H=600;
 var sheetOpenedAt=0, longT=null, longFired=false, lastTap=null, drag=null, panning=false;
 var pinch=null, pointers=new Map(), downPt=null, moved=false, dragMoved=false;
 var GRIDM=0.10, dragSnapped=false;            // snap grid 10 cm
-var HIT_V=16, HIT_W=16, HIT_O=14;
+var HIT_V=13, HIT_W=16, HIT_O=13;
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -492,6 +493,16 @@ function drawWalls(){
     strokeWallPath(pl,t+2,'rgba(0,0,0,.55)');
     strokeWallPath(pl,t,C.wall);
   });
+  if(sel&&sel.kind==='wall'){
+    var sp=P.polys[sel.pi];if(sp){
+      var ssg=segs(sp)[sel.si];
+      if(ssg){
+        var A=S(sp.pts[ssg[0]]),B=S(sp.pts[ssg[1]]);
+        ctx.save();ctx.strokeStyle='#C9A227';ctx.lineWidth=t+6;ctx.lineCap='round';
+        ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();ctx.restore();
+      }
+    }
+  }
 }
 function drawOpenings(){
   var t=wallT()*view.px;
@@ -688,6 +699,7 @@ function hitCol(sp){
 }
 function activePoly(){
   if(!P||!P.polys.length)return null;
+  if(chainOff)return null;
   var pl=P.polys[P.polys.length-1];
   return pl.closed?null:pl;
 }
@@ -695,7 +707,7 @@ function activeIdx(){return P.polys.length-1;}
 
 /* snap targets: vertices + wall midpoints */
 function snapTarget(sp){
-  var w=Wd(sp.x,sp.y),best=null,bd=14/view.px;
+  var w=Wd(sp.x,sp.y),best=null,bd=11/view.px;
   P.polys.forEach(function(pl,pi){
     pl.pts.forEach(function(p,i){
       var d=Math.hypot(p.x-w.x,p.y-w.y);
@@ -703,7 +715,7 @@ function snapTarget(sp){
     });
   });
   if(best)return best;
-  bd=14/view.px;
+  bd=11/view.px;
   P.polys.forEach(function(pl,pi){
     segs(pl).forEach(function(sg){
       var a=pl.pts[sg[0]],b=pl.pts[sg[1]];
@@ -777,7 +789,9 @@ canvas.addEventListener('pointerdown',function(e){
     return;
   }
   if(wl&&!locked()&&!activePoly()){
-    drag={kind:'wall',pi:wl.pi,si:wl.si,start:w};
+    var sgw=segs(P.polys[wl.pi])[wl.si];
+    var aw=P.polys[wl.pi].pts[sgw[0]],bw=P.polys[wl.pi].pts[sgw[1]];
+    drag={kind:'wall',pi:wl.pi,si:wl.si,sg:sgw,start:w,origA:{x:aw.x,y:aw.y},origB:{x:bw.x,y:bw.y}};
     startLong(function(){openWall(wl.pi,wl.si);});
     return;
   }
@@ -802,8 +816,9 @@ canvas.addEventListener('pointermove',function(e){
   }
   if(!downPt)return;
   var dist=Math.hypot(p.x-downPt.x,p.y-downPt.y);
-  if(dist>8){moved=true;clearTimeout(longT);}
+  if(dist>16){moved=true;clearTimeout(longT);}
   if(!drag)return;
+  if(drag.kind!=='pan'&&!dragMoved&&dist<16)return;
   if(drag.kind==='pan'){
     if(dist>4){
       dragMoved=true;
@@ -832,6 +847,14 @@ canvas.addEventListener('pointermove',function(e){
     var a=pl.pts[sg[0]],b=pl.pts[sg[1]],ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
     var t=(w.x-a.x)*ux+(w.y-a.y)*uy;
     o.pos=Math.max(o.w/2,Math.min(L-o.w/2,t));
+    draw();return;
+  }
+  if(drag.kind==='wall'){
+    var ddx=w.x-drag.start.x,ddy=w.y-drag.start.y,gq=0.05;
+    ddx=Math.round(ddx/gq)*gq;ddy=Math.round(ddy/gq)*gq;
+    var plw=P.polys[drag.pi];
+    plw.pts[drag.sg[0]]={x:drag.origA.x+ddx,y:drag.origA.y+ddy};
+    plw.pts[drag.sg[1]]={x:drag.origB.x+ddx,y:drag.origB.y+ddy};
     draw();return;
   }
   if(drag.kind==='col'){
@@ -868,11 +891,11 @@ function tapAt(sp){
 
   if(mode==='door'||mode==='win'){
     if(!wl){toast('دوس على حائط');return;}
-    addOpening(wl,mode);mode='draw';syncUI();return;
+    addOpening(wl,mode);mode='draw';hint('');syncUI();return;
   }
   if(mode==='col'){
     if(!wl){toast('دوس على حائط');return;}
-    addCol(wl);mode='draw';syncUI();return;
+    addCol(wl);mode='draw';hint('');syncUI();return;
   }
   if(mode==='photo'&&calibOn){calibTap(sp);return;}
 
@@ -903,6 +926,7 @@ function tapAt(sp){
   if(ri>=0){openRoom(ri);return;}
   /* start new polyline */
   snapUndo();
+  chainOff=false;
   var st2=snapTarget(sp);
   var p0=st2?st2.pt:snapGrid(w);
   P.polys.push({pts:[{x:p0.x,y:p0.y}],closed:false,name:''});
@@ -958,6 +982,8 @@ function syncUI(){
     $(id).classList.toggle('on',mode===m&&m!=='draw');
   });
   $('t-draw').classList.toggle('on',mode==='draw');
+  var cn=$('chip-new');
+  if(cn){var drawActive=!!activePoly();if(drawActive)cn.classList.remove('hidden');else cn.classList.add('hidden');}
   var co=$('chip-ortho');if(co){co.className='chip tap'+(P.ortho?' on':'');}
   var ca=$('chip-ang');if(ca){ca.textContent='زاوية '+(P.angMode?P.angMode+'°':'حر');ca.className='chip tap'+(P.angMode?'':' on');}
 }
@@ -999,6 +1025,7 @@ function sheet(html,after){
   if(after)after();
 }
 function closeSheet(){
+  if(sel&&sel.kind==='wall'){sel=null;draw();}
   $('sheet').classList.add('hidden');
   $('backdrop').classList.add('hidden');
   $('sheet').innerHTML='';
@@ -1052,6 +1079,7 @@ function setWallLen(pi,si,L){
 /* ---- wall ---- */
 function openWall(pi,si){
   var pl=P.polys[pi];if(!pl)return;
+  sel={kind:'wall',pi:pi,si:si};draw();
   var L=segLen(pl,segs(pl)[si]);
   var h='<h3>الحائط</h3><p class="sub">'+(pl.name||('غرفة '+(pi+1)))+' · حائط '+(si+1)+' · سمك الحائط '+P.thick+' سم</p>';
   h+='<div class="field"><input id="w-l" type="text" inputmode="decimal" value="'+fmt0(L)+'"/><span>الطول '+fmt(L)+'</span></div>';
@@ -2040,6 +2068,11 @@ $('chip-ang').onclick=function(){
   var i=order.indexOf(P.angMode);if(i<0)i=0;
   P.angMode=order[(i+1)%order.length];
   touch();syncUI();toast('قيد الزاوية: '+(P.angMode?P.angMode+'°':'حر'));
+};
+$('chip-new').onclick=function(){
+  if(!P)return;
+  chainOff=true;hint('');syncUI();draw();
+  toast('حائط جديد — دوس في المكان اللي عايز تبدأ منه');
 };
 $('chip-ortho').onclick=function(){
   if(!P)return;
