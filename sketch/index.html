@@ -63,7 +63,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 #toolbar{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
   background:#101014;border-top:1px solid var(--line)}
 .trow{display:grid;gap:6px}
-.trow.r1{grid-template-columns:repeat(4,1fr)}
+.trow.r1{grid-template-columns:repeat(5,1fr)}
 .trow.r2{grid-template-columns:repeat(5,1fr)}
 .tool{height:52px;border-radius:14px;background:var(--bg3);border:1px solid var(--line);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--txt)}
@@ -130,6 +130,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <button class="tool" id="adddoor"><i>▯</i>باب</button>
       <button class="tool" id="addwin"><i>▭</i>شباك</button>
       <button class="tool" id="openings"><i>☰</i>الفتحات</button>
+      <button class="tool" id="lockbtn"><i>🔓</i>قفل</button>
     </div>
     <div class="trow r2">
       <button class="tool" id="undo"><i>↶</i>تراجع</button>
@@ -153,6 +154,7 @@ var LS='pd_sketch_v2';
 var DB={projects:[]};
 var P=null, undoStack=[], view={x:0,y:0,s:1}, sel=null, mode='draw';
 var DRAG={kind:null,idx:-1,txt:null};
+var longFired=false,lastP=null,longT=null;
 var GRID=10, TAPMOVE=10, HITPT=22, HITSEG=18;
 var canvas=document.getElementById('cv'), ctx=canvas.getContext('2d');
 var stage=document.getElementById('stage');
@@ -218,10 +220,11 @@ function openProject(id){
   var p=DB.projects.filter(function(x){return x.id===id;})[0];
   if(!p)return;
   P=p;undoStack=[];mode='draw';P.cols=P.cols||[];P.wins=P.wins||[];
+  if(P.lock){P.guard=2;delete P.lock;}P.guard=P.guard||0;
   $('list-view').classList.add('hidden');
   $('editor-view').classList.remove('hidden');
   $('pname').innerHTML=esc(P.name)+'<span><span id="pmeta"></span></span>';
-  resize();fitView();draw();updateHud();
+  resize();fitView();draw();updateHud();syncLock();
 }
 function backToList(){
   if(P){touch();P=null;}
@@ -244,6 +247,8 @@ function updateHud(){
     else if(!P.scale){hEl.textContent='اضغط على أي ضلع واكتب طوله بالمتر عشان تعاير الرسم';hEl.style.opacity='1';}
     else if(mode==='col'){hEl.textContent='اضغط على مكان العمود في الرسم';hEl.style.opacity='1';}
     else if(mode==='door'||mode==='win'){hEl.textContent='دوس على الضلع اللي عايز تحط عليه';hEl.style.opacity='1';}
+    else if(P.guard===2){hEl.textContent='الرسم مقفول — عرض وتصدير بس. دوس على «قفل» عشان تفتحه';hEl.style.opacity='1';}
+    else if(P.guard===1){hEl.textContent='وضع التعديل — الضلوع متجمّدة، والأبواب والشبابيك والأعمدة شغالة';hEl.style.opacity='1';}
     else{hEl.style.opacity='0';}
   }
   var m=$('pmeta');
@@ -284,11 +289,31 @@ function draw(){
   P.polys.forEach(function(pl,pi){if(pl.closed&&pl.pts.length>2)roomLabel(pl,pi);});
   P.polys.forEach(function(pl,pi){segLabels(pl,pi);});
   P.polys.forEach(function(pl){handles(pl);});
+  if(drawingPl()&&lastP){
+    var nvs=nearVertex(s2w(lastP.x,lastP.y));
+    if(nvs){
+      var sp=w2s(nvs.pt);
+      ctx.save();ctx.strokeStyle='#d4af37';ctx.lineWidth=2;ctx.setLineDash([5,3]);
+      ctx.beginPath();ctx.arc(sp.x,sp.y,16,0,Math.PI*2);ctx.stroke();
+      ctx.setLineDash([]);ctx.fillStyle='rgba(212,175,55,.18)';ctx.fill();ctx.restore();
+    }
+  }
   if(DRAG.kind&&DRAG.txt){
     var anchor=null;
     if(DRAG.kind==='col'&&P.cols[DRAG.idx]){anchor=w2s({x:P.cols[DRAG.idx].x,y:P.cols[DRAG.idx].y});}
     else if(DRAG.kind==='opn'&&P.wins[DRAG.idx]){var gg=opnGeom(P.wins[DRAG.idx]);if(gg)anchor=w2s(gg.mid);}
     if(anchor)pill(anchor.x,anchor.y-44,DRAG.txt,'rgba(212,175,55,.96)','#171204');
+    if(DRAG.kind==='opn'&&P.wins[DRAG.idx]){
+      var od=P.wins[DRAG.idx],fd=opnFree(od),gd=opnGeom(od),pd=P.polys[od.pi];
+      if(fd&&gd&&pd&&pd.pts.length>2){
+        var pa2=w2s(gd.a),pb2=w2s(gd.b),md=w2s(gd.mid),cd=w2s(centroidOf(pd.pts));
+        var nx2=pa2.y-pb2.y,ny2=pb2.x-pa2.x,nl2=Math.hypot(nx2,ny2)||1;nx2/=nl2;ny2/=nl2;
+        if(((pa2.x+pb2.x)/2-cd.x)*nx2+((pa2.y+pb2.y)/2-cd.y)*ny2<0){nx2=-nx2;ny2=-ny2;}
+        var ux2=(pb2.x-pa2.x)/(Math.hypot(pb2.x-pa2.x,pb2.y-pa2.y)||1),uy2=(pb2.y-pa2.y)/(Math.hypot(pb2.x-pa2.x,pb2.y-pa2.y)||1);
+        pill(pa2.x+nx2*18-ux2*26,pa2.y+ny2*18-uy2*26,'من الأول '+Math.round(fd.start*100)+' سم','rgba(212,175,55,.96)','#171204');
+        pill(pb2.x+nx2*18+ux2*26,pb2.y+ny2*18+uy2*26,'من الآخر '+Math.round(fd.end*100)+' سم','rgba(212,175,55,.96)','#171204');
+      }
+    }
   }
   scaleBar(rect);
 }
@@ -391,6 +416,27 @@ function hitPoint(w){
   });});
   return best;
 }
+function drawingPl(){
+  if(!P)return null;
+  for(var i=P.polys.length-1;i>=0;i--){var pl=P.polys[i];if(!pl.closed&&pl.pts.length>0)return {pl:pl,pi:i};}
+  return null;
+}
+function nearVertex(w){
+  if(!P)return null;
+  var th=24/view.s,best=null,bd=th;
+  P.polys.forEach(function(pl,pi){pl.pts.forEach(function(pt,i){
+    var d=dist(pt,w);if(d<bd){bd=d;best={pi:pi,i:i,pt:pt,d:d};}
+  });});
+  return best;
+}
+function startLongPress(h){
+  clearTimeout(longT);
+  longT=setTimeout(function(){
+    if(!P||moved||!h)return;
+    longFired=true;
+    openVertex(h.pi,h.i);
+  },550);
+}
 function segDist(p,a,b){
   var vx=b.x-a.x,vy=b.y-a.y,L=vx*vx+vy*vy;
   if(!L)return dist(p,a);
@@ -416,13 +462,15 @@ canvas.addEventListener('pointerdown',function(e){
     moved=false;panning=false;downPt=p;
     var wp=s2w(p.x,p.y);
     var h=hitPoint(wp);
-    if(h){drag={pi:h.pi,i:h.i};DRAG.kind='point';}
+    lastP=p;longFired=false;
+    if(h&&!(P.guard>0)&&!drawingPl()){drag={pi:h.pi,i:h.i};DRAG.kind='point';}
     else{
+      if(h&&drawingPl())startLongPress(h);
       var ci=hitColumn(wp);
-      if(ci>=0){drag=null;DRAG.kind='col';DRAG.idx=ci;snapshot();}
+      if(ci>=0&&P.guard<2){drag=null;DRAG.kind='col';DRAG.idx=ci;snapshot();}
       else{
         var wi=hitWindow(wp);
-        if(wi>=0){drag=null;DRAG.kind='opn';DRAG.idx=wi;snapshot();}
+        if(wi>=0&&P.guard<2){drag=null;DRAG.kind='opn';DRAG.idx=wi;snapshot();}
         else{drag=null;DRAG.kind=null;}
       }
     }
@@ -435,6 +483,7 @@ canvas.addEventListener('pointermove',function(e){
   e.preventDefault();
   var p=local(e),prev=pointers.get(e.pointerId);
   pointers.set(e.pointerId,{x:p.x,y:p.y});
+  lastP=p;if(downPt&&Math.hypot(p.x-downPt.x,p.y-downPt.y)>TAPMOVE)clearTimeout(longT);
   if(pointers.size>=2){
     var ns=pinchState();
     if(pinch&&ns&&pinch.d>0){
@@ -470,13 +519,14 @@ function endPointer(e){
         DRAG.kind=null;DRAG.txt=null;drag=null;panning=false;moved=false;downPt=null;
         if(k==='col'){openColumn(ix);}
         else if(k==='opn'&&P.wins[ix]){openWindowSheet(P.wins[ix].pi,P.wins[ix].si,ix);}
-        else if(dp){handleTap(s2w(dp.x,dp.y));}
-        return;
+        else if(dp&&!longFired){handleTap(s2w(dp.x,dp.y));}
+        longFired=false;return;
       }
       touch();updateHud();DRAG.kind=null;DRAG.txt=null;draw();
     }
-    else if(drag){if(!moved){handleTap(s2w(downPt.x,downPt.y));}else{touch();updateHud();draw();}}
-    else if(!moved&&downPt){handleTap(s2w(downPt.x,downPt.y));}
+    else if(drag){if(!moved&&!longFired){handleTap(s2w(downPt.x,downPt.y));}else{touch();updateHud();draw();}}
+    else if(!moved&&downPt&&!longFired){handleTap(s2w(downPt.x,downPt.y));}
+    clearTimeout(longT);longFired=false;
     drag=null;panning=false;moved=false;downPt=null;
   }
 }
@@ -485,6 +535,7 @@ canvas.addEventListener('pointercancel',endPointer);
 
 function handleTap(w){
   if(!P)return;
+  if(P.guard===2){toast('الرسم مقفول — عرض وتصدير بس');return;}
   if(mode==='col'){
     snapshot();
     P.cols.push({x:w.x,y:w.y,w:25,h:60});
@@ -508,8 +559,23 @@ function handleTap(w){
     return;
   }
   var pl=activePoly();
-  if(pl&&pl.pts.length>=3&&dist(w,pl.pts[0])*view.s<30){
+  if(pl&&pl.pts.length>=3&&dist(w,pl.pts[0])*view.s<30&&!P.guard){
     snapshot();pl.closed=true;touch();draw();updateHud();toast('الغرفة اتقفلت ✓');return;
+  }
+  if(pl&&pl.pts.length>=1&&!P.guard){
+    var nv=nearVertex(w);
+    if(nv&&!(nv.pi===P.polys.indexOf(pl)&&nv.i===pl.pts.length-1)){
+      snapshot();
+      if(nv.pi===P.polys.indexOf(pl)&&nv.i===0&&pl.pts.length>=3){
+        pl.closed=true;
+        var p0=pl.pts[0],pl2=pl.pts[pl.pts.length-1];
+        if(pl.pts.length>3&&dist(p0,pl2)<1e-6)pl.pts.pop();
+      }else{
+        pl.pts.push({x:nv.pt.x,y:nv.pt.y});
+        if(pl.pts.length>=3)pl.closed=true;
+      }
+      touch();draw();updateHud();toast(pl.closed?'اتقفلت على الركن ✓':'اتربطت بالركن ✓');return;
+    }
   }
   if(hitPoint(w))return;
   var ci=hitColumn(w);
@@ -518,6 +584,7 @@ function handleTap(w){
   if(wi>=0){openWindowSheet(P.wins[wi].pi,P.wins[wi].si,wi);return;}
   var hs=hitSeg(w);
   if(hs){openMeasure(hs.pi,hs.si);return;}
+  if(P.guard){toast('وضع التعديل — الضلوع متجمّدة، دوس على «تعديل» عشان ترسم');return;}
   snapshot();
   if(!pl){P.polys.push({pts:[],closed:false});pl=P.polys[P.polys.length-1];}
   pl.pts.push(snap(w));
@@ -544,7 +611,28 @@ function drawCols(){
     if(view.s>0.35)pill(a.x+bw/2,b.y+bh+14,c.w+'×'+c.h,'rgba(11,11,13,.88)','#f0d98a');
   });
 }
+function openVertex(pi,i){
+  var pl=P.polys[pi];if(!pl)return;
+  var n=pl.pts.length,segs=[];
+  if(i>0)segs.push(i-1);
+  if(i<n-1)segs.push(i);
+  if(pl.closed&&i===0)segs.push(n-1);
+  var h='<h3>تعديل الركن · '+roomName(pi)+'</h3><p class="sub">اختار الضلع اللي عايز تعدّل طوله — الرسم بيفضل مفتوح زي ما هو.</p>';
+  if(!segs.length)h+='<p class="sub">الركن ده لسه ملوش ضلعين.</p>';
+  segs.forEach(function(si){
+    var L=wallLen(pi,si);
+    h+='<button class="btn wide" data-vseg="'+si+'" style="justify-content:space-between;padding:0 18px">ضلع '+(ARD[si]||(si+1))+' · '+(L?fmtLen(L):'—')+'<span style="color:var(--gold)">✎</span></button>';
+  });
+  h+='<div class="row" style="margin-top:10px"><button class="btn" id="v-c">تمام</button></div>';
+  sheet(h,function(){
+    $('v-c').onclick=closeSheet;
+    Array.prototype.forEach.call($('sheet').querySelectorAll('[data-vseg]'),function(b){
+      b.onclick=function(){var si=+b.getAttribute('data-vseg');closeSheet();openMeasure(pi,si);};
+    });
+  });
+}
 function openColumn(i){
+  if(P.guard===2){toast('الرسم مقفول — عرض وتصدير بس');return;}
   var c=P.cols[i];if(!c)return;
   var h='<h3>عمود</h3><p class="sub">مقاس العمود بالسنتيمتر — بيتحسب على مقياس الرسم.</p>';
   h+='<div class="field"><input id="c-w" type="number" inputmode="decimal" step="1" value="'+c.w+'"/><span>عرض سم</span></div>';
@@ -646,6 +734,12 @@ function respaceWins(pi,si){
   var list=P.wins.filter(function(o){return o.pi===pi&&o.si===si;});
   list.forEach(function(o,k){o.pos=(k+1)/(list.length+1);});
 }
+function opnFree(o){
+  var L=wallLen(o.pi,o.si);
+  if(!L)return null;
+  var c=o.pos*L,hw=Math.min(o.w||0,L)/2;
+  return {L:L,start:Math.max(0,c-hw),end:Math.max(0,L-(c+hw))};
+}
 function wallLen(pi,si){
   var pl=P.polys[pi];if(!pl)return 0;
   var sg=segsOf(pl)[si];if(!sg)return 0;
@@ -653,12 +747,14 @@ function wallLen(pi,si){
   return P.scale?L/P.scale:0;
 }
 function openWindowSheet(pi,si,idx,type,fresh){
+  if(P.guard===2){toast('الرسم مقفول — عرض وتصدير بس');return;}
   var isNew=(idx==null||idx<0);
   var isFresh=!isNew&&!!fresh;
   var o=isNew?{w:(type==='door'?0.9:1.2),h:(type==='door'?2.1:1.4),type:type,leaf:'single',sill:(type==='win'?90:0),pos:0.5}:P.wins[idx];
   var isDoor=(o.type||type)==='door';
   var h='<h3>'+((isNew||isFresh)?(isDoor?'إضافة باب':'إضافة شباك'):(isDoor?'تعديل الباب':'تعديل الشباك'))+'</h3>';
   h+='<p class="sub">'+roomName(pi)+' · ضلع '+(ARD[si]||(si+1))+' — المقاسات بالمتر.</p>';
+  if(!isNew){var frs=opnFree(o);if(frs)h+='<p class="sub" style="color:var(--gold);margin-top:-2px">فاضل من الأول '+n2(frs.start)+' م · ومن الآخر '+n2(frs.end)+' م.</p>';}
   h+='<div class="field"><input id="o-w" type="number" inputmode="decimal" step="0.05" value="'+n2(o.w)+'"/><span>العرض م</span></div>';
   h+='<div class="field"><input id="o-h" type="number" inputmode="decimal" step="0.05" value="'+n2(o.h)+'"/><span>الارتفاع م</span></div>';
   if(isDoor){
@@ -703,11 +799,14 @@ function openWindowSheet(pi,si,idx,type,fresh){
 }
 function openingsList(){
   if(!P)return;
+  if(P.guard===2){toast('الرسم مقفول — عرض وتصدير بس');return;}
   if(!P.wins.length){toast('مفيش أبواب أو شبابيك لسه');return;}
   var h='<h3>الفتحات</h3><p class="sub">كل باب وشباك في المشروع — اضغط على أي واحد تعدّله أو تمسحه.</p>';
   P.wins.forEach(function(o,k){
     var off=wallLen(o.pi,o.si)*o.pos;
     var sub=roomName(o.pi)+' · ضلع '+(ARD[o.si]||(o.si+1))+' · على '+n2(off)+' م من أول الضلع';
+    var frl=opnFree(o);
+    if(frl)sub+=' · فاضل من الأول '+n2(frl.start)+' م · من الآخر '+n2(frl.end)+' م';
     if(o.type==='door')sub+=' · '+(o.leaf==='double'?'ضلفتين':'ضلفة واحدة');
     h+='<button class="btn wide" data-opnl="'+k+'" style="justify-content:space-between;padding:0 14px;text-align:right;height:auto;min-height:60px">'
       +'<span style="font-size:14px;font-weight:700">'+opnLabel(o)
@@ -727,6 +826,20 @@ function startPlacement(kind){
   updateHud();draw();
   if(mode==='draw')toast('اتلغى');else toast('دوس على الضلع اللي عايز تحط عليه');
 }
+function syncLock(){
+  var b=$('lockbtn');if(!b)return;
+  var g=(P&&P.guard)||0;
+  b.innerHTML='<i>'+(g===2?'🔒':(g===1?'✏️':'🔓'))+'</i>'+(g===2?'قفل':(g===1?'تعديل':'مفتوح'));
+  if(g)b.classList.add('gold');else b.classList.remove('gold');
+}
+$('lockbtn').onclick=function(){
+  if(!P)return;
+  P.guard=((P.guard||0)+1)%3;
+  touch();syncLock();updateHud();draw();
+  toast(P.guard===0?'الرسم مفتوح — ارسم وعدّل براحتك'
+    :(P.guard===1?'وضع التعديل — الضلوع متجمّدة، والأبواب والشبابيك والأعمدة شغالة'
+    :'مقفول — عرض وتصدير بس'));
+};
 $('adddoor').onclick=function(){startPlacement('door');};
 $('addwin').onclick=function(){startPlacement('win');};
 function moveOpn(i,w){
@@ -796,6 +909,7 @@ function snapshot(){
 }
 $('undo').onclick=function(){
   if(!P)return;
+  if(P.guard===2){toast('الرسم مقفول — افتحه عشان ترجع خطوة');return;}
   if(!undoStack.length){toast('مفيش حاجة أرجّعها');return;}
   var o=JSON.parse(undoStack.pop());
   P.polys=o.polys;P.scale=o.scale;P.cols=o.cols||[];P.wins=o.wins||[];mode='draw';touch();draw();updateHud();
@@ -825,20 +939,25 @@ function openMeasure(pi,si){
   var sg=segsOf(pl)[si];if(!sg)return;
   var a=pl.pts[sg[0]],b=pl.pts[sg[1]],px=dist(a,b);
   if(px<1){toast('الضلع ده قصير أوي');return;}
-  var cur=P.scale?px/P.scale:null;
+  var cur=P.scale?px/P.scale:null,lk=P.guard>0;
   sel={pi:pi,si:si};draw();
   var h='<h3>طول الضلع · '+roomName(pi)+' · ضلع '+(ARD[si]||(si+1))+'</h3><p class="sub">'+(cur!==null?'الطول الحالي '+fmtLen(cur)+'. اكتب الطول الحقيقي بالمتر.':'اكتب الطول الحقيقي بالمتر، والمعايرة هتتظبط على الضلع ده.')+'</p>';
-  h+='<div class="field"><input id="m-input" type="number" inputmode="decimal" step="0.01" placeholder="3.5" value="'+(cur!==null?n2(cur):'')+'"/><span>متر</span></div>';
-  h+='<div class="row"><button class="btn" id="m-cancel">إلغاء</button><button class="btn primary" id="m-save">احفظ</button></div>';
-  if(P.scale)h+='<button class="btn wide" id="m-cal">خلي الضلع ده هو المعايرة (يظبط الرسم كله عليه)</button>';
+  if(lk){
+    h+='<p class="sub" style="color:var(--gold)">الطول مش هيتعدل دلوقتي ('+(P.guard===2?'مقفول':'وضع التعديل')+'). الأبواب والشبابيك لسه شغالة من هنا.</p>';
+    h+='<div class="row"><button class="btn" id="m-cancel">تمام</button></div>';
+  }else{
+    h+='<div class="field"><input id="m-input" type="number" inputmode="decimal" step="0.01" placeholder="3.5" value="'+(cur!==null?n2(cur):'')+'"/><span>متر</span></div>';
+    h+='<div class="row"><button class="btn" id="m-cancel">إلغاء</button><button class="btn primary" id="m-save">احفظ</button></div>';
+    if(P.scale)h+='<button class="btn wide" id="m-cal">خلي الضلع ده هو المعايرة (يظبط الرسم كله عليه)</button>';
+  }
   h+='<div class="row" style="margin-top:10px"><button class="btn" id="m-win">＋ شباك</button><button class="btn" id="m-door">＋ باب</button></div>';
   var mine=[];P.wins.forEach(function(o,k){if(o.pi===pi&&o.si===si)mine.push({o:o,k:k});});
   mine.forEach(function(m){h+='<button class="btn wide" data-opn="'+m.k+'" style="justify-content:space-between;padding:0 18px">'+opnLabel(m.o)+'<span style="color:var(--gold)">✎</span></button>';});
   sheet(h,function(){
     var inp=$('m-input');
-    setTimeout(function(){try{inp.focus();}catch(e){}},150);
+    if(inp)setTimeout(function(){try{inp.focus();}catch(e){}},150);
     $('m-cancel').onclick=closeSheet;
-    $('m-save').onclick=function(){
+    if($('m-save'))$('m-save').onclick=function(){
       var v=parseFloat((inp.value||'').replace(',','.'));
       if(!(v>0)){toast('اكتب رقم أكبر من صفر');return;}
       snapshot();
