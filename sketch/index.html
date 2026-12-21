@@ -158,7 +158,10 @@ var canvas=document.getElementById('cv'), ctx=canvas.getContext('2d');
 var stage=document.getElementById('stage');
 var DPR=Math.min(window.devicePixelRatio||1,2.5);
 function $(id){return document.getElementById(id);}
-function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2200);}
+function toast(msg){var t=$('toast');var op=!$('backdrop').classList.contains('hidden');
+  if(op){t.style.top='calc(96px + env(safe-area-inset-top))';t.style.bottom='auto';}
+  else{t.style.top='auto';t.style.bottom='calc(136px + env(safe-area-inset-bottom))';}
+  t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2200);}
 
 /* ---------- storage ---------- */
 function load(){try{var r=JSON.parse(localStorage.getItem(LS)||'{}');if(r&&Array.isArray(r.projects))DB=r;}catch(e){DB={projects:[]};}}
@@ -797,6 +800,7 @@ $('undo').onclick=function(){
 var sheetOpenedAt=0;
 function sheet(html,after){
   sheetOpenedAt=Date.now();
+  var tg=$('toast');if(tg){tg.classList.remove('show');clearTimeout(tg._h);}
   var s=$('sheet');
   s.innerHTML=html;s.classList.remove('hidden');
   $('backdrop').classList.remove('hidden');
