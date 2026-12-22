@@ -316,6 +316,16 @@ button{border:0;background:none;cursor:pointer;padding:0}
       throw new Error("units must be 'm' or 'mm', got " + JSON.stringify(opts.units));
     }
     this._quant = this.units === 'mm' ? 1e3 : 1e6;
+    /* 'rich' writes POLYLINE, ARC, CIRCLE and TEXT. 'flat' writes nothing but
+       LINE: polylines are expanded to their segments, an arc becomes the straight
+       chord between its ends, a circle becomes a 24 sided ring, and TEXT is
+       dropped (counted in droppedText). The flat file is the shape AutoCAD 2021
+       has actually opened for him, so that is what the app should export. */
+    this.mode = opts.mode === undefined ? 'rich' : opts.mode;
+    if (this.mode !== 'rich' && this.mode !== 'flat') {
+      throw new Error("mode must be 'rich' or 'flat', got " + JSON.stringify(opts.mode));
+    }
+    this.droppedText = 0;
     /* $INSUNITS 6 (metres), the way his reference plan declares it. A
        millimetres drawing keeps the header exactly as the file AutoCAD has
        already opened, unless the caller asks for the flag explicitly. */
@@ -408,6 +418,15 @@ button{border:0;background:none;cursor:pointer;padding:0}
       if (!p || !isNum(p[0]) || !isNum(p[1])) throw new TypeError('POLYLINE points must be [x, y] pairs of finite numbers');
       verts.push([this._q(p[0]), this._q(p[1])]);
     }
+    if (this.mode === 'flat') {
+      for (var k = 0; k + 1 < verts.length; k++) {
+        this.addLine(name, verts[k][0], verts[k][1], verts[k + 1][0], verts[k + 1][1]);
+      }
+      if (opts.closed && verts.length > 2) {
+        this.addLine(name, verts[verts.length - 1][0], verts[verts.length - 1][1], verts[0][0], verts[0][1]);
+      }
+      return;
+    }
     this.entities.push({ type: 'POLYLINE', layer: name, closed: !!opts.closed, points: verts });
   };
 
@@ -429,6 +448,13 @@ button{border:0;background:none;cursor:pointer;padding:0}
     if (!isNum(startDeg) || !isNum(endDeg)) throw new TypeError('ARC angles must be finite numbers');
     var s = normDeg(startDeg), e = normDeg(endDeg);
     if (Math.abs(s - e) < 1e-9) throw new Error('ARC start and end angle are the same: ' + s);
+    if (this.mode === 'flat') {
+      var rs = s * Math.PI / 180, re = e * Math.PI / 180;
+      this.addLine(name,
+        cx + radius * Math.cos(rs), cy + radius * Math.sin(rs),
+        cx + radius * Math.cos(re), cy + radius * Math.sin(re));
+      return;
+    }
     this.entities.push({ type: 'ARC', layer: name, cx: this._q(cx), cy: this._q(cy), r: this._q(radius), start: this._q(s), end: this._q(e) });
   };
 
@@ -436,6 +462,18 @@ button{border:0;background:none;cursor:pointer;padding:0}
     var name = this._layerName(layer);
     if (!isNum(cx) || !isNum(cy)) throw new TypeError('CIRCLE centre must be finite numbers');
     if (!isNum(radius) || !(radius > 0)) throw new Error('CIRCLE radius must be greater than 0');
+    if (this.mode === 'flat') {
+      var n = 24, pts = [];
+      for (var i = 0; i < n; i++) {
+        var a = 2 * Math.PI * i / n;
+        pts.push([cx + radius * Math.cos(a), cy + radius * Math.sin(a)]);
+      }
+      for (var j = 0; j < n; j++) {
+        var a1 = pts[j], a2 = pts[(j + 1) % n];
+        this.addLine(name, a1[0], a1[1], a2[0], a2[1]);
+      }
+      return;
+    }
     this.entities.push({ type: 'CIRCLE', layer: name, cx: this._q(cx), cy: this._q(cy), r: this._q(radius) });
   };
 
@@ -446,6 +484,7 @@ button{border:0;background:none;cursor:pointer;padding:0}
   Writer.prototype.addText = function (layer, text, x, y, opts) {
     opts = opts || {};
     var name = this._layerName(layer);
+    if (this.mode === 'flat') { this.droppedText++; return; }
     if (typeof text !== 'string' || text.length === 0) throw new Error('TEXT needs a non-empty string');
     for (var i = 0; i < text.length; i++) {
       var c = text.charCodeAt(i);
@@ -632,7 +671,8 @@ button{border:0;background:none;cursor:pointer;padding:0}
   Writer.prototype.counts = function () {
     var byType = { LINE: 0, POLYLINE: 0, ARC: 0, CIRCLE: 0, TEXT: 0 };
     for (var i = 0; i < this.entities.length; i++) byType[this.entities[i].type]++;
-    return { layers: this.layers.length, entities: this.entities.length, byType: byType };
+    return { mode: this.mode, layers: this.layers.length, entities: this.entities.length,
+             byType: byType, droppedText: this.droppedText };
   };
 
   Writer.prototype._nextHandle = function () {
@@ -3262,9 +3302,7 @@ function dxfProject(){
     cols.push([[cc.x-ux*hw+uy*hd,cc.y-uy*hw-ux*hd],[cc.x+ux*hw+uy*hd,cc.y+uy*hw-ux*hd],
                [cc.x+ux*hw-uy*hd,cc.y+uy*hw+ux*hd],[cc.x-ux*hw-uy*hd,cc.y-uy*hw+ux*hd]]);
   });
-  dxfRooms().forEach(function(r,i){
-    labels.push({text:'ROOM '+(i+1)+'  '+r.area.toFixed(1)+' m2',x:r.x,y:r.y,height:0.18});
-  });
+  /* room labels stay in the app and the PDF: R12 TEXT is what we are dropping */
   return {walls:walls,cols:cols,labels:labels};
 }
 /* every enclosed area in the plan, found from the wall centrelines:
@@ -3359,10 +3397,10 @@ function dxfRooms(){
 }
 function buildDXF(P){
   var pr=dxfProject();
-  var w=new R12Writer.Writer({units:'m',layers:DXF_LAYERS});
+  var w=new R12Writer.Writer({units:'m',mode:'flat',insunits:false,layers:DXF_LAYERS});
   pr.walls.forEach(function(wall){dxfAddWall(w,wall);});
   pr.cols.forEach(function(pts){w.addPolyline('COLUMNS_PARTITION',pts,{closed:true});});
-  pr.labels.forEach(function(t){w.addText('TEXT',t.text,t.x,t.y,{height:t.height,align:'center'});});
+
   return w.toDXF();
 }
 function exportDXF(){
