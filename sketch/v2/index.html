@@ -2833,7 +2833,11 @@ function openExport(){
         if(!t){toast('ارسم الأول');return;}
         var fn=safeName('dxf');
         if(window.AndroidBridge&&window.AndroidBridge.saveDxf){
-          try{window.AndroidBridge.saveDxf(fn,t);toast('الملف اتحفظ');return;}catch(e){}
+          /* ASCII base name only: an Arabic name makes Android rename the file
+             after the extension, which breaks the DXF. The bridge owns the rest. */
+          var d0=new Date(),p2=function(n){return (n<10?'0':'')+n;};
+          var base='PD-plan-'+d0.getFullYear()+p2(d0.getMonth()+1)+p2(d0.getDate())+'-'+p2(d0.getHours())+p2(d0.getMinutes());
+          try{window.AndroidBridge.saveDxf(base,t);toast('الملف اتحفظ');return;}catch(e){}
         }
         saveBlob(new Blob([t],{type:'application/dxf'}),fn);
       };
@@ -3258,12 +3262,100 @@ function dxfProject(){
     cols.push([[cc.x-ux*hw+uy*hd,cc.y-uy*hw-ux*hd],[cc.x+ux*hw+uy*hd,cc.y+uy*hw-ux*hd],
                [cc.x+ux*hw-uy*hd,cc.y+uy*hw+ux*hd],[cc.x-ux*hw-uy*hd,cc.y-uy*hw+ux*hd]]);
   });
-  (P.polys||[]).forEach(function(pl,pi){
-    if(!pl.closed||pl.pts.length<3)return;
-    var c0=centroidOf(pl.pts),a=areaOf(pl.pts);
-    labels.push({text:'ROOM '+(pi+1)+'  '+a.toFixed(1)+' m2',x:c0.x,y:c0.y,height:0.18});
+  dxfRooms().forEach(function(r,i){
+    labels.push({text:'ROOM '+(i+1)+'  '+r.area.toFixed(1)+' m2',x:r.x,y:r.y,height:0.18});
   });
   return {walls:walls,cols:cols,labels:labels};
+}
+/* every enclosed area in the plan, found from the wall centrelines:
+   segments are split at crossings and T-junctions, then each face of the
+   planar graph is walked. Only bounded faces (positive area) count. */
+function dxfRooms(){
+  var S0=[];
+  (P.polys||[]).forEach(function(pl){
+    if(!pl.pts||pl.pts.length<2)return;
+    segs(pl).forEach(function(sg){
+      var a=pl.pts[sg[0]],b=pl.pts[sg[1]];
+      if(Math.hypot(b.x-a.x,b.y-a.y)>1e-6)S0.push([{x:a.x,y:a.y},{x:b.x,y:b.y}]);
+    });
+  });
+  if(!S0.length)return [];
+  var cut=S0.map(function(){return [0,1];});
+  function onSeg(p,a,b){
+    var dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;
+    if(L2<1e-12)return null;
+    var t=((p.x-a.x)*dx+(p.y-a.y)*dy)/L2;
+    if(t<=1e-6||t>=1-1e-6)return null;
+    var qx=a.x+dx*t,qy=a.y+dy*t;
+    if(Math.hypot(p.x-qx,p.y-qy)>1e-4)return null;
+    return t;
+  }
+  for(var i=0;i<S0.length;i++)for(var j=i+1;j<S0.length;j++){
+    var A=S0[i],B=S0[j];
+    var x1=A[0].x,y1=A[0].y,x2=A[1].x,y2=A[1].y,x3=B[0].x,y3=B[0].y,x4=B[1].x,y4=B[1].y;
+    var d=(x2-x1)*(y4-y3)-(y2-y1)*(x4-x3);
+    if(Math.abs(d)>1e-12){
+      var t=((x3-x1)*(y4-y3)-(y3-y1)*(x4-x3))/d;
+      var u=((x3-x1)*(y2-y1)-(y3-y1)*(x2-x1))/d;
+      if(t>1e-6&&t<1-1e-6&&u>1e-6&&u<1-1e-6){cut[i].push(t);cut[j].push(u);}
+    }
+    [B[0],B[1]].forEach(function(p){var q=onSeg(p,A[0],A[1]);if(q!==null)cut[i].push(q);});
+    [A[0],A[1]].forEach(function(p){var q=onSeg(p,B[0],B[1]);if(q!==null)cut[j].push(q);});
+  }
+  var nodes={},adj={};
+  function key(p){return Math.round(p.x*1e4)+','+Math.round(p.y*1e4);}
+  function node(p){var k=key(p);if(!nodes[k]){nodes[k]={x:p.x,y:p.y};adj[k]=[];}return k;}
+  function edge(p,q){
+    var a=node(p),b=node(q);
+    if(a===b)return;
+    if(adj[a].indexOf(b)<0)adj[a].push(b);
+    if(adj[b].indexOf(a)<0)adj[b].push(a);
+  }
+  S0.forEach(function(sg,k){
+    var ts=cut[k].slice().sort(function(a,b){return a-b;});
+    for(var m=0;m<ts.length-1;m++){
+      if(ts[m+1]-ts[m]<1e-9)continue;
+      edge({x:sg[0].x+(sg[1].x-sg[0].x)*ts[m],y:sg[0].y+(sg[1].y-sg[0].y)*ts[m]},
+           {x:sg[0].x+(sg[1].x-sg[0].x)*ts[m+1],y:sg[0].y+(sg[1].y-sg[0].y)*ts[m+1]});
+    }
+  });
+  var seen={},faces=[];
+  Object.keys(adj).forEach(function(k0){
+    adj[k0].forEach(function(k1){
+      if(seen[k0+'>'+k1])return;
+      var poly=[],u=k0,v=k1,guard=0;
+      while(guard++<4000){
+        seen[u+'>'+v]=true;
+        poly.push(nodes[u]);
+        var ux=nodes[u].x,uy=nodes[u].y,vx=nodes[v].x,vy=nodes[v].y;
+        var back=Math.atan2(uy-vy,ux-vx),nb=adj[v],best=null,bd=1e9;
+        for(var z=0;z<nb.length;z++){
+          var w=nb[z];
+          var a=Math.atan2(nodes[w].y-vy,nodes[w].x-vx);
+          var dd=back-a;while(dd<=0)dd+=2*Math.PI;
+          if(dd<bd){bd=dd;best=w;}
+        }
+        if(best===null)break;
+        u=v;v=best;
+        if(u===k0&&v===k1)break;
+      }
+      if(poly.length>=3)faces.push(poly);
+    });
+  });
+  var out=[];
+  faces.forEach(function(pts){
+    var s2=0,i;
+    for(i=0;i<pts.length;i++){var a=pts[i],b=pts[(i+1)%pts.length];s2+=a.x*b.y-b.x*a.y;}
+    var area=Math.abs(s2)/2;
+    if(s2<=0)return;
+    if(area<0.02)return;
+    var cx=0,cy=0;
+    for(i=0;i<pts.length;i++){var p1=pts[i],p2=pts[(i+1)%pts.length];var f=p1.x*p2.y-p2.x*p1.y;cx+=(p1.x+p2.x)*f;cy+=(p1.y+p2.y)*f;}
+    cx/=(6*(s2/2));cy/=(6*(s2/2));
+    out.push({x:cx,y:cy,area:area});
+  });
+  out.sort(function(a,b){return (Math.abs(b.y-a.y)>0.05)?(b.y-a.y):(a.x-b.x);});
+  return out;
 }
 function buildDXF(P){
   var pr=dxfProject();
