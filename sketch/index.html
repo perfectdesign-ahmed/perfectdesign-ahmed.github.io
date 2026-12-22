@@ -316,6 +316,9 @@ button{border:0;background:none;cursor:pointer;padding:0}
       throw new Error("units must be 'm' or 'mm', got " + JSON.stringify(opts.units));
     }
     this._quant = this.units === 'mm' ? 1e3 : 1e6;
+    /* half a millimetre, in the drawing's own unit: the most an approximated
+       arc or circle may stray from the true curve in flat mode */
+    this._tol = this.units === 'mm' ? 0.5 : 0.0005;
     /* 'rich' writes POLYLINE, ARC, CIRCLE and TEXT. 'flat' writes nothing but
        LINE: polylines are expanded to their segments, an arc becomes the straight
        chord between its ends, a circle becomes a 24 sided ring, and TEXT is
@@ -329,7 +332,9 @@ button{border:0;background:none;cursor:pointer;padding:0}
     /* $INSUNITS 6 (metres), the way his reference plan declares it. A
        millimetres drawing keeps the header exactly as the file AutoCAD has
        already opened, unless the caller asks for the flag explicitly. */
-    if (opts.insunits === undefined) this.insunits = this.units === 'mm' ? null : 6;
+    /* flat mode leaves $INSUNITS out as well: the file that opens for him has
+       nothing in the header but the variables the proven skeleton carries */
+    if (opts.insunits === undefined) this.insunits = (this.mode === 'flat' || this.units === 'mm') ? null : 6;
     else if (opts.insunits === false) this.insunits = null;
     else if (opts.insunits === true) this.insunits = this.units === 'mm' ? 4 : 6;
     else this.insunits = opts.insunits;
@@ -449,10 +454,27 @@ button{border:0;background:none;cursor:pointer;padding:0}
     var s = normDeg(startDeg), e = normDeg(endDeg);
     if (Math.abs(s - e) < 1e-9) throw new Error('ARC start and end angle are the same: ' + s);
     if (this.mode === 'flat') {
+      /* Approximate the arc with straight segments, exactly as circles are.
+         The segment count follows the radius so the chord never strays more
+         than half a millimetre from the true curve, and never drops below 16
+         for a quarter turn, which is what makes a door swing read as a swing. */
       var rs = s * Math.PI / 180, re = e * Math.PI / 180;
-      this.addLine(name,
-        cx + radius * Math.cos(rs), cy + radius * Math.sin(rs),
-        cx + radius * Math.cos(re), cy + radius * Math.sin(re));
+      var sweep = re - rs;
+      while (sweep <= 0) sweep += 2 * Math.PI;
+      var n = 16;
+      var tol = this._tol;
+      if (radius > tol) {
+        var step = 2 * Math.acos(Math.max(-1, Math.min(1, 1 - tol / radius)));
+        if (step > 0) n = Math.max(16, Math.ceil(sweep / step));
+      }
+      if (n > 180) n = 180;
+      var px = cx + radius * Math.cos(rs), py = cy + radius * Math.sin(rs);
+      for (var seg = 1; seg <= n; seg++) {
+        var ang = rs + sweep * seg / n;
+        var qx = cx + radius * Math.cos(ang), qy = cy + radius * Math.sin(ang);
+        this.addLine(name, px, py, qx, qy);
+        px = qx; py = qy;
+      }
       return;
     }
     this.entities.push({ type: 'ARC', layer: name, cx: this._q(cx), cy: this._q(cy), r: this._q(radius), start: this._q(s), end: this._q(e) });
@@ -463,7 +485,14 @@ button{border:0;background:none;cursor:pointer;padding:0}
     if (!isNum(cx) || !isNum(cy)) throw new TypeError('CIRCLE centre must be finite numbers');
     if (!isNum(radius) || !(radius > 0)) throw new Error('CIRCLE radius must be greater than 0');
     if (this.mode === 'flat') {
-      var n = 24, pts = [];
+      var tolC = this._tol;
+      var n = 24;
+      if (radius > tolC) {
+        var stepC = 2 * Math.acos(Math.max(-1, Math.min(1, 1 - tolC / radius)));
+        if (stepC > 0) n = Math.max(24, Math.ceil(2 * Math.PI / stepC));
+      }
+      if (n > 360) n = 360;
+      var pts = [];
       for (var i = 0; i < n; i++) {
         var a = 2 * Math.PI * i / n;
         pts.push([cx + radius * Math.cos(a), cy + radius * Math.sin(a)]);
@@ -569,6 +598,19 @@ button{border:0;background:none;cursor:pointer;padding:0}
 
     this.addLine(layer, hingePoint.x, hingePoint.y, tip.x, tip.y);
 
+    /* in flat mode there is no polyline around the opening, so the door frame
+       gets its own thin lines just inside each jamb: that is what makes the
+       gap read as a doorway rather than a break in the wall */
+    if (this.mode === 'flat' && opts.frame !== false) {
+      var fd = opts.frameDepth === undefined ? (this.units === 'mm' ? 50 : 0.05) : opts.frameDepth;
+      if (fd > 0 && fd * 2 < width) {
+        var f1 = at(s0 + fd, -half), f2 = at(s0 + fd, half);
+        var f3 = at(s1 - fd, -half), f4 = at(s1 - fd, half);
+        this.addLine(layer, f1.x, f1.y, f2.x, f2.y);
+        this.addLine(layer, f3.x, f3.y, f4.x, f4.y);
+      }
+    }
+
     /* the arc runs from the closed position, which is the opposite jamb's face,
        round to the leaf tip */
     var a0 = angleOf(closedDir);
@@ -639,7 +681,7 @@ button{border:0;background:none;cursor:pointer;padding:0}
     var op = opts.opening || {};
     var s0 = op.start === undefined ? 0 : op.start;
     var width = op.width === undefined ? 1200 : op.width;
-    var glazing = opts.glazing === undefined ? 2 : opts.glazing;
+    var glazing = opts.glazing === undefined ? (this.mode === 'flat' ? 3 : 2) : opts.glazing;
     if (!(glazing >= 1 && glazing <= 3)) throw new Error('window glazing must be 1, 2 or 3 lines');
     if (!(width > 0)) throw new Error('window width must be greater than 0');
 
@@ -661,6 +703,18 @@ button{border:0;background:none;cursor:pointer;padding:0}
     for (var i = 0; i < offsets.length; i++) {
       var p = at(s0, offsets[i]), r = at(s1, offsets[i]);
       this.addLine(layer, p.x, p.y, r.x, r.y);
+    }
+
+    /* frame depth lines just inside each jamb, so the window reads as sitting
+       in the wall thickness rather than as two lines floating in a gap */
+    if (this.mode === 'flat' && opts.frame !== false) {
+      var fd = opts.frameDepth === undefined ? (this.units === 'mm' ? 50 : 0.05) : opts.frameDepth;
+      if (fd > 0 && fd * 2 < width) {
+        var w1 = at(s0 + fd, -half), w2 = at(s0 + fd, half);
+        var w3 = at(s1 - fd, -half), w4 = at(s1 - fd, half);
+        this.addLine(layer, w1.x, w1.y, w2.x, w2.y);
+        this.addLine(layer, w3.x, w3.y, w4.x, w4.y);
+      }
     }
 
     return { jambStart: at(s0, 0), jambEnd: at(s1, 0), width: width, thickness: t, glazing: glazing };
