@@ -1567,8 +1567,9 @@ textarea.form-control {
     }
 
     .brand-mark {
-        width: 38px;
-        height: 38px;
+        width: 46px;
+        height: 46px;
+        font-size: 19px;
     }
 
     .nav-actions .btn:first-child {
@@ -2156,6 +2157,8 @@ html.pd-intro-on .pd-intro { display: block; }
     animation: pdIntroGlow 1.1s ease-out .05s forwards;
 }
 
+.pd-intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#080808;}
+
 .pd-intro-figure {
     position: absolute;
     left: 50%;
@@ -2223,59 +2226,56 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
 
 /* ================= HERO PORTRAIT ================= */
 
-.hero-portrait { position: relative; width: 362px; height: 503px; margin: 107px auto 0; }
+.hero-portrait { position: relative; width: 256px; height: 640px; margin: 56px auto 0; }
 
 .hero-portrait-glow {
     position: absolute;
-    left: 261px;
-    top: -40px;
+    left: 50%;
+    top: -30px;
     width: 720px;
-    height: 660px;
+    height: 700px;
     transform: translateX(-50%);
     z-index: 0;
     background: radial-gradient(ellipse at 50% 46%,
-        rgba(214,176,86,.20) 0%,
-        rgba(190,152,66,.13) 30%,
-        rgba(140,112,48,.06) 55%,
+        rgba(214,176,86,.16) 0%,
+        rgba(190,152,66,.10) 30%,
+        rgba(140,112,48,.05) 55%,
         transparent 76%);
     filter: blur(26px);
 }
 
-/* PD frame behind him, its right edge passing behind his body */
+/* the PD mark, huge and quiet, behind him */
 .pd-frame {
     position: absolute;
     z-index: 1;
-    left: 0;
-    top: 95px;
-    width: 208px;
-    height: 218px;
-    border: 1px solid rgba(212,175,55,.95);
-    box-shadow: 0 0 26px rgba(212,175,55,.08);
-}
-.pd-frame::before {
-    content: "";
-    position: absolute;
-    inset: 11px;
-    border: 1px solid rgba(212,175,55,.95);
-}
-.pd-frame span {
-    position: absolute;
-    inset: 0;
+    left: -186px;
+    top: 26px;
+    width: 628px;
+    height: 628px;
+    border: 0;
+    box-shadow: none;
     display: grid;
     place-items: center;
-    color: var(--gold);
+    pointer-events: none;
+    user-select: none;
+}
+.pd-frame::before { content: none; }
+.pd-frame span {
+    position: static;
+    display: block;
+    color: rgba(212,175,55,.11);
     font-weight: 800;
-    font-size: 62px;
-    letter-spacing: .01em;
+    font-size: 380px;
+    letter-spacing: -.03em;
     line-height: 1;
 }
 
 .hero-figure {
     position: absolute;
     z-index: 2;
-    left: 160px;
+    left: 0;
     top: 0;
-    height: 503px;
+    height: 640px;
 }
 .hero-figure img { height: 100%; width: auto; display: block; }
 
@@ -2283,13 +2283,13 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
 .hero-portrait-floor {
     position: absolute;
     z-index: 3;
-    left: 261px;
-    top: 463px;
+    left: 50%;
+    top: 602px;
     transform: translateX(-50%);
-    width: 320px;
-    height: 24px;
+    width: 300px;
+    height: 22px;
     border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(235,200,100,.55), rgba(212,175,55,.22) 45%, transparent 74%);
+    background: radial-gradient(ellipse at center, rgba(235,200,100,.5), rgba(212,175,55,.2) 45%, transparent 74%);
     filter: blur(9px);
 }
 
@@ -2313,13 +2313,12 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
     .pd-intro-title strong { font-size: 15px; letter-spacing: .34em; padding-left: .34em; }
     .pd-intro-line { width: 86px; margin-top: 16px; }
 
-    .hero-portrait { width: 334px; height: 450px; margin: -195px auto 0; }
-    .pd-frame { left: 0; top: 91px; width: 181px; height: 186px; }
-    .pd-frame::before { inset: 8px; }
-    .pd-frame span { font-size: 48px; }
-    .hero-figure { left: 153px; top: 0; height: 450px; }
-    .hero-portrait-glow { left: 244px; top: -30px; width: 520px; height: 480px; }
-    .hero-portrait-floor { left: 244px; top: 414px; width: 220px; height: 18px; }
+    .hero-portrait { width: 100%; height: 360px; margin: 14px auto 0; }
+    .pd-frame { left: 50%; top: -6px; width: 430px; height: 430px; transform: translateX(-50%); }
+    .pd-frame span { font-size: 260px; }
+    .hero-figure { left: 50%; top: 0; height: 360px; transform: translateX(-50%); }
+    .hero-portrait-glow { left: 50%; top: -20px; width: 520px; height: 470px; }
+    .hero-portrait-floor { left: 50%; top: 338px; width: 210px; height: 18px; }
 }
 
 </style>
@@ -2331,33 +2330,22 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
 
     <button class="pd-intro-skip" type="button" id="pdIntroSkip">تخطي</button>
 
-    <div class="pd-intro-figure">
-        <img src="images/ahmed-pd.webp" alt="" width="641" height="1600" decoding="async" fetchpriority="high">
-    </div>
-
-    <div class="pd-intro-title">
-        <strong>PERFECT DESIGN</strong>
-        <div class="pd-intro-line"></div>
-    </div>
+    <video class="pd-intro-video" id="pdIntroVideo" muted playsinline autoplay preload="auto"
+           poster="images/pd-cover.jpg" aria-hidden="true"></video>
 
 </div>
 
 <script>
 (function () {
     var html = document.documentElement;
-    var KEY = "pd_intro_v1";
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var seen = false;
-    try { seen = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
-    if (seen) return;
-
-    try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
 
     var el = document.getElementById("pdIntro");
     if (!el) return;
 
     html.classList.add("pd-intro-on");
 
+    var v = document.getElementById("pdIntroVideo");
     var finished = false;
     var timer = null;
     var listeners = ["click", "wheel", "touchstart", "keydown"];
@@ -2373,6 +2361,7 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
         finished = true;
         if (timer) clearTimeout(timer);
         html.classList.remove("pd-intro-on");
+        try { if (v) v.pause(); } catch (e) {}
         if (reduce) { cleanup(); return; }
         html.classList.add("pd-intro-out");
         setTimeout(cleanup, 420);
@@ -2387,7 +2376,17 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
     var skipBtn = document.getElementById("pdIntroSkip");
     if (skipBtn) skipBtn.addEventListener("click", function (e) { e.stopPropagation(); end(); });
 
-    timer = setTimeout(end, 2230);
+    if (v) {
+        var portrait = window.innerHeight > window.innerWidth * 1.05;
+        v.src = portrait ? "images/pd-intro-port.mp4" : "images/pd-intro-land.mp4";
+        v.addEventListener("ended", end);
+        v.addEventListener("error", end);
+        var pr = v.play();
+        if (pr && pr.catch) pr.catch(function () { end(); });
+        timer = setTimeout(end, 9000);
+    } else {
+        timer = setTimeout(end, 900);
+    }
 })();
 </script>
 
