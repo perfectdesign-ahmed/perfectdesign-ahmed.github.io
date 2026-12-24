@@ -2137,65 +2137,8 @@ html.pd-intro-on body { overflow: hidden; }
 }
 html.pd-intro-on .pd-intro { display: block; }
 
-/* warm halo behind the figure, as in the approved intro screen */
-.pd-intro::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 46.5%;
-    width: min(120vw, 1500px);
-    height: min(96vh, 880px);
-    transform: translate(-50%, -50%);
-    background: radial-gradient(ellipse at 50% 50%,
-        rgba(214,176,86,.20) 0%,
-        rgba(190,152,66,.13) 28%,
-        rgba(140,112,48,.06) 52%,
-        rgba(90,72,30,.02) 68%,
-        transparent 80%);
-    filter: blur(26px);
-    opacity: 0;
-    animation: pdIntroGlow 1.1s ease-out .05s forwards;
-}
+.pd-intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#080808;}
 
-.pd-intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#080808;}
-
-.pd-intro-figure {
-    position: absolute;
-    left: 50%;
-    top: 18.78vh;
-    height: 55.9vh;
-    transform: translateX(-50%) scale(1.035);
-    transform-origin: 50% 100%;
-    opacity: 0;
-    animation: pdIntroFigure .42s cubic-bezier(.33,0,.2,1) .37s forwards;
-}
-.pd-intro-figure img { height: 100%; width: auto; display: block; }
-
-.pd-intro-title {
-    position: absolute;
-    left: 0; right: 0;
-    top: calc(77.9vh - 5px);
-    text-align: center;
-    opacity: 0;
-    animation: pdIntroTitle .45s ease-out 1s forwards;
-}
-.pd-intro-title strong {
-    display: block;
-    color: #f2f2f2;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: .44em;
-    padding-left: .44em;
-    white-space: nowrap;
-}
-.pd-intro-line {
-    width: 110px;
-    height: 1px;
-    margin: 21px auto 0;
-    background: var(--gold);
-    opacity: 0;
-    animation: pdIntroLine .5s ease-out 1.22s forwards;
-}
 .pd-intro-skip {
     position: absolute;
     z-index: 2;
@@ -2217,23 +2160,36 @@ html.pd-intro-on .pd-intro { display: block; }
 
 html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
 
-@keyframes pdIntroGlow { to { opacity: 1; } }
-@keyframes pdIntroFigure { to { opacity: 1; transform: translateX(-50%) scale(1); } }
-@keyframes pdIntroTitle { to { opacity: 1; } }
-@keyframes pdIntroLine { to { opacity: 1; } }
 @keyframes pdIntroSkipIn { to { opacity: 1; } }
 @keyframes pdIntroOut { to { opacity: 0; } }
 
 /* ================= HERO PORTRAIT ================= */
 
-.hero-portrait { position: relative; width: 256px; height: 640px; margin: 56px auto 0; }
+.hero-visual { --ph: min(640px, 72vh); }
+
+.btn-outline{border-color:rgba(255,255,255,.28);color:var(--white)}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold-light)}
+.btn-ghost{border-color:rgba(255,255,255,.1);color:rgba(255,255,255,.62);font-size:.86rem;padding:10px 16px}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold-light)}
+
+.hero-phone{margin:20px 0 0;color:rgba(255,255,255,.55);font-size:.95rem;letter-spacing:.02em}
+.hero-phone span{color:var(--gold-light);letter-spacing:.08em}
+
+.hero-index-bar{position:relative;z-index:6;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.42)}
+.hero-index-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 0}
+.hero-index-label{color:var(--white);font-weight:700;font-size:1.02rem}
+.hero-index-links{display:flex;gap:10px;flex-wrap:wrap}
+.hero-index-links a{padding:7px 18px;border:1px solid rgba(255,255,255,.14);border-radius:999px;color:rgba(255,255,255,.7);font-size:.88rem;transition:.25s}
+.hero-index-links a:hover{border-color:var(--gold);color:var(--gold-light)}
+
+.hero-portrait { position: relative; width: calc(var(--ph) * .4006); height: var(--ph); margin: 56px auto 0; }
 
 .hero-portrait-glow {
     position: absolute;
     left: 50%;
-    top: -30px;
-    width: 720px;
-    height: 700px;
+    top: calc(var(--ph) * -.05);
+    width: calc(var(--ph) * 1.12);
+    height: calc(var(--ph) * 1.1);
     transform: translateX(-50%);
     z-index: 0;
     background: radial-gradient(ellipse at 50% 46%,
@@ -2248,10 +2204,10 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
 .pd-frame {
     position: absolute;
     z-index: 1;
-    left: -186px;
-    top: 26px;
-    width: 628px;
-    height: 628px;
+    left: calc(var(--ph) * -.95);
+    top: calc(var(--ph) * -.02);
+    width: calc(var(--ph) * 2.9);
+    height: calc(var(--ph) * 2.9);
     border: 0;
     box-shadow: none;
     display: grid;
@@ -2263,9 +2219,9 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
 .pd-frame span {
     position: static;
     display: block;
-    color: rgba(212,175,55,.11);
+    color: rgba(212,175,55,.17);
     font-weight: 800;
-    font-size: 380px;
+    font-size: calc(var(--ph) * .72);
     letter-spacing: -.03em;
     line-height: 1;
 }
@@ -2275,7 +2231,7 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
     z-index: 2;
     left: 0;
     top: 0;
-    height: 640px;
+    height: 100%;
 }
 .hero-figure img { height: 100%; width: auto; display: block; }
 
@@ -2284,10 +2240,10 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
     position: absolute;
     z-index: 3;
     left: 50%;
-    top: 602px;
+    top: calc(var(--ph) * .94);
     transform: translateX(-50%);
-    width: 300px;
-    height: 22px;
+    width: calc(var(--ph) * .47);
+    height: calc(var(--ph) * .034);
     border-radius: 50%;
     background: radial-gradient(ellipse at center, rgba(235,200,100,.5), rgba(212,175,55,.2) 45%, transparent 74%);
     filter: blur(9px);
@@ -2295,12 +2251,7 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
 
 /* reduced motion: same screen, no animation at all */
 @media (prefers-reduced-motion: reduce) {
-    .pd-intro::before,
-    .pd-intro-figure,
-    .pd-intro-title,
-    .pd-intro-line,
     .pd-intro-skip { animation: none !important; opacity: 1; transform: none; }
-    .pd-intro-figure { transform: translateX(-50%); }
     html.pd-intro-out .pd-intro { animation: none; }
 }
 
@@ -2308,17 +2259,10 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
     .hero-grid { display: flex; flex-direction: column; }
     .hero-visual { order: -1; }
 
-    .pd-intro-figure { top: 22.05vh; height: 47.5vh; }
-    .pd-intro-title { top: 82.6vh; }
-    .pd-intro-title strong { font-size: 15px; letter-spacing: .34em; padding-left: .34em; }
-    .pd-intro-line { width: 86px; margin-top: 16px; }
-
-    .hero-portrait { width: 100%; height: 360px; margin: 14px auto 0; }
-    .pd-frame { left: 50%; top: -6px; width: 430px; height: 430px; transform: translateX(-50%); }
-    .pd-frame span { font-size: 260px; }
-    .hero-figure { left: 50%; top: 0; height: 360px; transform: translateX(-50%); }
-    .hero-portrait-glow { left: 50%; top: -20px; width: 520px; height: 470px; }
-    .hero-portrait-floor { left: 50%; top: 338px; width: 210px; height: 18px; }
+    .hero-visual { --ph: 360px; }
+    .hero-portrait { margin: 14px auto 0; }
+    .pd-frame { left: 50%; top: calc(var(--ph) * -.02); transform: translateX(-50%); }
+    .hero-figure { left: 50%; transform: translateX(-50%); }
 }
 
 </style>
@@ -2407,7 +2351,7 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
                 </strong>
 
                 <span>
-                    أحمد أنور
+                    تصميم داخلي وواجهات و 3D
                 </span>
 
             </div>
@@ -2415,26 +2359,23 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
         </a>
 
         <nav class="nav-links" id="primary-navigation">
-            <a href="#residential">سكني</a>
-            <a href="#land-plot">أراضي</a>
-            <a href="#kitchens">مطابخ</a>
-            <a href="#dressing">دريسنج</a>
-            <a href="#administrative">إداري</a>
-            <a href="#reviews">آراء العملاء</a>
+            <a href="#index">الأعمال</a>
+            <a href="#residential">التصنيفات</a>
+            <a href="#home">عني</a>
             <a href="#contact">تواصل</a>
         </nav>
 
         <div class="nav-actions">
 
             <a
-                href="tel:+201063672164"
-                class="btn"
+                href="#contact"
+                class="btn btn-outline"
             >
-                ☎ اتصال
+                ابدأ مشروعك
             </a>
 
             <button
-                class="btn btn-gold"
+                class="btn btn-ghost"
                 onclick="openLogin()"
             >
                 ✦ تعديل
@@ -2466,13 +2407,13 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
         <div class="hero-content">
 
             <div class="eyebrow">
-                PERFECT DESIGN
+                AHMED ANWAR · INTERIOR &amp; ARCHITECTURAL DESIGN
             </div>
 
             <h1>
                 نصنع المساحات
                 <br>
-                <span>بروح مختلفة.</span>
+                بروح مختلفة
             </h1>
 
             <p class="hero-description">
@@ -2482,39 +2423,27 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
                 لصناعة مساحات تحمل هوية خاصة.
             </p>
 
-            <div class="hero-owner">
-                <strong>م. أحمد أنور</strong>
-                <span dir="ltr">Perfect Design &nbsp;|&nbsp; 01063672164</span>
-            </div>
-
             <div class="hero-buttons">
+
+                <a
+                    href="tel:+201063672164"
+                    class="btn"
+                >
+                    كلّمنا
+                </a>
 
                 <a
                     href="#index"
                     class="btn btn-gold"
                 >
-                    استكشف الأعمال
-                </a>
-
-                <a
-                    href="https://wa.me/201063672164"
-                    target="_blank"
-                    rel="noopener"
-                    class="btn"
-                >
-                    تواصل واتساب
-                </a>
-
-                <a
-                    href="https://www.facebook.com/people/Perfect-Design/61584129113844/"
-                    target="_blank"
-                    rel="noopener"
-                    class="btn"
-                >
-                    صفحة فيسبوك
+                    شوف الأعمال
                 </a>
 
             </div>
+
+            <p class="hero-phone">
+                أو كلّمنا مباشرة على <span dir="ltr">01063672164</span>
+            </p>
 
         </div>
 
@@ -2549,6 +2478,25 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
                 </div>
 
             </div>
+
+        </div>
+
+    </div>
+
+    <div class="hero-index-bar">
+
+        <div class="container hero-index-inner">
+
+            <div class="hero-index-label">
+                فهرس الأعمال
+            </div>
+
+            <nav class="hero-index-links">
+                <a href="#residential">سكني</a>
+                <a href="#facades">واجهات ومداخل</a>
+                <a href="#furniture-plans">بلان فرش</a>
+                <a href="#real-estate">مطالب</a>
+            </nav>
 
         </div>
 
