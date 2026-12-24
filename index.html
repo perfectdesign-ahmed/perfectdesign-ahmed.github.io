@@ -2172,7 +2172,11 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
 .btn-ghost{border-color:rgba(255,255,255,.1);color:rgba(255,255,255,.62);font-size:.86rem;padding:10px 16px}
 .btn-ghost:hover{border-color:var(--gold);color:var(--gold-light)}
 
-.hero .eyebrow{font-size:.7rem;letter-spacing:.2em;white-space:nowrap}
+.hero .eyebrow{font-size:.7rem;letter-spacing:.2em}
+@media (min-width:1001px){
+    .hero{min-height:calc(100vh - 74px)}
+    .hero .eyebrow{white-space:nowrap}
+}
 
 .hero-phone{margin:20px 0 0;color:rgba(255,255,255,.55);font-size:.95rem;letter-spacing:.02em}
 .hero-phone span{color:var(--gold-light);letter-spacing:.08em}
@@ -2261,7 +2265,9 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
     .hero-grid { display: flex; flex-direction: column; }
     .hero-visual { order: -1; }
 
+    .hero .eyebrow{font-size:.58rem;letter-spacing:.1em;line-height:1.9;white-space:normal}
     .hero-visual { --ph: 360px; }
+    .pd-frame { width: calc(var(--ph) * 1.6); height: calc(var(--ph) * 1.6); }
     .hero-portrait { margin: 14px auto 0; }
     .pd-frame { left: 50%; top: calc(var(--ph) * -.02); transform: translateX(-50%); }
     .hero-figure { left: 50%; transform: translateX(-50%); }
