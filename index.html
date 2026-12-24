@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="preload" as="image" href="images/ahmed-pd.webp" fetchpriority="high">
 
 <title>Perfect Design | أحمد أنور</title>
 
@@ -39,7 +38,6 @@ content="Perfect Design | أحمد أنور - تصميم داخلي ومعمار
 
 html {
     scroll-behavior: smooth;
-    background: var(--black);
 }
 
 body {
@@ -1567,9 +1565,8 @@ textarea.form-control {
     }
 
     .brand-mark {
-        width: 46px;
-        height: 46px;
-        font-size: 19px;
+        width: 38px;
+        height: 38px;
     }
 
     .nav-actions .btn:first-child {
@@ -2121,226 +2118,10 @@ body:not(.admin-mode) .review-badge {
 .gallery-bottom{ justify-content: safe center; }
 .gallery-bottom::-webkit-scrollbar{ height: 6px; }
 .gallery-bottom::-webkit-scrollbar-thumb{ background: rgba(212,175,55,.45); border-radius: 6px; }
-
-/* ================= INTRO SPLASH ================= */
-
-html.pd-intro-on,
-html.pd-intro-on body { overflow: hidden; }
-
-.pd-intro {
-    position: fixed;
-    inset: 0;
-    z-index: 20000;
-    display: none;
-    background: #080808;
-    overflow: hidden;
-}
-html.pd-intro-on .pd-intro { display: block; }
-
-.pd-intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#080808;}
-
-.pd-intro-skip {
-    position: absolute;
-    z-index: 2;
-    top: calc(22px + env(safe-area-inset-top, 0px));
-    left: 30px;
-    padding: 10px 20px;
-    border: 1px solid rgba(212,175,55,.45);
-    border-radius: 999px;
-    background: rgba(255,255,255,.02);
-    color: var(--gold);
-    font-family: inherit;
-    font-size: 12px;
-    letter-spacing: .1em;
-    cursor: pointer;
-    opacity: 0;
-    animation: pdIntroSkipIn .4s ease .5s forwards;
-}
-.pd-intro-skip:hover { background: rgba(212,175,55,.12); }
-
-html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
-
-@keyframes pdIntroSkipIn { to { opacity: 1; } }
-@keyframes pdIntroOut { to { opacity: 0; } }
-
-/* ================= HERO PORTRAIT ================= */
-
-.hero-visual { --ph: min(640px, 72vh); }
-
-.btn-outline{border-color:rgba(255,255,255,.28);color:var(--white)}
-.btn-outline:hover{border-color:var(--gold);color:var(--gold-light)}
-.btn-ghost{border-color:rgba(255,255,255,.1);color:rgba(255,255,255,.62);font-size:.86rem;padding:10px 16px}
-.btn-ghost:hover{border-color:var(--gold);color:var(--gold-light)}
-
-.hero .eyebrow{font-size:.7rem;letter-spacing:.2em}
-@media (min-width:1001px){
-    .hero{min-height:calc(100vh - 74px)}
-    .hero .eyebrow{white-space:nowrap}
-}
-
-.hero-phone{margin:20px 0 0;color:rgba(255,255,255,.55);font-size:.95rem;letter-spacing:.02em}
-.hero-phone span{color:var(--gold-light);letter-spacing:.08em}
-
-.hero-index-bar{position:relative;z-index:6;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.42)}
-.hero-index-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 0}
-.hero-index-label{color:var(--white);font-weight:700;font-size:1.02rem}
-.hero-index-links{display:flex;gap:10px;flex-wrap:wrap}
-.hero-index-links a{padding:7px 18px;border:1px solid rgba(255,255,255,.14);border-radius:999px;color:rgba(255,255,255,.7);font-size:.88rem;transition:.25s}
-.hero-index-links a:hover{border-color:var(--gold);color:var(--gold-light)}
-
-.hero-portrait { position: relative; width: calc(var(--ph) * .4006); height: var(--ph); margin: 56px auto 0; }
-
-.hero-portrait-glow {
-    position: absolute;
-    left: 50%;
-    top: calc(var(--ph) * -.05);
-    width: calc(var(--ph) * 1.12);
-    height: calc(var(--ph) * 1.1);
-    transform: translateX(-50%);
-    z-index: 0;
-    background: radial-gradient(ellipse at 50% 46%,
-        rgba(214,176,86,.16) 0%,
-        rgba(190,152,66,.10) 30%,
-        rgba(140,112,48,.05) 55%,
-        transparent 76%);
-    filter: blur(26px);
-}
-
-/* the PD mark, huge and quiet, behind him */
-.pd-frame {
-    position: absolute;
-    z-index: 1;
-    left: calc(var(--ph) * -.42);
-    top: calc(var(--ph) * .02);
-    width: calc(var(--ph) * 1.35);
-    height: calc(var(--ph) * 1.35);
-    border: 0;
-    box-shadow: none;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
-    user-select: none;
-}
-.pd-frame::before { content: none; }
-.pd-frame span {
-    position: static;
-    display: block;
-    color: rgba(212,175,55,.17);
-    font-weight: 800;
-    font-size: calc(var(--ph) * .62);
-    letter-spacing: -.03em;
-    line-height: 1;
-}
-
-.hero-figure {
-    position: absolute;
-    z-index: 2;
-    left: 0;
-    top: 0;
-    height: 100%;
-}
-.hero-figure img { height: 100%; width: auto; display: block; }
-
-/* warm pool of light on the floor under him */
-.hero-portrait-floor {
-    position: absolute;
-    z-index: 3;
-    left: 50%;
-    top: calc(var(--ph) * .94);
-    transform: translateX(-50%);
-    width: calc(var(--ph) * .47);
-    height: calc(var(--ph) * .034);
-    border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(235,200,100,.5), rgba(212,175,55,.2) 45%, transparent 74%);
-    filter: blur(9px);
-}
-
-/* reduced motion: same screen, no animation at all */
-@media (prefers-reduced-motion: reduce) {
-    .pd-intro-skip { animation: none !important; opacity: 1; transform: none; }
-    html.pd-intro-out .pd-intro { animation: none; }
-}
-
-@media (max-width: 1000px) {
-    .hero-grid { display: flex; flex-direction: column; }
-    .hero-visual { order: -1; }
-
-    .hero .eyebrow{font-size:.58rem;letter-spacing:.1em;line-height:1.9;white-space:normal}
-    .hero-visual { --ph: 360px; }
-    .pd-frame { width: calc(var(--ph) * 1.6); height: calc(var(--ph) * 1.6); }
-    .hero-portrait { margin: 14px auto 0; }
-    .pd-frame { left: 50%; top: calc(var(--ph) * -.02); transform: translateX(-50%); }
-    .hero-figure { left: 50%; transform: translateX(-50%); }
-}
-
 </style>
 </head>
 
 <body>
-
-<div class="pd-intro" id="pdIntro" role="presentation" aria-hidden="true">
-
-    <button class="pd-intro-skip" type="button" id="pdIntroSkip">تخطي</button>
-
-    <video class="pd-intro-video" id="pdIntroVideo" muted playsinline autoplay preload="auto"
-           poster="images/pd-cover.jpg" aria-hidden="true"></video>
-
-</div>
-
-<script>
-(function () {
-    var html = document.documentElement;
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    var el = document.getElementById("pdIntro");
-    if (!el) return;
-
-    html.classList.add("pd-intro-on");
-
-    var v = document.getElementById("pdIntroVideo");
-    var finished = false;
-    var timer = null;
-    var listeners = ["click", "wheel", "touchstart", "keydown"];
-
-    function cleanup() {
-        listeners.forEach(function (ev) { window.removeEventListener(ev, skip); });
-        if (el && el.parentNode) el.parentNode.removeChild(el);
-        html.classList.remove("pd-intro-out");
-    }
-
-    function end() {
-        if (finished) return;
-        finished = true;
-        if (timer) clearTimeout(timer);
-        html.classList.remove("pd-intro-on");
-        try { if (v) v.pause(); } catch (e) {}
-        if (reduce) { cleanup(); return; }
-        html.classList.add("pd-intro-out");
-        setTimeout(cleanup, 420);
-    }
-
-    function skip() { end(); }
-
-    listeners.forEach(function (ev) {
-        window.addEventListener(ev, skip, { passive: true });
-    });
-
-    var skipBtn = document.getElementById("pdIntroSkip");
-    if (skipBtn) skipBtn.addEventListener("click", function (e) { e.stopPropagation(); end(); });
-
-    if (v) {
-        var portrait = window.innerHeight > window.innerWidth * 1.05;
-        v.src = portrait ? "images/pd-intro-port.mp4" : "images/pd-intro-land.mp4";
-        v.addEventListener("ended", end);
-        v.addEventListener("error", end);
-        var pr = v.play();
-        if (pr && pr.catch) pr.catch(function () { end(); });
-        timer = setTimeout(end, 9000);
-    } else {
-        timer = setTimeout(end, 900);
-    }
-})();
-</script>
 
 <header class="header">
 
@@ -2359,7 +2140,7 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
                 </strong>
 
                 <span>
-                    تصميم داخلي وواجهات و 3D
+                    أحمد أنور
                 </span>
 
             </div>
@@ -2367,23 +2148,26 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
         </a>
 
         <nav class="nav-links" id="primary-navigation">
-            <a href="#index">الأعمال</a>
-            <a href="#residential">التصنيفات</a>
-            <a href="#home">عني</a>
+            <a href="#residential">سكني</a>
+            <a href="#land-plot">أراضي</a>
+            <a href="#kitchens">مطابخ</a>
+            <a href="#dressing">دريسنج</a>
+            <a href="#administrative">إداري</a>
+            <a href="#reviews">آراء العملاء</a>
             <a href="#contact">تواصل</a>
         </nav>
 
         <div class="nav-actions">
 
             <a
-                href="#contact"
-                class="btn btn-outline"
+                href="tel:+201063672164"
+                class="btn"
             >
-                ابدأ مشروعك
+                ☎ اتصال
             </a>
 
             <button
-                class="btn btn-ghost"
+                class="btn btn-gold"
                 onclick="openLogin()"
             >
                 ✦ تعديل
@@ -2415,13 +2199,13 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
         <div class="hero-content">
 
             <div class="eyebrow">
-                AHMED ANWAR · INTERIOR &amp; ARCHITECTURAL DESIGN
+                PERFECT DESIGN
             </div>
 
             <h1>
                 نصنع المساحات
                 <br>
-                بروح مختلفة
+                <span>بروح مختلفة.</span>
             </h1>
 
             <p class="hero-description">
@@ -2431,57 +2215,55 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
                 لصناعة مساحات تحمل هوية خاصة.
             </p>
 
-            <div class="hero-buttons">
+            <div class="hero-owner">
+                <strong>م. أحمد أنور</strong>
+                <span dir="ltr">Perfect Design &nbsp;|&nbsp; 01063672164</span>
+            </div>
 
-                <a
-                    href="tel:+201063672164"
-                    class="btn"
-                >
-                    كلّمنا
-                </a>
+            <div class="hero-buttons">
 
                 <a
                     href="#index"
                     class="btn btn-gold"
                 >
-                    شوف الأعمال
+                    استكشف الأعمال
+                </a>
+
+                <a
+                    href="https://wa.me/201063672164"
+                    target="_blank"
+                    rel="noopener"
+                    class="btn"
+                >
+                    تواصل واتساب
+                </a>
+
+                <a
+                    href="https://www.facebook.com/people/Perfect-Design/61584129113844/"
+                    target="_blank"
+                    rel="noopener"
+                    class="btn"
+                >
+                    صفحة فيسبوك
                 </a>
 
             </div>
-
-            <p class="hero-phone">
-                أو كلّمنا مباشرة على <span dir="ltr">01063672164</span>
-            </p>
 
         </div>
 
         <div class="hero-visual">
 
-            <div class="hero-portrait">
+            <div class="architectural-frame">
 
-                <div class="hero-portrait-stage">
+                <div class="frame-label">
 
-                    <div class="hero-portrait-glow"></div>
+                    <strong>
+                        Ahmed Anwar
+                    </strong>
 
-                    <div class="hero-group">
-
-                        <div class="pd-frame" aria-hidden="true"><span>PD</span></div>
-
-                        <div class="hero-figure">
-                            <img
-                                src="images/ahmed-pd.webp"
-                                alt="م. أحمد أنور — Perfect Design"
-                                width="641"
-                                height="1600"
-                                loading="eager"
-                                decoding="async"
-                                fetchpriority="high"
-                            >
-                        </div>
-
-                    </div>
-
-                    <div class="hero-portrait-floor"></div>
+                    <span>
+                        INTERIOR & ARCHITECTURAL DESIGN
+                    </span>
 
                 </div>
 
@@ -2492,25 +2274,6 @@ html.pd-intro-out .pd-intro { animation: pdIntroOut .38s ease forwards; }
     </div>
 
 </section>
-
-<div class="hero-index-bar">
-
-    <div class="container hero-index-inner">
-
-        <div class="hero-index-label">
-            فهرس الأعمال
-        </div>
-
-        <nav class="hero-index-links">
-            <a href="#residential">سكني</a>
-            <a href="#facades">واجهات ومداخل</a>
-            <a href="#furniture-plans">بلان فرش</a>
-            <a href="#real-estate">مطالب</a>
-        </nav>
-
-    </div>
-
-</div>
 
 <section class="index-section" id="index">
 
