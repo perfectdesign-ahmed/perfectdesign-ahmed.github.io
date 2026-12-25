@@ -123,45 +123,41 @@ const categories = CAT_META;
 /* الأقسام اللي تظهر للزائر: خمس أقسام بس، وكل مشروع في مكانه */
 const SECTIONS = [
 
-    {
-        id: "residential",
-        num: "01",
-        title: "سكني",
-        sub: "تصميم داخلي للشقق والفلل: توزيع وخامات وإضاءة وتفاصيل تنفذ زي ما في الرندر.",
-        cats: ["residential", "dressing", "kitchens"]
-    },
+    { id: "residential", num: "01", title: "سكني",
+      sub: "تصميم داخلي للشقق والفلل: توزيع وخامات وإضاءة وتفاصيل تنفذ زي ما في الرندر.",
+      cats: ["residential"] },
 
-    {
-        id: "facades",
-        num: "02",
-        title: "واجهات ومداخل",
-        sub: "واجهات ومداخل عمارات بحضور معماري واضح، نهار وليل.",
-        cats: ["facades"]
-    },
+    { id: "administrative", num: "02", title: "إداري وتجاري",
+      sub: "مكاتب وكافيهات ومحلات بهوية واضحة وتفاصيل محسوبة.",
+      cats: ["admin"] },
 
-    {
-        id: "furniture-plans",
-        num: "03",
-        title: "توزيع أثاث ومخططات",
-        sub: "بلان فرش ومخططات عرض توضح كل متر وكل قطعة قبل التنفيذ.",
-        cats: ["furniture", "realestate"]
-    },
+    { id: "facades", num: "03", title: "واجهات ومداخل",
+      sub: "واجهات ومداخل عمارات بحضور معماري واضح، نهار وليل.",
+      cats: ["facades"] },
 
-    {
-        id: "shop-drawing",
-        num: "04",
-        title: "رسومات تنفيذية (شوب دروينج)",
-        sub: "مقاسات وتفاصيل تنفذ من غير لبس على الورشة، ومخططات معمارية.",
-        cats: ["shopdrawing", "landplot"]
-    },
+    { id: "furniture-plans", num: "04", title: "توزيع أثاث (بلان فرش)",
+      sub: "بلان فرش يوضح كل متر وكل قطعة قبل التنفيذ.",
+      cats: ["furniture"] },
 
-    {
-        id: "administrative",
-        num: "05",
-        title: "إداري",
-        sub: "مكاتب وكافيهات ومحلات بهوية واضحة وتفاصيل محسوبة.",
-        cats: ["admin"]
-    }
+    { id: "real-estate", num: "05", title: "مخططات تسويق عقاري",
+      sub: "مخططات عرض تسويقي توضح الوحدات والمساحات.",
+      cats: ["realestate"] },
+
+    { id: "shop-drawing", num: "06", title: "رسومات تنفيذية (شوب دروينج)",
+      sub: "مقاسات وتفاصيل تنفذ من غير لبس على الورشة.",
+      cats: ["shopdrawing"] },
+
+    { id: "dressing", num: "07", title: "دريسنج",
+      sub: "غرف ملابس مصممة لاستغلال كل سنتيمتر وتنظيم أنيق.",
+      cats: ["dressing"] },
+
+    { id: "kitchens", num: "08", title: "مطابخ",
+      sub: "مطابخ عملية بتفاصيل وخامات مدروسة.",
+      cats: ["kitchens"] },
+
+    { id: "land-plot", num: "09", title: "تصميم معماري لقطعة أرض",
+      sub: "من كروكي الأرض للمخططات التنفيذية.",
+      cats: ["landplot"] }
 
 ];
 
@@ -461,6 +457,18 @@ function buildProjectCard(project, section, index, isAdmin) {
 }
 
 
+function pdUpdateIndexCounts() {
+    document.querySelectorAll(".index-card").forEach(function (a) {
+        var id = (a.getAttribute("href") || "").replace("#", "");
+        var grid = document.getElementById("grid-" + id);
+        if (!grid) return;
+        var n = grid.querySelectorAll(".project-card").length;
+        var p = a.querySelector("p");
+        if (p) p.textContent = n + (n === 1 ? " مشروع" : " مشروع");
+    });
+}
+
+
 function renderProjects() {
 
     pdAssetFix();
@@ -523,6 +531,9 @@ function renderProjects() {
 
 
     });
+
+
+    pdUpdateIndexCounts();
 
 }
 

@@ -32,9 +32,9 @@
 
 <link rel="preload" as="image" href="assets/hero-portrait.png" fetchpriority="high">
 <link rel="preload" as="image" href="assets/pd-badge.png" fetchpriority="high">
-<link rel="preload" as="image" href="/images/office-assis/office-02.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="assets/img/96539dff42.jpg">
-<link rel="preload" as="image" href="assets/img/4cbf761e4a.jpg">
+<link rel="preload" as="image" href="/images/suite/suite-02.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/3d8adfbb76.jpg">
+<link rel="preload" as="image" href="assets/img/dc2fc28a25.jpg">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/tajawal-400-arabic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cairo-700-arabic.woff2" crossorigin>
 
@@ -3265,8 +3265,9 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
 .reviews-section { padding: 100px 0 0; }
 
-/* the "write a review" row is followed by exactly 64px, then the projects start */
-#administrative { padding-top: 64px; }
+/* the index block is followed by exactly 64px, then the first projects section */
+.index-section { padding-bottom: 0; }
+.index-section + .projects-section { padding-top: 64px; }
 
 .review-form-box {
     max-width: 720px;
@@ -3327,6 +3328,82 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
 @media (max-width: 760px) {
     .reviews-grid { column-count: 1; }
+}
+
+
+/* =========================================================
+   SHOWREEL — slow auto-scrolling strip of the strongest work
+========================================================= */
+
+.pd-carousel {
+    overflow: hidden;
+    padding: 26px 0;
+    border-top: 1px solid rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    background: rgba(255,255,255,.012);
+}
+
+.pd-carousel-track {
+    display: flex;
+    direction: ltr;
+    gap: 14px;
+    width: max-content;
+    animation: pdCar 70s linear infinite;
+    will-change: transform;
+}
+
+.pd-carousel:hover .pd-carousel-track,
+.pd-carousel:focus-within .pd-carousel-track { animation-play-state: paused; }
+
+@keyframes pdCar {
+    from { transform: translate3d(0,0,0); }
+    to   { transform: translate3d(-50%,0,0); }
+}
+
+.pd-tile {
+    position: relative;
+    flex: 0 0 auto;
+    width: 300px;
+    height: 190px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.07);
+    background: #0d0d0d;
+    cursor: pointer;
+}
+
+.pd-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: brightness(.9);
+    transition: filter .5s ease;
+}
+
+.pd-tile:hover img { filter: brightness(1); }
+
+.pd-tile span {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 26px 14px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #fff;
+    text-align: right;
+    direction: rtl;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,.82));
+}
+
+@media (max-width: 760px) {
+    .pd-carousel { padding: 18px 0; }
+    .pd-carousel-track { gap: 10px; animation-duration: 55s; }
+    .pd-tile { width: 210px; height: 136px; }
+    .pd-tile span { font-size: 11.5px; padding: 20px 10px 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pd-carousel { overflow-x: auto; }
+    .pd-carousel-track { animation: none; }
 }
 
 </style>
@@ -3496,6 +3573,50 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
     </div>
 
+</section>
+
+
+
+<section class="pd-carousel" id="showreel" aria-label="أعمال مختارة">
+    <div class="pd-carousel-track">
+            <a class="pd-tile" data-project="static-admin-assis-1" href="#p=static-admin-assis-1" aria-label="مكتب إداري - أسس القوائم، جدة (المملكة العربية السعودية)"><img src="/images/office-assis/office-02.jpg" alt="مكتب إداري - أسس القوائم، جدة (المملكة العربية السعودية) — Perfect Design" loading="lazy" decoding="async"><span>مكتب إداري - أسس القوائم، جدة (المملكة العربية السعودية)</span></a>
+            <a class="pd-tile" data-project="static-suite-1" href="#p=static-suite-1" aria-label="غرفة نوم رئيسية بجلسة داخلية - فاصل خشبي مشرّح"><img src="/images/suite/suite-02.jpg" alt="غرفة نوم رئيسية بجلسة داخلية - فاصل خشبي مشرّح — Perfect Design" loading="lazy" decoding="async"><span>غرفة نوم رئيسية بجلسة داخلية - فاصل خشبي مشرّح</span></a>
+            <a class="pd-tile" data-project="static-13" href="#p=static-13" aria-label="جناح ماستر مع دريسنج وحمام"><img src="assets/img/38cf70f790.jpg" alt="جناح ماستر مع دريسنج وحمام — Perfect Design" loading="lazy" decoding="async"><span>جناح ماستر مع دريسنج وحمام</span></a>
+            <a class="pd-tile" data-project="static-5" href="#p=static-5" aria-label="ريسبشن واسع بكنبة ركنة"><img src="assets/img/bebfd71b5e.jpg" alt="ريسبشن واسع بكنبة ركنة — Perfect Design" loading="lazy" decoding="async"><span>ريسبشن واسع بكنبة ركنة</span></a>
+            <a class="pd-tile" data-project="static-15" href="#p=static-15" aria-label="دريسنج بواجهات زجاج"><img src="assets/img/2d118e5b8a.jpg" alt="دريسنج بواجهات زجاج — Perfect Design" loading="lazy" decoding="async"><span>دريسنج بواجهات زجاج</span></a>
+            <a class="pd-tile" data-project="static-f24" href="#p=static-f24" aria-label="واجهات عمارة سكنية بنية"><img src="assets/img/bd970aba46.webp" alt="واجهات عمارة سكنية بنية — Perfect Design" loading="lazy" decoding="async"><span>واجهات عمارة سكنية بنية</span></a>
+            <a class="pd-tile" data-project="static-20" href="#p=static-20" aria-label="شقة سكنية - ستايل كلاسيك هادئ"><img src="assets/img/34d8d16ce0.jpg" alt="شقة سكنية - ستايل كلاسيك هادئ — Perfect Design" loading="lazy" decoding="async"><span>شقة سكنية - ستايل كلاسيك هادئ</span></a>
+            <a class="pd-tile" data-project="static-14" href="#p=static-14" aria-label="مكتب شركة عقارية"><img src="assets/img/4cbf761e4a.jpg" alt="مكتب شركة عقارية — Perfect Design" loading="lazy" decoding="async"><span>مكتب شركة عقارية</span></a>
+            <a class="pd-tile" data-project="static-f15" href="#p=static-f15" aria-label="واجهات عمارة سكنية - إضاءة ليلية"><img src="assets/img/b0fa2e705c.webp" alt="واجهات عمارة سكنية - إضاءة ليلية — Perfect Design" loading="lazy" decoding="async"><span>واجهات عمارة سكنية - إضاءة ليلية</span></a>
+            <a class="pd-tile" data-project="static-4" href="#p=static-4" aria-label="شقة سكنية - ريسبشن مع فاصل خشبي"><img src="assets/img/dc2fc28a25.jpg" alt="شقة سكنية - ريسبشن مع فاصل خشبي — Perfect Design" loading="lazy" decoding="async"><span>شقة سكنية - ريسبشن مع فاصل خشبي</span></a>
+            <a class="pd-tile" data-project="static-6" href="#p=static-6" aria-label="بلان تسويق عقاري"><img src="assets/img/a068467229.jpg" alt="بلان تسويق عقاري — Perfect Design" loading="lazy" decoding="async"><span>بلان تسويق عقاري</span></a>
+            <a class="pd-tile" data-project="static-f27" href="#p=static-f27" aria-label="واجهة ومداخل عمارة"><img src="assets/img/cbd9a27836.jpg" alt="واجهة ومداخل عمارة — Perfect Design" loading="lazy" decoding="async"><span>واجهة ومداخل عمارة</span></a>
+            <a class="pd-tile" data-project="static-2" href="#p=static-2" aria-label="شقة سكنية - ريسبشن وغرف نوم"><img src="assets/img/3d8adfbb76.jpg" alt="شقة سكنية - ريسبشن وغرف نوم — Perfect Design" loading="lazy" decoding="async"><span>شقة سكنية - ريسبشن وغرف نوم</span></a>
+            <a class="pd-tile" data-project="static-12" href="#p=static-12" aria-label="شقة سكنية - مدخل وريسبشن وغرف نوم"><img src="assets/img/0500d62883.jpg" alt="شقة سكنية - مدخل وريسبشن وغرف نوم — Perfect Design" loading="lazy" decoding="async"><span>شقة سكنية - مدخل وريسبشن وغرف نوم</span></a>
+            <a class="pd-tile" data-project="static-21" href="#p=static-21" aria-label="مكتب محاماة"><img src="assets/img/c59997e431.jpg" alt="مكتب محاماة — Perfect Design" loading="lazy" decoding="async"><span>مكتب محاماة</span></a>
+            <a class="pd-tile" data-project="static-24" href="#p=static-24" aria-label="بلان فرش - شقة بنسختين"><img src="assets/img/8682645c80.png" alt="بلان فرش - شقة بنسختين — Perfect Design" loading="lazy" decoding="async"><span>بلان فرش - شقة بنسختين</span></a>
+            <a class="pd-tile" data-project="static-17" href="#p=static-17" aria-label="شوب دروينج - واجهات حوائط"><img src="assets/img/989db2d183.png" alt="شوب دروينج - واجهات حوائط — Perfect Design" loading="lazy" decoding="async"><span>شوب دروينج - واجهات حوائط</span></a>
+            <a class="pd-tile" data-project="static-k1" href="#p=static-k1" aria-label="مطبخ مودرن - أخضر زيتي وخشب طبيعي"><img src="assets/img/static-k1-1.jpg" alt="مطبخ مودرن - أخضر زيتي وخشب طبيعي — Perfect Design" loading="lazy" decoding="async"><span>مطبخ مودرن - أخضر زيتي وخشب طبيعي</span></a>
+            <a class="pd-tile" data-project="static-admin-assis-1" href="#p=static-admin-assis-1" aria-label="مكتب إداري - أسس القوائم، جدة (المملكة العربية السعودية)"><img src="/images/office-assis/office-02.jpg" alt="مكتب إداري - أسس القوائم، جدة (المملكة العربية السعودية) — Perfect Design" loading="lazy" decoding="async"><span>مكتب إداري - أسس القوائم، جدة (المملكة العربية السعودية)</span></a>
+            <a class="pd-tile" data-project="static-suite-1" href="#p=static-suite-1" aria-label="غرفة نوم رئيسية بجلسة داخلية - فاصل خشبي مشرّح"><img src="/images/suite/suite-02.jpg" alt="غرفة نوم رئيسية بجلسة داخلية - فاصل خشبي مشرّح — Perfect Design" loading="lazy" decoding="async"><span>غرفة نوم رئيسية بجلسة داخلية - فاصل خشبي مشرّح</span></a>
+            <a class="pd-tile" data-project="static-13" href="#p=static-13" aria-label="جناح ماستر مع دريسنج وحمام"><img src="assets/img/38cf70f790.jpg" alt="جناح ماستر مع دريسنج وحمام — Perfect Design" loading="lazy" decoding="async"><span>جناح ماستر مع دريسنج وحمام</span></a>
+            <a class="pd-tile" data-project="static-5" href="#p=static-5" aria-label="ريسبشن واسع بكنبة ركنة"><img src="assets/img/bebfd71b5e.jpg" alt="ريسبشن واسع بكنبة ركنة — Perfect Design" loading="lazy" decoding="async"><span>ريسبشن واسع بكنبة ركنة</span></a>
+            <a class="pd-tile" data-project="static-15" href="#p=static-15" aria-label="دريسنج بواجهات زجاج"><img src="assets/img/2d118e5b8a.jpg" alt="دريسنج بواجهات زجاج — Perfect Design" loading="lazy" decoding="async"><span>دريسنج بواجهات زجاج</span></a>
+            <a class="pd-tile" data-project="static-f24" href="#p=static-f24" aria-label="واجهات عمارة سكنية بنية"><img src="assets/img/bd970aba46.webp" alt="واجهات عمارة سكنية بنية — Perfect Design" loading="lazy" decoding="async"><span>واجهات عمارة سكنية بنية</span></a>
+            <a class="pd-tile" data-project="static-20" href="#p=static-20" aria-label="شقة سكنية - ستايل كلاسيك هادئ"><img src="assets/img/34d8d16ce0.jpg" alt="شقة سكنية - ستايل كلاسيك هادئ — Perfect Design" loading="lazy" decoding="async"><span>شقة سكنية - ستايل كلاسيك هادئ</span></a>
+            <a class="pd-tile" data-project="static-14" href="#p=static-14" aria-label="مكتب شركة عقارية"><img src="assets/img/4cbf761e4a.jpg" alt="مكتب شركة عقارية — Perfect Design" loading="lazy" decoding="async"><span>مكتب شركة عقارية</span></a>
+            <a class="pd-tile" data-project="static-f15" href="#p=static-f15" aria-label="واجهات عمارة سكنية - إضاءة ليلية"><img src="assets/img/b0fa2e705c.webp" alt="واجهات عمارة سكنية - إضاءة ليلية — Perfect Design" loading="lazy" decoding="async"><span>واجهات عمارة سكنية - إضاءة ليلية</span></a>
+            <a class="pd-tile" data-project="static-4" href="#p=static-4" aria-label="شقة سكنية - ريسبشن مع فاصل خشبي"><img src="assets/img/dc2fc28a25.jpg" alt="شقة سكنية - ريسبشن مع فاصل خشبي — Perfect Design" loading="lazy" decoding="async"><span>شقة سكنية - ريسبشن مع فاصل خشبي</span></a>
+            <a class="pd-tile" data-project="static-6" href="#p=static-6" aria-label="بلان تسويق عقاري"><img src="assets/img/a068467229.jpg" alt="بلان تسويق عقاري — Perfect Design" loading="lazy" decoding="async"><span>بلان تسويق عقاري</span></a>
+            <a class="pd-tile" data-project="static-f27" href="#p=static-f27" aria-label="واجهة ومداخل عمارة"><img src="assets/img/cbd9a27836.jpg" alt="واجهة ومداخل عمارة — Perfect Design" loading="lazy" decoding="async"><span>واجهة ومداخل عمارة</span></a>
+            <a class="pd-tile" data-project="static-2" href="#p=static-2" aria-label="شقة سكنية - ريسبشن وغرف نوم"><img src="assets/img/3d8adfbb76.jpg" alt="شقة سكنية - ريسبشن وغرف نوم — Perfect Design" loading="lazy" decoding="async"><span>شقة سكنية - ريسبشن وغرف نوم</span></a>
+            <a class="pd-tile" data-project="static-12" href="#p=static-12" aria-label="شقة سكنية - مدخل وريسبشن وغرف نوم"><img src="assets/img/0500d62883.jpg" alt="شقة سكنية - مدخل وريسبشن وغرف نوم — Perfect Design" loading="lazy" decoding="async"><span>شقة سكنية - مدخل وريسبشن وغرف نوم</span></a>
+            <a class="pd-tile" data-project="static-21" href="#p=static-21" aria-label="مكتب محاماة"><img src="assets/img/c59997e431.jpg" alt="مكتب محاماة — Perfect Design" loading="lazy" decoding="async"><span>مكتب محاماة</span></a>
+            <a class="pd-tile" data-project="static-24" href="#p=static-24" aria-label="بلان فرش - شقة بنسختين"><img src="assets/img/8682645c80.png" alt="بلان فرش - شقة بنسختين — Perfect Design" loading="lazy" decoding="async"><span>بلان فرش - شقة بنسختين</span></a>
+            <a class="pd-tile" data-project="static-17" href="#p=static-17" aria-label="شوب دروينج - واجهات حوائط"><img src="assets/img/989db2d183.png" alt="شوب دروينج - واجهات حوائط — Perfect Design" loading="lazy" decoding="async"><span>شوب دروينج - واجهات حوائط</span></a>
+            <a class="pd-tile" data-project="static-k1" href="#p=static-k1" aria-label="مطبخ مودرن - أخضر زيتي وخشب طبيعي"><img src="assets/img/static-k1-1.jpg" alt="مطبخ مودرن - أخضر زيتي وخشب طبيعي — Perfect Design" loading="lazy" decoding="async"><span>مطبخ مودرن - أخضر زيتي وخشب طبيعي</span></a>
+    </div>
+<script>document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".pd-tile");if(!t)return;e.preventDefault();if(typeof openGallery==="function")openGallery(t.getAttribute("data-project"));});</script>
 </section>
 
 
@@ -3681,25 +3802,73 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
 
 
-<section class="projects-section" id="administrative">
+<section class="index-section" id="index">
 
     <div class="container">
 
         <div class="section-header">
 
-            <div class="section-number">01 / ADMINISTRATIVE & RETAIL</div>
+            <div class="section-number">فهرس الأعمال</div>
 
-            <h2 class="section-title">إداري وتجاري</h2>
+            <h2 class="section-title">اختار نوع الشغل</h2>
 
-            <p class="section-subtitle">مكاتب وكافيهات ومحلات بهوية واضحة وتفاصيل محسوبة.</p>
+            <p class="section-subtitle">37 مشروع بين سكني وواجهات ومخططات ورسومات تنفيذية وإداري.</p>
 
         </div>
 
-        <div class="projects-grid" id="grid-administrative"></div>
+        <div class="index-grid">
+            <a href="#residential" class="index-card">
+                <div class="index-number">01</div>
+                <h3>سكني</h3>
+                <p>10 مشروع</p>
+            </a>
+            <a href="#administrative" class="index-card">
+                <div class="index-number">02</div>
+                <h3>إداري وتجاري</h3>
+                <p>5 مشروع</p>
+            </a>
+            <a href="#facades" class="index-card">
+                <div class="index-number">03</div>
+                <h3>واجهات ومداخل</h3>
+                <p>7 مشروع</p>
+            </a>
+            <a href="#furniture-plans" class="index-card">
+                <div class="index-number">04</div>
+                <h3>توزيع أثاث (بلان فرش)</h3>
+                <p>7 مشروع</p>
+            </a>
+            <a href="#real-estate" class="index-card">
+                <div class="index-number">05</div>
+                <h3>مخططات تسويق عقاري</h3>
+                <p>1 مشروع</p>
+            </a>
+            <a href="#shop-drawing" class="index-card">
+                <div class="index-number">06</div>
+                <h3>رسومات تنفيذية (شوب دروينج)</h3>
+                <p>2 مشروع</p>
+            </a>
+            <a href="#dressing" class="index-card">
+                <div class="index-number">07</div>
+                <h3>دريسنج</h3>
+                <p>3 مشروع</p>
+            </a>
+            <a href="#kitchens" class="index-card">
+                <div class="index-number">08</div>
+                <h3>مطابخ</h3>
+                <p>1 مشروع</p>
+            </a>
+            <a href="#land-plot" class="index-card">
+                <div class="index-number">09</div>
+                <h3>تصميم معماري لقطعة أرض</h3>
+                <p>1 مشروع</p>
+            </a>
+        </div>
 
     </div>
 
 </section>
+
+
 
 <section class="projects-section" id="residential">
 
@@ -3707,7 +3876,7 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
         <div class="section-header">
 
-            <div class="section-number">02 / RESIDENTIAL</div>
+            <div class="section-number">01 / RESIDENTIAL</div>
 
             <h2 class="section-title">سكني</h2>
 
@@ -3716,6 +3885,26 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
         </div>
 
         <div class="projects-grid" id="grid-residential"></div>
+
+    </div>
+
+</section>
+
+<section class="projects-section" id="administrative">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">02 / ADMINISTRATIVE & RETAIL</div>
+
+            <h2 class="section-title">إداري وتجاري</h2>
+
+            <p class="section-subtitle">مكاتب وكافيهات ومحلات بهوية واضحة وتفاصيل محسوبة.</p>
+
+        </div>
+
+        <div class="projects-grid" id="grid-administrative"></div>
 
     </div>
 
@@ -3761,21 +3950,21 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
 </section>
 
-<section class="projects-section" id="dressing">
+<section class="projects-section" id="real-estate">
 
     <div class="container">
 
         <div class="section-header">
 
-            <div class="section-number">05 / DRESSING ROOMS</div>
+            <div class="section-number">05 / REAL ESTATE PLANS</div>
 
-            <h2 class="section-title">دريسنج</h2>
+            <h2 class="section-title">مخططات تسويق عقاري</h2>
 
-            <p class="section-subtitle">غرف ملابس مصممة لاستغلال كل سنتيمتر وتنظيم أنيق.</p>
+            <p class="section-subtitle">مخططات عرض تسويقي توضح الوحدات والمساحات.</p>
 
         </div>
 
-        <div class="projects-grid" id="grid-dressing"></div>
+        <div class="projects-grid" id="grid-real-estate"></div>
 
     </div>
 
@@ -3801,13 +3990,33 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
 </section>
 
+<section class="projects-section" id="dressing">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">07 / DRESSING ROOMS</div>
+
+            <h2 class="section-title">دريسنج</h2>
+
+            <p class="section-subtitle">غرف ملابس مصممة لاستغلال كل سنتيمتر وتنظيم أنيق.</p>
+
+        </div>
+
+        <div class="projects-grid" id="grid-dressing"></div>
+
+    </div>
+
+</section>
+
 <section class="projects-section" id="kitchens">
 
     <div class="container">
 
         <div class="section-header">
 
-            <div class="section-number">07 / KITCHENS</div>
+            <div class="section-number">08 / KITCHENS</div>
 
             <h2 class="section-title">مطابخ</h2>
 
@@ -3816,26 +4025,6 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
         </div>
 
         <div class="projects-grid" id="grid-kitchens"></div>
-
-    </div>
-
-</section>
-
-<section class="projects-section" id="real-estate">
-
-    <div class="container">
-
-        <div class="section-header">
-
-            <div class="section-number">08 / REAL ESTATE PLANS</div>
-
-            <h2 class="section-title">مخططات تسويق عقاري</h2>
-
-            <p class="section-subtitle">مخططات عرض تسويقي توضح الوحدات والمساحات.</p>
-
-        </div>
-
-        <div class="projects-grid" id="grid-real-estate"></div>
 
     </div>
 
