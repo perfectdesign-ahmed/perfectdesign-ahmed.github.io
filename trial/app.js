@@ -1780,6 +1780,16 @@ function openGallery(
 }
 
 
+function pdThumbSrc(src) {
+    try {
+        var clean = String(src).split("?")[0].replace(/^\/+/, "");
+        return "assets/thumbs/" + clean.replace(/\//g, "_") + ".thumb.webp";
+    } catch (e) {
+        return src;
+    }
+}
+
+
 function renderGallery() {
 
     if (
@@ -1868,10 +1878,11 @@ function renderGallery() {
             thumb.innerHTML = `
 
                 <img
-                    src="${src}"
+                    src="${pdThumbSrc(src)}"
                     alt=""
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
+                    onerror="this.onerror=null;this.src='${src}'"
                 >
 
             `;
