@@ -2861,6 +2861,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!slides.length || slides.length < 2) return;
 
+        if (window.__pdHeroRotation) return;
+        window.__pdHeroRotation = true;
+
         var captions = ["مكتب إداري — جدة", "غرفة نوم رئيسية", "واجهة عمارة سكنية"];
         var i = 0;
 
@@ -2876,7 +2879,10 @@ document.addEventListener("DOMContentLoaded", function () {
             void s.offsetWidth;
             s.classList.add("is-active");
 
-            if (counter) counter.textContent = "0" + (i + 1) + " / 0" + slides.length;
+            if (counter) {
+                counter.textContent =
+                    String(i + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
+            }
             if (caption && captions[i]) caption.textContent = captions[i];
 
         }, 7000);
