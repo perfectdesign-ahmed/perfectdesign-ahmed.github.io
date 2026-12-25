@@ -231,7 +231,7 @@ const STATIC_PROJECTS = [
  {
   "id": "static-9",
   "category": "shopdrawing",
-  "title": "شوب درونج - تفاصيل حوائط",
+  "title": "شوب دروينج - تفاصيل حوائط",
   "description": "رسومات تنفيذية بالمقاسات والخامات (دهانات وخشب وورق حائط) لحوائط الغرف.",
   "images": [
    "assets/img/982699672d.png",
@@ -356,7 +356,7 @@ const STATIC_PROJECTS = [
  {
   "id": "static-17",
   "category": "shopdrawing",
-  "title": "شوب درونج - واجهات حوائط",
+  "title": "شوب دروينج - واجهات حوائط",
   "description": "رسومات تنفيذية بالمقاسات لحوائط التلفزيون والمطبخ المفتوح والستائر.",
   "images": [
    "assets/img/989db2d183.png",
