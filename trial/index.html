@@ -3226,7 +3226,10 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
     flex: 1 1 auto;
 }
 
-.project-desc {
+/* the earlier "no expander" pass set .project-info p{display:block;overflow:visible},
+   which outranks a bare .project-desc selector - match it with a stronger one */
+.project-info p.project-desc,
+.project-card .project-info .project-desc {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
