@@ -3305,10 +3305,18 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 /* ---------- 2) reviews: masonry by CSS columns, cards hug their content ---------- */
 
 .reviews-grid {
-    display: block;
-    column-count: 3;
-    column-gap: 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
     margin-bottom: 44px;
+}
+
+.reviews-col {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
 }
 
 .review-card {
@@ -3316,18 +3324,17 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
     flex-direction: column;
     width: 100%;
     height: auto;
-    break-inside: avoid;
-    -webkit-column-break-inside: avoid;
-    page-break-inside: avoid;
-    margin: 0 0 24px;
+    margin: 0;
 }
 
 @media (max-width: 1100px) {
-    .reviews-grid { column-count: 2; }
+    .reviews-grid { flex-wrap: wrap; }
+    .reviews-col { flex: 1 1 calc(50% - 12px); }
 }
 
 @media (max-width: 760px) {
-    .reviews-grid { column-count: 1; }
+    .reviews-grid { flex-direction: column; }
+    .reviews-col { flex: 1 1 auto; width: 100%; }
 }
 
 
@@ -3363,8 +3370,8 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 .pd-tile {
     position: relative;
     flex: 0 0 auto;
-    width: 300px;
-    height: 190px;
+    width: 240px;
+    height: 160px;
     overflow: hidden;
     border: 1px solid rgba(255,255,255,.07);
     background: #0d0d0d;
@@ -3386,19 +3393,22 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
     position: absolute;
     inset: auto 0 0 0;
     padding: 26px 14px 12px;
-    font-size: 12.5px;
-    line-height: 1.5;
+    font-size: 12px;
+    line-height: 1.4;
     color: #fff;
     text-align: right;
     direction: rtl;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     background: linear-gradient(180deg, transparent, rgba(0,0,0,.82));
 }
 
 @media (max-width: 760px) {
     .pd-carousel { padding: 18px 0; }
     .pd-carousel-track { gap: 10px; animation-duration: 55s; }
-    .pd-tile { width: 210px; height: 136px; }
-    .pd-tile span { font-size: 11.5px; padding: 20px 10px 9px; }
+    .pd-tile { width: 150px; height: 100px; }
+    .pd-tile span { font-size: 11px; padding: 16px 8px 7px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3682,123 +3692,7 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
 </section>
 
-<section class="reviews-section" id="reviews">
 
-    <div class="container">
-
-        <div class="section-header">
-
-            <div class="section-number">
-                آراء العملاء
-            </div>
-
-            <h2 class="section-title">
-                رأي العميل هو أهم شهادة على الشغل
-            </h2>
-
-            <p class="section-subtitle">
-                آراء حقيقية من عملاء ومكاتب اشتغلت معاهم.
-            </p>
-
-        </div>
-
-        <div
-            class="reviews-grid"
-            id="reviewsGrid"
-        ></div>
-
-        <details class="review-form-box" id="reviewFormBox">
-
-            <summary class="btn">
-                اكتب رأيك
-            </summary>
-
-            <form id="reviewForm" novalidate>
-
-                <div class="review-form-row">
-
-                    <div class="form-group">
-                        <label for="reviewName">الاسم</label>
-                        <input
-                            type="text"
-                            id="reviewName"
-                            class="form-control"
-                            maxlength="60"
-                            autocomplete="name"
-                            placeholder="اسمك"
-                        >
-                    </div>
-
-                    <div class="form-group">
-                        <label for="reviewRole">المشروع أو الصفة (اختياري)</label>
-                        <input
-                            type="text"
-                            id="reviewRole"
-                            class="form-control"
-                            maxlength="60"
-                            placeholder="مثال: تصميم شقة - كفر الشيخ"
-                        >
-                    </div>
-
-                </div>
-
-                <div class="form-group">
-
-                    <label>التقييم</label>
-
-                    <div class="rating-input" id="ratingInput">
-                        <button type="button" aria-label="1 من 5" onclick="setRating(1)">★</button>
-                        <button type="button" aria-label="2 من 5" onclick="setRating(2)">★</button>
-                        <button type="button" aria-label="3 من 5" onclick="setRating(3)">★</button>
-                        <button type="button" aria-label="4 من 5" onclick="setRating(4)">★</button>
-                        <button type="button" aria-label="5 من 5" onclick="setRating(5)">★</button>
-                    </div>
-
-                </div>
-
-                <div class="form-group">
-                    <label for="reviewBody">رأيك</label>
-                    <textarea
-                        id="reviewBody"
-                        class="form-control"
-                        rows="4"
-                        maxlength="800"
-                        placeholder="اكتب تجربتك مع Perfect Design: التصميم، الالتزام، والتعامل."
-                    ></textarea>
-                </div>
-
-                <div class="review-hp" aria-hidden="true">
-                    <label for="reviewWebsite">Website</label>
-                    <input
-                        type="text"
-                        id="reviewWebsite"
-                        name="website"
-                        tabindex="-1"
-                        autocomplete="off"
-                    >
-                </div>
-
-                <button
-                    class="btn btn-gold"
-                    type="submit"
-                    id="reviewSubmit"
-                >
-                    إرسال الرأي
-                </button>
-
-                <div
-                    class="review-msg"
-                    id="reviewMsg"
-                    role="status"
-                ></div>
-
-            </form>
-
-        </details>
-
-    </div>
-
-</section>
 
 
 
@@ -4067,15 +3961,15 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
         <div class="integrated-strip">
             <figure class="stage-card" onclick="pdOpenStage('static-l1',0)">
-                <img src="assets/img/static-l1-2.jpg" alt="تصميم معماري لقطعة أرض — دور أرضي محلات" loading="lazy" decoding="async">
+                <img src="assets/img/static-l1-2.jpg" alt="تصميم معماري لقطعة أرض — دور أرضي محلات" loading="eager" decoding="async">
                 <figcaption><strong>دور أرضي محلات</strong>تقسيم المحلات والمداخل والحركة.</figcaption>
             </figure>
             <figure class="stage-card is-plan" onclick="pdOpenStage('static-l1',1)">
-                <img src="assets/img/static-l1-3.jpg" alt="تصميم معماري لقطعة أرض — دور أرضي استديو" loading="lazy" decoding="async">
+                <img src="assets/img/static-l1-3.jpg" alt="تصميم معماري لقطعة أرض — دور أرضي استديو" loading="eager" decoding="async">
                 <figcaption><strong>دور أرضي استديو</strong>وحدة استديو مستقلة بمدخلها.</figcaption>
             </figure>
             <figure class="stage-card is-plan" onclick="pdOpenStage('static-l1',2)">
-                <img src="assets/img/static-l1-4.jpg" alt="تصميم معماري لقطعة أرض — دور متكرر سكني" loading="lazy" decoding="async">
+                <img src="assets/img/static-l1-4.jpg" alt="تصميم معماري لقطعة أرض — دور متكرر سكني" loading="eager" decoding="async">
                 <figcaption><strong>دور متكرر سكني</strong>توزيع سكني متكرر على نفس القطعة.</figcaption>
             </figure>
         </div>
@@ -4105,6 +3999,170 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
     </div>
 
 </section>
+
+
+<section class="reviews-section" id="reviews">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">
+                آراء العملاء
+            </div>
+
+            <h2 class="section-title">
+                رأي العميل هو أهم شهادة على الشغل
+            </h2>
+
+            <p class="section-subtitle">
+                آراء حقيقية من عملاء ومكاتب اشتغلت معاهم.
+            </p>
+
+        </div>
+
+        <div
+            class="reviews-grid"
+            id="reviewsGrid"
+        ></div>
+
+        <details class="review-form-box" id="reviewFormBox">
+
+            <summary class="btn">
+                اكتب رأيك
+            </summary>
+
+            <form id="reviewForm" novalidate>
+
+                <div class="review-form-row">
+
+                    <div class="form-group">
+                        <label for="reviewName">الاسم</label>
+                        <input
+                            type="text"
+                            id="reviewName"
+                            class="form-control"
+                            maxlength="60"
+                            autocomplete="name"
+                            placeholder="اسمك"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reviewRole">المشروع أو الصفة (اختياري)</label>
+                        <input
+                            type="text"
+                            id="reviewRole"
+                            class="form-control"
+                            maxlength="60"
+                            placeholder="مثال: تصميم شقة - كفر الشيخ"
+                        >
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>التقييم</label>
+
+                    <div class="rating-input" id="ratingInput">
+                        <button type="button" aria-label="1 من 5" onclick="setRating(1)">★</button>
+                        <button type="button" aria-label="2 من 5" onclick="setRating(2)">★</button>
+                        <button type="button" aria-label="3 من 5" onclick="setRating(3)">★</button>
+                        <button type="button" aria-label="4 من 5" onclick="setRating(4)">★</button>
+                        <button type="button" aria-label="5 من 5" onclick="setRating(5)">★</button>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="reviewBody">رأيك</label>
+                    <textarea
+                        id="reviewBody"
+                        class="form-control"
+                        rows="4"
+                        maxlength="800"
+                        placeholder="اكتب تجربتك مع Perfect Design: التصميم، الالتزام، والتعامل."
+                    ></textarea>
+                </div>
+
+                <div class="review-hp" aria-hidden="true">
+                    <label for="reviewWebsite">Website</label>
+                    <input
+                        type="text"
+                        id="reviewWebsite"
+                        name="website"
+                        tabindex="-1"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <button
+                    class="btn btn-gold"
+                    type="submit"
+                    id="reviewSubmit"
+                >
+                    إرسال الرأي
+                </button>
+
+                <div
+                    class="review-msg"
+                    id="reviewMsg"
+                    role="status"
+                ></div>
+
+            </form>
+
+        </details>
+
+    </div>
+
+</section>
+
+<script>
+(function () {
+    function pdBalanceReviews() {
+        var grid = document.getElementById("reviewsGrid");
+        if (!grid) return;
+        var cards = [].slice.call(grid.querySelectorAll(".review-card"));
+        if (cards.length < 2) return;
+
+        cards.forEach(function (c, i) { if (c.dataset.pdi == null) c.dataset.pdi = i; });
+
+        var w = window.innerWidth;
+        var n = w <= 760 ? 1 : (w <= 1100 ? 2 : 3);
+        var order = cards.map(function (c) {
+            return { c: c, i: +c.dataset.pdi, h: c.getBoundingClientRect().height || 0 };
+        }).sort(function (a, b) { return b.h - a.h; });
+
+        var cols = [];
+        grid.innerHTML = "";
+        for (var k = 0; k < n; k++) {
+            var d = document.createElement("div");
+            d.className = "reviews-col";
+            grid.appendChild(d);
+            cols.push({ el: d, h: 0 });
+        }
+
+        order.forEach(function (o) {
+            cols.sort(function (a, b) { return a.h - b.h; });
+            cols[0].el.appendChild(o.c);
+            cols[0].h += o.h + 24;
+        });
+
+        cols.forEach(function (col) {
+            [].slice.call(col.el.children)
+                .sort(function (a, b) { return (+a.dataset.pdi) - (+b.dataset.pdi); })
+                .forEach(function (c) { col.el.appendChild(c); });
+        });
+    }
+
+    window.pdBalanceReviews = pdBalanceReviews;
+    [400, 1200, 2600, 4000].forEach(function (t) { setTimeout(pdBalanceReviews, t); });
+    var rt;
+    window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(pdBalanceReviews, 250); });
+})();
+</script>
 
 <section class="contact-section" id="contact">
 
