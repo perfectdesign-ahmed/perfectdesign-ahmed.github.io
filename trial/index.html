@@ -2957,6 +2957,7 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
 .gallery-bottom {
     display: flex;
+    direction: ltr;
     flex-direction: row-reverse;
     flex-wrap: nowrap;
     gap: 8px;
@@ -3144,35 +3145,133 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
     .hero-links { gap: 16px; }
 
-    .gallery-header { min-height: 54px; padding: 6px 0; }
+    /* 4) mobile lightbox: image hugs its own height, controls 12px under it,
+       description takes the slack, thumb row 20px clear of the screen edge */
+
+    .gallery-header { flex: 0 0 auto; min-height: 60px; padding: 6px 0; }
 
     .gallery-title { font-size: 13.5px; }
 
-    .gallery-main { padding: 0 8px; max-height: 56vh; margin-top: 0; }
+    .gallery-main {
+        flex: 0 0 auto;
+        max-height: none;
+        min-height: 0;
+        overflow: visible;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 0 8px;
+        margin: 0;
+    }
 
-    .gallery-image { max-height: 56vh; }
+    .gallery-image {
+        max-width: 100%;
+        max-height: none;
+        height: auto;
+        object-fit: contain;
+    }
 
-    .gallery-bar { padding: 10px 12px 2px; gap: 16px; margin-top: 14px; }
+    .gallery-bar {
+        margin-top: 12px;
+        padding: 0 12px;
+        gap: 18px;
+    }
 
     .gallery-arrow { width: 34px; height: 34px; font-size: 14px; }
 
     .gallery-desc {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        max-height: none;
+        margin: 12px 0 0;
+        padding: 0 16px 8px;
         font-size: 12.5px;
         line-height: 1.75;
-        padding: 6px 16px 10px;
-        max-height: 24vh;
-        overflow-y: auto;
     }
 
-    .gallery-bottom { padding: 8px 12px 12px; }
+    .gallery-bottom {
+        flex: 0 0 auto;
+        height: auto;
+        padding: 8px 12px 20px;
+    }
 
-    .gallery-thumb { width: 56px; height: 56px; }
+    .gallery-thumb { flex: 0 0 56px; width: 56px; height: 56px; }
 }
 
 /* mobile: the fixed bottom bar must never sit on the last content */
 @media (max-width: 760px) {
     body { padding-bottom: 78px; }
 }
+
+/* =========================================================
+   BRIEF 4 — card row heights, review form row, mobile lightbox
+========================================================= */
+
+/* ---------- 1) cards: one row height, footer on one line ---------- */
+
+.projects-grid {
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+}
+
+.project-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.project-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+}
+
+.project-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-height: 3.6em;
+}
+
+.project-footer { margin-top: auto; }
+
+/* ---------- 3) review form: one 56px row, 64px after the section ---------- */
+
+.reviews-section { padding: 100px 0 64px; }
+
+.review-form-box {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.review-form-box > summary {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    height: 56px;
+    min-height: 56px;
+    padding: 0 18px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 2px;
+    background: rgba(255,255,255,.02);
+    color: var(--muted);
+    font-size: 13.5px;
+}
+
+.review-form-box > summary:hover {
+    border-color: rgba(201,162,39,.5);
+    color: var(--gold);
+}
+
+.review-form-box[open] > summary { margin-bottom: 16px; }
+
+.review-form-box form { margin-top: 0; }
 
 </style>
 </head>
