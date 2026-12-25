@@ -3416,6 +3416,37 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
     .pd-carousel-track { animation: none; }
 }
 
+
+/* =========================================================
+   أقسام فيها كارت أو اتنين: تتوسّط في نص الصف بعرض كارت عادي
+========================================================= */
+
+.projects-grid.is-sparse {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 22px;
+}
+
+.projects-grid.is-sparse > .project-card {
+    flex: 0 0 calc((100% - 44px) / 3);
+    max-width: calc((100% - 44px) / 3);
+}
+
+@media (max-width:1000px) {
+    .projects-grid.is-sparse > .project-card {
+        flex: 0 0 calc((100% - 22px) / 2);
+        max-width: calc((100% - 22px) / 2);
+    }
+}
+
+@media (max-width:700px) {
+    .projects-grid.is-sparse > .project-card {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
 </style>
 </head>
 
@@ -4161,6 +4192,16 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
     [400, 1200, 2600, 4000].forEach(function (t) { setTimeout(pdBalanceReviews, t); });
     var rt;
     window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(pdBalanceReviews, 250); });
+
+    /* أقسام فيها كارت أو اتنين: تتوسّط بنفس عرض الكارت العادي، من غير ما تتمدد */
+    function pdCenterSparse() {
+        document.querySelectorAll(".projects-grid").forEach(function (g) {
+            var n = g.querySelectorAll(".project-card").length;
+            if (n > 0 && n < 3) { g.classList.add("is-sparse"); } else { g.classList.remove("is-sparse"); }
+        });
+    }
+    window.pdCenterSparse = pdCenterSparse;
+    [400, 1200, 2600, 4000].forEach(function (t) { setTimeout(pdCenterSparse, t); });
 })();
 </script>
 
