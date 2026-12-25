@@ -3241,7 +3241,10 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
 /* ---------- 3) review form: one 56px row, 64px after the section ---------- */
 
-.reviews-section { padding: 100px 0 64px; }
+.reviews-section { padding: 100px 0 0; }
+
+/* the "write a review" row is followed by exactly 64px, then the projects start */
+#administrative { padding-top: 64px; }
 
 .review-form-box {
     max-width: 720px;
