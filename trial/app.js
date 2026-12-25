@@ -1870,7 +1870,7 @@ function renderGallery() {
                 <img
                     src="${src}"
                     alt=""
-                    loading="${index === currentGalleryIndex ? "eager" : "lazy"}"
+                    loading="eager"
                     decoding="async"
                 >
 

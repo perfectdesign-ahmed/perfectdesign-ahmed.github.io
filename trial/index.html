@@ -3203,11 +3203,21 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
 
     .gallery-bottom {
         flex: 0 0 auto;
+        display: flex;
         height: auto;
+        gap: 6px;
         padding: 8px 12px 20px;
     }
 
-    .gallery-thumb { flex: 0 0 56px; width: 56px; height: 56px; }
+    .gallery-thumb {
+        flex: 0 0 56px;
+        width: 56px;
+        height: 56px;
+        background: #141414;
+        border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .gallery-thumb.active { border-color: var(--gold); }
 }
 
 /* mobile: the fixed bottom bar must never sit on the last content */
