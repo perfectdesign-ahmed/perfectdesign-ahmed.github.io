@@ -324,9 +324,29 @@ function escapeHtml(text) {
 
 function pdAssetFix() {
 
-    /* المسارات في data.js جاهزة ومظبوطة، مفيش حاجة تتعدل */
+    /* المشاريع المحفوظة في قاعدة البيانات فيها مسارات زي "images/x.jpg"،
+       بنحوّلها لمسار مطلق. مسارات assets/ بتاعتنا بتفضل زي ما هي. */
 
-    return;
+    if (typeof projects === "undefined" || !Array.isArray(projects)) return;
+
+    projects.forEach(function (p) {
+
+        if (p && Array.isArray(p.images)) {
+
+            p.images = p.images.map(function (u) {
+
+                if (typeof u !== "string" || !u) return u;
+                if (u.charAt(0) === "/" || u.charAt(0) === "#") return u;
+                if (/^(https?:|data:|blob:)/i.test(u)) return u;
+                if (u.indexOf("assets/") === 0) return u;
+
+                return "/" + u;
+
+            });
+
+        }
+
+    });
 
 }
 
