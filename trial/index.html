@@ -3192,7 +3192,9 @@ h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
         flex: 1 1 auto;
         min-height: 0;
         overflow-y: auto;
-        max-height: 26vh;
+        /* grows into the leftover height so the gaps above and below the
+           image stay small; scrolls past this on long descriptions */
+        max-height: 34vh;
         margin: 0;
         padding: 0 16px 8px;
         font-size: 12.5px;
