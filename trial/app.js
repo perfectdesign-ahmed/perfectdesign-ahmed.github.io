@@ -429,25 +429,18 @@ function buildProjectCard(project, section, index, isAdmin) {
             (dim ? ' width="' + dim[0] + '" height="' + dim[1] + '"' : "") +
             ' loading="' + (eager ? "eager" : "lazy") + '" decoding="async"' +
             (eager ? ' fetchpriority="high"' : "") + '>' +
-            '<div class="project-badge">' + escapeHtml(badge) + '</div>' +
             '<div class="card-overlay">' +
                 '<span>' + escapeHtml(badge) + '</span>' +
                 '<strong>' + escapeHtml(project.title) + '</strong>' +
             '</div>' +
-            '<div class="photo-count">' + imageCount + ' صور</div>' +
         '</div>' +
 
         '<div class="project-info">' +
             '<h3>' + escapeHtml(project.title) + '</h3>' +
-            '<div class="project-facts">' +
-                factBits.map(function (f) {
-                    return '<span class="fact">' + escapeHtml(f) + '</span>';
-                }).join("") +
-            '</div>' +
             '<p class="project-desc">' + escapeHtml(project.description) + '</p>' +
             '<div class="project-footer">' +
                 '<span class="project-category">' + escapeHtml(badge) + '</span>' +
-                '<span class="project-arrow">←</span>' +
+                '<span class="photo-count">' + imageCount + ' صور</span>' +
             '</div>' +
         '</div>';
 
@@ -1830,7 +1823,7 @@ function renderGallery() {
             "galleryCounter"
         )
         .textContent =
-        `صورة ${String(currentGalleryIndex + 1).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[+d])} من ${String(images.length).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[+d])}`;
+        String(currentGalleryIndex + 1).padStart(2, "0") + " / " + String(images.length).padStart(2, "0");
 
 
     const thumbs =
