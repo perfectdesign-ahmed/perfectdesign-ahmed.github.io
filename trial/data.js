@@ -26,7 +26,9 @@ const STATIC_PROJECTS = [
    "/images/office-assis/office-16.jpg",
    "/images/office-assis/office-18.jpg",
    "/images/office-assis/office-17.jpg"
-  ]
+  ],
+  "score": 9.5,
+  "plan": false
  },
  {
   "id": "static-suite-1",
@@ -46,7 +48,9 @@ const STATIC_PROJECTS = [
    "/images/suite/suite-10.jpg",
    "/images/suite/suite-11.jpg",
    "/images/suite/suite-08.jpg"
-  ]
+  ],
+  "score": 9.5,
+  "plan": false
  },
  {
   "id": "static-d1",
@@ -58,7 +62,9 @@ const STATIC_PROJECTS = [
    "assets/img/static-d1-2.jpg",
    "assets/img/static-d1-3.jpg",
    "assets/img/static-d1-4.jpg"
-  ]
+  ],
+  "score": 7.6,
+  "plan": false
  },
  {
   "id": "static-d2",
@@ -66,11 +72,13 @@ const STATIC_PROJECTS = [
   "title": "دريسنج روم - خشب غامق وزجاج أسود",
   "description": "غرفة ملابس بطابع غامق: أرفف خشبية مفتوحة، واجهات زجاجية سوداء، وكونسول بمرايا دائرية.",
   "images": [
+   "assets/img/static-d2-4.jpg",
    "assets/img/static-d2-1.jpg",
    "assets/img/static-d2-2.jpg",
-   "assets/img/static-d2-3.jpg",
-   "assets/img/static-d2-4.jpg"
-  ]
+   "assets/img/static-d2-3.jpg"
+  ],
+  "score": 4.2,
+  "plan": false
  },
  {
   "id": "static-k1",
@@ -90,7 +98,9 @@ const STATIC_PROJECTS = [
    "assets/img/static-k1-10.jpg",
    "assets/img/static-k1-11.jpg",
    "assets/img/static-k1-12.jpg"
-  ]
+  ],
+  "score": 7.8,
+  "plan": false
  },
  {
   "id": "static-f7",
@@ -101,7 +111,9 @@ const STATIC_PROJECTS = [
    "assets/img/static-f7-1.jpg",
    "assets/img/static-f7-2.jpg",
    "assets/img/static-f7-3.jpg"
-  ]
+  ],
+  "score": 7.2,
+  "plan": false
  },
  {
   "id": "static-l1",
@@ -109,11 +121,12 @@ const STATIC_PROJECTS = [
   "title": "تصميم معماري لقطعة أرض",
   "description": "تصميم معماري متكامل لقطعة أرض: كروكي الأرض بالأبعاد والمساحات، دور أرضي محلات، دور أرضي استديو، ودور متكرر سكني.",
   "images": [
-   "assets/img/static-l1-1.jpg",
    "assets/img/static-l1-2.jpg",
    "assets/img/static-l1-3.jpg",
    "assets/img/static-l1-4.jpg"
-  ]
+  ],
+  "score": 3.5,
+  "plan": true
  },
  {
   "id": "static-1",
@@ -125,7 +138,9 @@ const STATIC_PROJECTS = [
    "assets/img/d500f10f7b.png",
    "assets/img/2a776b0481.png",
    "assets/img/124074d394.png"
-  ]
+  ],
+  "score": 6.8,
+  "plan": true
  },
  {
   "id": "static-2",
@@ -145,7 +160,9 @@ const STATIC_PROJECTS = [
    "assets/img/d5da22f751.jpg",
    "assets/img/0ece17e4d8.jpg",
    "assets/img/2f9ed78ca0.jpg"
-  ]
+  ],
+  "score": 8.0,
+  "plan": false
  },
  {
   "id": "static-3",
@@ -154,7 +171,9 @@ const STATIC_PROJECTS = [
   "description": "مسقط أفقي مفروش لمكتب إداري بغرف اجتماعات وإدارة.",
   "images": [
    "assets/img/4ae8840a7d.png"
-  ]
+  ],
+  "score": 5.5,
+  "plan": true
  },
  {
   "id": "static-4",
@@ -169,7 +188,9 @@ const STATIC_PROJECTS = [
    "assets/img/3f6d28b3c3.jpg",
    "assets/img/b7f311ca76.jpg",
    "assets/img/ad4e33765a.jpg"
-  ]
+  ],
+  "score": 8.3,
+  "plan": false
  },
  {
   "id": "static-5",
@@ -183,7 +204,9 @@ const STATIC_PROJECTS = [
    "assets/img/364e7102eb.jpg",
    "assets/img/697ca9a055.jpg",
    "assets/img/c00f06a4cc.jpg"
-  ]
+  ],
+  "score": 8.8,
+  "plan": false
  },
  {
   "id": "static-6",
@@ -198,7 +221,9 @@ const STATIC_PROJECTS = [
    "assets/img/926ed01942.jpg",
    "assets/img/e68abcdb8a.jpg",
    "assets/img/aa9a712e9d.jpg"
-  ]
+  ],
+  "score": 8.2,
+  "plan": true
  },
  {
   "id": "static-7",
@@ -213,7 +238,9 @@ const STATIC_PROJECTS = [
    "assets/img/634da5c8c5.jpg",
    "assets/img/d2aff31dc0.jpg",
    "assets/img/8f4736348b.jpg"
-  ]
+  ],
+  "score": 7.5,
+  "plan": false
  },
  {
   "id": "static-8",
@@ -226,7 +253,9 @@ const STATIC_PROJECTS = [
    "assets/img/3ed3ba8e96.jpg",
    "assets/img/eed53cf57e.jpg",
    "assets/img/d6eabe7c12.jpg"
-  ]
+  ],
+  "score": 7.8,
+  "plan": false
  },
  {
   "id": "static-9",
@@ -239,7 +268,9 @@ const STATIC_PROJECTS = [
    "assets/img/b256c5819f.png",
    "assets/img/93212c41cc.png",
    "assets/img/a2d20964bf.png"
-  ]
+  ],
+  "score": 6.5,
+  "plan": true
  },
  {
   "id": "static-10",
@@ -249,7 +280,9 @@ const STATIC_PROJECTS = [
   "images": [
    "assets/img/bb4d49fb25.png",
    "assets/img/88c29fbbf6.png"
-  ]
+  ],
+  "score": 4.0,
+  "plan": true
  },
  {
   "id": "static-11",
@@ -263,7 +296,9 @@ const STATIC_PROJECTS = [
    "assets/img/ba70ae6368.jpg",
    "assets/img/315958995d.jpg",
    "assets/img/1a0b762f91.jpg"
-  ]
+  ],
+  "score": 5.5,
+  "plan": false
  },
  {
   "id": "static-12",
@@ -271,10 +306,10 @@ const STATIC_PROJECTS = [
   "title": "شقة سكنية - مدخل وريسبشن وغرف نوم",
   "description": "تصميم شقة متكاملة بمدخل وسفرة وريسبشن وغرف نوم بألوان ترابية.",
   "images": [
+   "assets/img/0500d62883.jpg",
    "assets/img/9d85587be0.jpg",
    "assets/img/58a15b7a47.jpg",
    "assets/img/f949675bc2.jpg",
-   "assets/img/0500d62883.jpg",
    "assets/img/ef5829e2db.jpg",
    "assets/img/331b3a2207.jpg",
    "assets/img/ffb599784d.jpg",
@@ -287,7 +322,9 @@ const STATIC_PROJECTS = [
    "assets/img/87d7d8bec8.jpg",
    "assets/img/8185dbb9db.jpg",
    "assets/img/a51927fb6e.jpg"
-  ]
+  ],
+  "score": 8.0,
+  "plan": false
  },
  {
   "id": "static-13",
@@ -304,7 +341,9 @@ const STATIC_PROJECTS = [
    "assets/img/eb39c6d17e.jpg",
    "assets/img/5189f0b403.jpg",
    "assets/img/ef5b8cce26.jpg"
-  ]
+  ],
+  "score": 9.0,
+  "plan": false
  },
  {
   "id": "static-14",
@@ -321,7 +360,9 @@ const STATIC_PROJECTS = [
    "assets/img/918eeb7de1.jpg",
    "assets/img/72c6c26195.jpg",
    "assets/img/94b4ff8cc2.jpg"
-  ]
+  ],
+  "score": 8.5,
+  "plan": false
  },
  {
   "id": "static-15",
@@ -333,7 +374,9 @@ const STATIC_PROJECTS = [
    "assets/img/a085653d75.jpg",
    "assets/img/e3d264bc9f.jpg",
    "assets/img/45d1b8077c.jpg"
-  ]
+  ],
+  "score": 8.8,
+  "plan": false
  },
  {
   "id": "static-16",
@@ -351,7 +394,9 @@ const STATIC_PROJECTS = [
    "assets/img/75afcb5c60.jpg",
    "assets/img/77e47c811b.jpg",
    "assets/img/fb744e2946.jpg"
-  ]
+  ],
+  "score": 7.0,
+  "plan": false
  },
  {
   "id": "static-17",
@@ -363,7 +408,9 @@ const STATIC_PROJECTS = [
    "assets/img/8f0d75a1fa.png",
    "assets/img/f4416cacf5.png",
    "assets/img/bf738b71dc.png"
-  ]
+  ],
+  "score": 7.2,
+  "plan": false
  },
  {
   "id": "static-18",
@@ -372,7 +419,9 @@ const STATIC_PROJECTS = [
   "description": "مسقط أفقي مفروش لكافيه بترتيب الطاولات والكاونتر والحمامات.",
   "images": [
    "assets/img/213aec03d6.png"
-  ]
+  ],
+  "score": 4.8,
+  "plan": true
  },
  {
   "id": "static-19",
@@ -388,7 +437,9 @@ const STATIC_PROJECTS = [
    "assets/img/7a32b5800d.jpg",
    "assets/img/8ef578c4d6.jpg",
    "assets/img/3e231bbfae.jpg"
-  ]
+  ],
+  "score": 6.5,
+  "plan": false
  },
  {
   "id": "static-20",
@@ -407,7 +458,9 @@ const STATIC_PROJECTS = [
    "assets/img/adb961d4f7.jpg",
    "assets/img/47438b6df2.jpg",
    "assets/img/56379f4406.jpg"
-  ]
+  ],
+  "score": 8.6,
+  "plan": false
  },
  {
   "id": "static-21",
@@ -419,7 +472,9 @@ const STATIC_PROJECTS = [
    "assets/img/116134fa80.jpg",
    "assets/img/d1f4ade5c8.jpg",
    "assets/img/d9d08c56b9.jpg"
-  ]
+  ],
+  "score": 8.0,
+  "plan": false
  },
  {
   "id": "static-22",
@@ -428,7 +483,9 @@ const STATIC_PROJECTS = [
   "description": "مسقط أفقي مفروش لشقة بغرف نوم ومطبخ وصالة.",
   "images": [
    "assets/img/3e91c5369a.png"
-  ]
+  ],
+  "score": 5.8,
+  "plan": true
  },
  {
   "id": "static-23",
@@ -437,7 +494,9 @@ const STATIC_PROJECTS = [
   "description": "مسقط تفصيلي بالمقاسات لغرفتين.",
   "images": [
    "assets/img/103e5ea4ee.png"
-  ]
+  ],
+  "score": 3.8,
+  "plan": true
  },
  {
   "id": "static-24",
@@ -447,7 +506,9 @@ const STATIC_PROJECTS = [
   "images": [
    "assets/img/8682645c80.png",
    "assets/img/c0f8cb47be.png"
-  ]
+  ],
+  "score": 7.2,
+  "plan": true
  },
  {
   "id": "static-f5",
@@ -457,7 +518,9 @@ const STATIC_PROJECTS = [
   "images": [
    "assets/img/1c0768906d.jpg",
    "assets/img/c6d3e44014.jpg"
-  ]
+  ],
+  "score": 5.5,
+  "plan": false
  },
  {
   "id": "static-f15",
@@ -465,10 +528,12 @@ const STATIC_PROJECTS = [
   "title": "واجهات عمارة سكنية - إضاءة ليلية",
   "description": "ثلاث لقطات ليلية لعمارة سكنية بتفاصيل إضاءة دافئة وبلكونات ومحلات.",
   "images": [
-   "assets/img/b0fa2e705c.png",
-   "assets/img/bdaad41a42.png",
-   "assets/img/eac15cb6a7.png"
-  ]
+   "assets/img/b0fa2e705c.webp",
+   "assets/img/bdaad41a42.webp",
+   "assets/img/eac15cb6a7.webp"
+  ],
+  "score": 8.5,
+  "plan": false
  },
  {
   "id": "static-f21",
@@ -476,15 +541,17 @@ const STATIC_PROJECTS = [
   "title": "واجهة ومدخل عمارة سكنية",
   "description": "ثلاث واجهات لعمارة بأبراج ضيقة، مع مدخل زجاج وردهة بالرخام والإضاءة والكنبة.",
   "images": [
+   "assets/img/fbffedb751.jpg",
    "assets/img/5b3f8c0426.png",
    "assets/img/94d6b2c0a7.png",
    "assets/img/acbb93026d.jpg",
    "assets/img/39c128f846.jpg",
-   "assets/img/fbffedb751.jpg",
    "assets/img/ddbfc2955e.jpg",
    "assets/img/f7d70aa71e.jpg",
    "assets/img/312f764ad9.jpg"
-  ]
+  ],
+  "score": 4.0,
+  "plan": false
  },
  {
   "id": "static-f24",
@@ -492,10 +559,12 @@ const STATIC_PROJECTS = [
   "title": "واجهات عمارة سكنية بنية",
   "description": "ثلاث واجهات لعمارة سكنية بألوان البني والبيج وبلكونات وجراجات في الدور الأرضي.",
   "images": [
-   "assets/img/bd970aba46.png",
+   "assets/img/bd970aba46.webp",
    "assets/img/5b4654af01.jpg",
    "assets/img/bc542c0014.jpg"
-  ]
+  ],
+  "score": 8.8,
+  "plan": false
  },
  {
   "id": "static-f27",
@@ -508,7 +577,9 @@ const STATIC_PROJECTS = [
    "assets/img/f30fe6873d.jpg",
    "assets/img/f0f5959700.jpg",
    "assets/img/7903df0706.jpg"
-  ]
+  ],
+  "score": 8.2,
+  "plan": false
  },
  {
   "id": "static-f6",
@@ -522,7 +593,9 @@ const STATIC_PROJECTS = [
    "assets/img/static-f6-4.jpg",
    "assets/img/static-f6-5.jpg",
    "assets/img/static-f6-6.jpg"
-  ]
+  ],
+  "score": 6.8,
+  "plan": false
  }
 ];
 
@@ -786,6 +859,10 @@ const PD_IMG_SIZE = {
 1000,
 834
 ],
+"assets/img/static-d2-4.jpg": [
+1000,
+563
+],
 "assets/img/static-d2-1.jpg": [
 1000,
 1333
@@ -795,10 +872,6 @@ const PD_IMG_SIZE = {
 1333
 ],
 "assets/img/static-d2-3.jpg": [
-1000,
-563
-],
-"assets/img/static-d2-4.jpg": [
 1000,
 563
 ],
@@ -861,10 +934,6 @@ const PD_IMG_SIZE = {
 "assets/img/static-f7-3.jpg": [
 1000,
 1000
-],
-"assets/img/static-l1-1.jpg": [
-1400,
-1087
 ],
 "assets/img/static-l1-2.jpg": [
 1600,
@@ -1126,6 +1195,10 @@ const PD_IMG_SIZE = {
 1280,
 720
 ],
+"assets/img/0500d62883.jpg": [
+1280,
+720
+],
 "assets/img/9d85587be0.jpg": [
 1280,
 720
@@ -1135,10 +1208,6 @@ const PD_IMG_SIZE = {
 720
 ],
 "assets/img/f949675bc2.jpg": [
-1280,
-720
-],
-"assets/img/0500d62883.jpg": [
 1280,
 720
 ],
@@ -1454,17 +1523,21 @@ const PD_IMG_SIZE = {
 600,
 800
 ],
-"assets/img/b0fa2e705c.png": [
+"assets/img/b0fa2e705c.webp": [
 875,
 800
 ],
-"assets/img/bdaad41a42.png": [
+"assets/img/bdaad41a42.webp": [
 1067,
 800
 ],
-"assets/img/eac15cb6a7.png": [
+"assets/img/eac15cb6a7.webp": [
 1067,
 800
+],
+"assets/img/fbffedb751.jpg": [
+1280,
+720
 ],
 "assets/img/5b3f8c0426.png": [
 267,
@@ -1482,10 +1555,6 @@ const PD_IMG_SIZE = {
 1204,
 800
 ],
-"assets/img/fbffedb751.jpg": [
-1280,
-720
-],
 "assets/img/ddbfc2955e.jpg": [
 1280,
 720
@@ -1498,7 +1567,7 @@ const PD_IMG_SIZE = {
 1280,
 720
 ],
-"assets/img/bd970aba46.png": [
+"assets/img/bd970aba46.webp": [
 776,
 800
 ],

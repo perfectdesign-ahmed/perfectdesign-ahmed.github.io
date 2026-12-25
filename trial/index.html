@@ -32,9 +32,9 @@
 
 <link rel="preload" as="image" href="assets/hero-portrait.png" fetchpriority="high">
 <link rel="preload" as="image" href="assets/pd-badge.png" fetchpriority="high">
-<link rel="preload" as="image" href="/images/suite/suite-02.jpg" fetchpriority="high">
-<link rel="preload" as="image" href="assets/img/static-d1-1.jpg">
-<link rel="preload" as="image" href="assets/img/static-d2-1.jpg">
+<link rel="preload" as="image" href="/images/office-assis/office-02.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/96539dff42.jpg">
+<link rel="preload" as="image" href="assets/img/4cbf761e4a.jpg">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/tajawal-400-arabic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cairo-700-arabic.woff2" crossorigin>
 
@@ -1764,114 +1764,6 @@ textarea.form-control {
 .index-card:hover{transform:translateY(-4px);border-color:var(--gold)}
 @media(max-width:900px){.nav-links{display:none}}
 
-/* =========================================================
-   MOTION LAYER - entrance & scroll choreography
-========================================================= */
-
-@keyframes pdRise {
-    from { opacity: 0; transform: translateY(26px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes pdHeroTitle {
-    from { opacity: 0; transform: translateY(48px); clip-path: inset(0 0 100% 0); }
-    to   { opacity: 1; transform: translateY(0);    clip-path: inset(-5% 0 -12% 0); }
-}
-
-@keyframes pdLineGrow {
-    from { transform: scaleX(0); }
-    to   { transform: scaleX(1); }
-}
-
-@keyframes pdHeroVisual {
-    from { opacity: 0; transform: scale(1.07) translateY(26px); }
-    to   { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes pdGlowBreath {
-    from { opacity: .55; transform: scale(1); }
-    to   { opacity: 1;   transform: scale(1.16); }
-}
-
-@keyframes pdHeaderIn {
-    from { transform: translateY(-100%); }
-    to   { transform: translateY(0); }
-}
-
-@keyframes pdModalIn {
-    from { opacity: 0; transform: translateY(28px) scale(.96); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes pdFade {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-}
-
-/* luxury touches */
-::selection { background: rgba(212,175,55,.28); color: var(--white); }
-
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: var(--black); }
-::-webkit-scrollbar-thumb { background: #262626; border-radius: 8px; border: 2px solid var(--black); }
-::-webkit-scrollbar-thumb:hover { background: rgba(212,175,55,.55); }
-
-.header {
-    transition: box-shadow .45s ease, border-color .45s ease;
-}
-
-.header.pd-scrolled {
-    border-bottom-color: rgba(212,175,55,.28);
-    box-shadow: 0 18px 50px rgba(0,0,0,.55);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-
-    /* header entrance */
-    .js .header { animation: pdHeaderIn .8s cubic-bezier(.16,1,.3,1); }
-
-    /* hero entrance choreography */
-    .js .eyebrow { opacity: 0; animation: pdRise .9s .1s cubic-bezier(.16,1,.3,1) forwards; }
-    .js .eyebrow::before {
-        transform: scaleX(0);
-        transform-origin: right;
-        animation: pdLineGrow .8s .4s cubic-bezier(.16,1,.3,1) forwards;
-    }
-    .js .hero h1 { opacity: 0; animation: pdHeroTitle 1.15s .3s cubic-bezier(.16,1,.3,1) forwards; }
-    .js .hero-description { opacity: 0; animation: pdRise .95s .62s cubic-bezier(.16,1,.3,1) forwards; }
-    .js .hero-owner { opacity: 0; animation: pdRise .95s .78s cubic-bezier(.16,1,.3,1) forwards; }
-    .js .hero-buttons { opacity: 0; animation: pdRise .95s .94s cubic-bezier(.16,1,.3,1) forwards; }
-    .js .hero-visual { opacity: 0; animation: pdHeroVisual 1.4s .42s cubic-bezier(.16,1,.3,1) forwards; }
-    .js .hero::before { animation: pdGlowBreath 9s ease-in-out infinite alternate; }
-
-    /* scroll reveals (tagged by JS) */
-    .js .pd-reveal {
-        opacity: 0;
-        transform: translateY(38px) scale(.98);
-        transition:
-            opacity .9s cubic-bezier(.16,1,.3,1),
-            transform .9s cubic-bezier(.16,1,.3,1);
-        will-change: opacity, transform;
-    }
-    .js .pd-reveal.pd-in { opacity: 1; transform: translateY(0) scale(1); }
-
-    .js .pd-reveal-soft {
-        opacity: 0;
-        transform: translateY(24px);
-        transition:
-            opacity .85s cubic-bezier(.16,1,.3,1),
-            transform .85s cubic-bezier(.16,1,.3,1);
-        will-change: opacity, transform;
-    }
-    .js .pd-reveal-soft.pd-in { opacity: 1; transform: translateY(0); }
-
-    /* modal entrances */
-    .modal.active .modal-box { animation: pdModalIn .5s cubic-bezier(.16,1,.3,1); }
-    .modal.active { animation: pdFade .3s ease; }
-    .gallery-modal.active { animation: pdFade .35s ease; }
-}
-
-
 /* ================= CLIENT REVIEWS ================= */
 
 .reviews-section {
@@ -2618,10 +2510,378 @@ img { max-width: 100%; }
     .services-grid { grid-template-columns: 1fr; }
 }
 
+
+/* =========================================================
+   RESTRAINT LAYER — hand-built feel
+   one easing, one duration, gold as accent only
+========================================================= */
+
+:root {
+    --ease: cubic-bezier(.22,1,.36,1);
+    --dur: 850ms;
+    --dur-fast: 240ms;
+    --body-grey: #a8a49b;
+}
+
+/* ---------- typography ---------- */
+
+body { color: var(--body-grey); }
+
+h1, h2, .section-title {
+    font-family: "Cairo", "Tajawal", Arial, sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    color: var(--white);
+}
+
+.section-title {
+    font-size: clamp(26px, 3.4vw, 40px);
+    position: relative;
+    padding-bottom: 18px;
+}
+
+.section-title::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    right: 50%;
+    transform: translateX(50%);
+    width: 46px;
+    height: 1px;
+    background: var(--gold);
+    opacity: .8;
+}
+
+.section-subtitle {
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+p, .project-desc, .review-text, .service-card p { color: var(--body-grey); }
+
+/* gold never on body copy */
+.project-desc, .review-text, .service-card p, .hero-description { color: var(--body-grey); }
+
+/* ---------- loader ---------- */
+
+.pd-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 12000;
+    background: #080808;
+    display: grid;
+    place-items: center;
+    transition: opacity 300ms var(--ease);
+}
+
+.pd-loader.is-done { opacity: 0; pointer-events: none; }
+
+.pd-loader-mark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.pd-loader-mark span {
+    font-family: "Cairo", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 30px;
+    letter-spacing: .12em;
+    color: var(--gold);
+}
+
+.pd-loader-mark svg { width: 92px; height: 2px; overflow: visible; }
+
+.pd-loader-mark line {
+    stroke: var(--gold);
+    stroke-width: 1;
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
+    animation: pdLine 620ms var(--ease) forwards;
+}
+
+@keyframes pdLine { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .pd-loader-mark line { animation: none; stroke-dashoffset: 0; }
+}
+
+/* ---------- reveal: one gesture, once ---------- */
+
+[data-reveal] {
+    clip-path: inset(8% 0 0 0);
+    transform: scale(1.04);
+    transition: clip-path var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+[data-reveal].is-in {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal] { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- hero ---------- */
+
+.hero-visual {
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.hero-still {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    align-self: center;
+}
+
+.hero-still img,
+.hero-video {
+    display: block;
+    align-self: start;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border: 1px solid rgba(212,175,55,.28);
+    background: #101010;
+}
+
+.hero-still img.is-behind-video { display: none; }
+
+.hero-video[hidden] { display: none; }
+
+.hero-still::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(255,255,255,.06);
+    pointer-events: none;
+    display: none;
+}
+
+.hero-still figcaption {
+    margin-top: 12px;
+    font-size: 12.5px;
+    letter-spacing: .04em;
+    color: var(--muted);
+    text-align: left;
+}
+
+/* ---------- stats band ---------- */
+
+.stats-band {
+    border-top: 1px solid rgba(255,255,255,.07);
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    padding: 26px 0;
+}
+
+.stats-inner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    font-family: "Cairo", Arial, sans-serif;
+    font-weight: 900;
+    font-size: clamp(24px, 2.6vw, 34px);
+    color: var(--white);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat span {
+    font-size: 12.5px;
+    color: var(--muted);
+    letter-spacing: .06em;
+}
+
+/* ---------- project card: quiet hover overlay ---------- */
+
+.card-overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 40px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.78) 70%);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease);
+    pointer-events: none;
+}
+
+.card-overlay span {
+    font-size: 11px;
+    letter-spacing: .14em;
+    color: var(--gold);
+    text-transform: uppercase;
+}
+
+.card-overlay strong {
+    font-size: 14px;
+    color: var(--white);
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.project-card:hover .card-overlay { opacity: 1; }
+
+/* the photo-count chip stays, but quiet */
+.photo-count {
+    background: rgba(0,0,0,.6);
+    border: 1px solid rgba(255,255,255,.1);
+    color: #d8d8d8;
+    font-size: 11px;
+}
+
+/* parallax owns the image transform now */
+.project-card:hover .project-image img { transform: none; }
+.project-image img { transition: none; }
+
+/* ---------- hover states: one duration ---------- */
+
+.project-card,
+.service-card,
+.index-card,
+.btn,
+.card-overlay,
+.review-card {
+    transition: transform var(--dur-fast) var(--ease),
+                border-color var(--dur-fast) var(--ease),
+                background-color var(--dur-fast) var(--ease),
+                opacity var(--dur-fast) var(--ease);
+}
+
+.project-card:hover { transform: translateY(-4px); }
+
+/* ---------- no glass, no extra gradients ---------- */
+
+.header {
+    background: rgba(8,8,8,.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.mobile-bar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+@media (max-width: 760px) {
+
+    .hero-still { width: 100%; justify-self: center; }
+
+    .hero-still img, .hero-video { aspect-ratio: 4 / 3; }
+
+    .stats-inner { grid-template-columns: repeat(2, 1fr); gap: 18px 8px; }
+
+    .card-overlay { display: none; }
+}
+
+
+/* ---------- hero slides: three stills, slow ken burns ---------- */
+
+.hero-slides {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid rgba(201,162,39,.26);
+    background: #101010;
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1200ms var(--ease);
+    transform: scale(1);
+    border: 0;
+    aspect-ratio: auto;
+}
+
+.hero-slide.is-active {
+    opacity: 1;
+    animation: pdKen 7000ms linear forwards;
+}
+
+@keyframes pdKen {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+}
+
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; aspect-ratio: auto; }
+
+.hero-still figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.hero-counter {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: .14em;
+    color: var(--gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide.is-active { animation: none; }
+}
+
+/* ---------- hairline cards, no heavy shadows ---------- */
+
+.project-card,
+.service-card,
+.review-card,
+.index-card {
+    box-shadow: none !important;
+    border: 1px solid rgba(255,255,255,.08);
+    background: #101010;
+}
+
+.project-card:hover,
+.service-card:hover {
+    border-color: rgba(201,162,39,.45);
+    transform: none;
+}
+
+.project-image { background: #0d0d0d; }
+
+/* plans sit on paper, not on a stark white square */
+.project-image.is-plan { background: #f4f1ea; }
+.project-image.is-plan img { object-fit: contain; }
+
+/* headings: heavy, tight */
+h1, h2, .section-title { font-weight: 800; letter-spacing: -0.02em; }
+
+/* gold only as accent */
+.project-badge { background: rgba(0,0,0,.62); border: 1px solid rgba(201,162,39,.35); color: var(--gold); }
+
 </style>
 </head>
 
 <body>
+
+<div class="pd-loader" id="pdLoader" aria-hidden="true">
+    <div class="pd-loader-mark">
+        <span>PD</span>
+        <svg viewBox="0 0 120 2" preserveAspectRatio="none"><line x1="0" y1="1" x2="120" y2="1"></line></svg>
+    </div>
+</div>
 
 <header class="header">
 
@@ -2664,14 +2924,14 @@ img { max-width: 100%; }
                 href="tel:+201063672164"
                 class="btn nav-call"
             >
-                ☎ اتصال
+                اتصال
             </a>
 
             <button
                 class="btn btn-gold"
                 onclick="openLogin()"
             >
-                ✦ تعديل
+                تعديل
             </button>
 
             <button
@@ -2759,39 +3019,46 @@ img { max-width: 100%; }
 
         <div class="hero-visual">
 
-            <div class="hero-stage">
+            <figure class="hero-still" id="heroStill">
 
-                <div class="stage-photo">
-                    <img src="assets/hero-portrait.png" alt="م. أحمد أنور — Perfect Design" width="194" height="706" fetchpriority="high">
-                </div>
+                <div class="hero-slides">
 
-                <div class="architectural-frame">
+                    <img class="hero-slide is-active" src="assets/hero-still.jpg"
+                         alt="مكتب إداري — تصميم داخلي، Perfect Design"
+                         width="2160" height="1350" fetchpriority="high">
 
-                    <div class="pd-badge">
-                        <img src="assets/pd-badge.png" alt="Perfect Design" width="120" height="120" loading="eager">
-                    </div>
+                    <img class="hero-slide" src="assets/hero-still-2.jpg" loading="lazy"
+                         alt="غرفة نوم رئيسية — Perfect Design" width="1600" height="1000">
 
-                    <div class="frame-label">
+                    <img class="hero-slide" src="assets/hero-still-3.jpg" loading="lazy"
+                         alt="واجهة عمارة سكنية — Perfect Design" width="1600" height="1000">
 
-                        <strong>
-                            Ahmed Anwar
-                        </strong>
-
-                        <span>
-                            INTERIOR &amp; ARCHITECTURAL DESIGN
-                        </span>
-
-                    </div>
+                    <video id="heroVideo" class="hero-video" muted loop playsinline preload="none" data-src="" hidden></video>
 
                 </div>
 
-            </div>
+                <figcaption>
+                    <span class="hero-caption">مكتب إداري — جدة</span>
+                    <span class="hero-counter" id="heroCounter" dir="ltr">01 / 03</span>
+                </figcaption>
+
+            </figure>
 
         </div>
 
     </div>
 
 </section>
+
+
+<div class="stats-band">
+    <div class="container stats-inner">
+        <div class="stat"><strong data-count="37">37</strong><span>مشروع</span></div>
+        <div class="stat"><strong data-count="228">228</strong><span>صورة</span></div>
+        <div class="stat"><strong data-count="5">5</strong><span>خدمات</span></div>
+        <div class="stat"><strong data-count="6" id="statReviews">6</strong><span>رأي عميل</span></div>
+    </div>
+</div>
 
 <section class="services-section" id="services">
 
@@ -2985,32 +3252,72 @@ img { max-width: 100%; }
         </div>
 
         <div class="index-grid">
-            <a href="#residential" class="index-card">
+            <a href="#administrative" class="index-card">
                 <div class="index-number">01</div>
+                <h3>إداري وتجاري</h3>
+                <p>5 مشروع</p>
+            </a>
+            <a href="#residential" class="index-card">
+                <div class="index-number">02</div>
                 <h3>سكني</h3>
-                <p>14 مشروع</p>
+                <p>10 مشروع</p>
             </a>
             <a href="#facades" class="index-card">
-                <div class="index-number">02</div>
+                <div class="index-number">03</div>
                 <h3>واجهات ومداخل</h3>
                 <p>7 مشروع</p>
             </a>
             <a href="#furniture-plans" class="index-card">
-                <div class="index-number">03</div>
-                <h3>توزيع أثاث ومخططات</h3>
-                <p>8 مشروع</p>
-            </a>
-            <a href="#shop-drawing" class="index-card">
                 <div class="index-number">04</div>
-                <h3>رسومات تنفيذية (شوب دروينج)</h3>
+                <h3>توزيع أثاث (بلان فرش)</h3>
+                <p>7 مشروع</p>
+            </a>
+            <a href="#dressing" class="index-card">
+                <div class="index-number">05</div>
+                <h3>دريسنج</h3>
                 <p>3 مشروع</p>
             </a>
-            <a href="#administrative" class="index-card">
-                <div class="index-number">05</div>
-                <h3>إداري</h3>
-                <p>5 مشروع</p>
+            <a href="#shop-drawing" class="index-card">
+                <div class="index-number">06</div>
+                <h3>رسومات تنفيذية (شوب دروينج)</h3>
+                <p>2 مشروع</p>
+            </a>
+            <a href="#kitchens" class="index-card">
+                <div class="index-number">07</div>
+                <h3>مطابخ</h3>
+                <p>1 مشروع</p>
+            </a>
+            <a href="#real-estate" class="index-card">
+                <div class="index-number">08</div>
+                <h3>مخططات تسويق عقاري</h3>
+                <p>1 مشروع</p>
+            </a>
+            <a href="#land-plot" class="index-card">
+                <div class="index-number">09</div>
+                <h3>تصميم معماري لقطعة أرض</h3>
+                <p>1 مشروع</p>
             </a>
         </div>
+
+    </div>
+
+</section>
+
+<section class="projects-section" id="administrative">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">01 / ADMINISTRATIVE & RETAIL</div>
+
+            <h2 class="section-title">إداري وتجاري</h2>
+
+            <p class="section-subtitle">مكاتب وكافيهات ومحلات بهوية واضحة وتفاصيل محسوبة.</p>
+
+        </div>
+
+        <div class="projects-grid" id="grid-administrative"></div>
 
     </div>
 
@@ -3022,7 +3329,7 @@ img { max-width: 100%; }
 
         <div class="section-header">
 
-            <div class="section-number">01 / RESIDENTIAL</div>
+            <div class="section-number">02 / RESIDENTIAL</div>
 
             <h2 class="section-title">سكني</h2>
 
@@ -3042,7 +3349,7 @@ img { max-width: 100%; }
 
         <div class="section-header">
 
-            <div class="section-number">02 / FACADES</div>
+            <div class="section-number">03 / FACADES</div>
 
             <h2 class="section-title">واجهات ومداخل</h2>
 
@@ -3062,15 +3369,35 @@ img { max-width: 100%; }
 
         <div class="section-header">
 
-            <div class="section-number">03 / FURNITURE PLANS</div>
+            <div class="section-number">04 / FURNITURE PLANS</div>
 
-            <h2 class="section-title">توزيع أثاث ومخططات</h2>
+            <h2 class="section-title">توزيع أثاث (بلان فرش)</h2>
 
-            <p class="section-subtitle">بلان فرش ومخططات عرض توضح كل متر وكل قطعة قبل التنفيذ.</p>
+            <p class="section-subtitle">بلان فرش يوضح كل متر وكل قطعة قبل التنفيذ.</p>
 
         </div>
 
         <div class="projects-grid" id="grid-furniture-plans"></div>
+
+    </div>
+
+</section>
+
+<section class="projects-section" id="dressing">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">05 / DRESSING ROOMS</div>
+
+            <h2 class="section-title">دريسنج</h2>
+
+            <p class="section-subtitle">غرف ملابس مصممة لاستغلال كل سنتيمتر وتنظيم أنيق.</p>
+
+        </div>
+
+        <div class="projects-grid" id="grid-dressing"></div>
 
     </div>
 
@@ -3082,11 +3409,11 @@ img { max-width: 100%; }
 
         <div class="section-header">
 
-            <div class="section-number">04 / SHOP DRAWINGS</div>
+            <div class="section-number">06 / SHOP DRAWINGS</div>
 
             <h2 class="section-title">رسومات تنفيذية (شوب دروينج)</h2>
 
-            <p class="section-subtitle">مقاسات وتفاصيل تنفذ من غير لبس على الورشة، ومخططات معمارية.</p>
+            <p class="section-subtitle">مقاسات وتفاصيل تنفذ من غير لبس على الورشة.</p>
 
         </div>
 
@@ -3096,21 +3423,61 @@ img { max-width: 100%; }
 
 </section>
 
-<section class="projects-section" id="administrative">
+<section class="projects-section" id="kitchens">
 
     <div class="container">
 
         <div class="section-header">
 
-            <div class="section-number">05 / ADMINISTRATIVE</div>
+            <div class="section-number">07 / KITCHENS</div>
 
-            <h2 class="section-title">إداري</h2>
+            <h2 class="section-title">مطابخ</h2>
 
-            <p class="section-subtitle">مكاتب وكافيهات ومحلات بهوية واضحة وتفاصيل محسوبة.</p>
+            <p class="section-subtitle">مطابخ عملية بتفاصيل وخامات مدروسة.</p>
 
         </div>
 
-        <div class="projects-grid" id="grid-administrative"></div>
+        <div class="projects-grid" id="grid-kitchens"></div>
+
+    </div>
+
+</section>
+
+<section class="projects-section" id="real-estate">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">08 / REAL ESTATE PLANS</div>
+
+            <h2 class="section-title">مخططات تسويق عقاري</h2>
+
+            <p class="section-subtitle">مخططات عرض تسويقي توضح الوحدات والمساحات.</p>
+
+        </div>
+
+        <div class="projects-grid" id="grid-real-estate"></div>
+
+    </div>
+
+</section>
+
+<section class="projects-section" id="land-plot">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">09 / LAND PLOT</div>
+
+            <h2 class="section-title">تصميم معماري لقطعة أرض</h2>
+
+            <p class="section-subtitle">من كروكي الأرض للمخططات التنفيذية.</p>
+
+        </div>
+
+        <div class="projects-grid" id="grid-land-plot"></div>
 
     </div>
 
@@ -3127,24 +3494,20 @@ img { max-width: 100%; }
 
             <h2 class="section-title">مشروع من الكروكي للدور المتكرر</h2>
 
-            <p class="section-subtitle">قطعة أرض اتاخدت من أول قياس لحد آخر دور: الأبعاد والمساحات، ثم دور أرضي محلات، ودور استديو، ودور متكرر سكني.</p>
+            <p class="section-subtitle">قطعة أرض اتاخدت من أول قياس لحد آخر دور: دور أرضي محلات، ودور استديو، ودور متكرر سكني على نفس القطعة.</p>
 
         </div>
 
         <div class="integrated-strip">
             <figure class="stage-card" onclick="pdOpenStage('static-l1',0)">
-                <img src="assets/img/static-l1-1.jpg" alt="تصميم معماري لقطعة أرض — كروكي الأرض" loading="lazy" decoding="async">
-                <figcaption><strong>كروكي الأرض</strong>الأبعاد والمساحات على الطبيعة قبل أي رسم.</figcaption>
-            </figure>
-            <figure class="stage-card is-plan" onclick="pdOpenStage('static-l1',1)">
                 <img src="assets/img/static-l1-2.jpg" alt="تصميم معماري لقطعة أرض — دور أرضي محلات" loading="lazy" decoding="async">
                 <figcaption><strong>دور أرضي محلات</strong>تقسيم المحلات والمداخل والحركة.</figcaption>
             </figure>
-            <figure class="stage-card is-plan" onclick="pdOpenStage('static-l1',2)">
+            <figure class="stage-card is-plan" onclick="pdOpenStage('static-l1',1)">
                 <img src="assets/img/static-l1-3.jpg" alt="تصميم معماري لقطعة أرض — دور أرضي استديو" loading="lazy" decoding="async">
                 <figcaption><strong>دور أرضي استديو</strong>وحدة استديو مستقلة بمدخلها.</figcaption>
             </figure>
-            <figure class="stage-card is-plan" onclick="pdOpenStage('static-l1',3)">
+            <figure class="stage-card is-plan" onclick="pdOpenStage('static-l1',2)">
                 <img src="assets/img/static-l1-4.jpg" alt="تصميم معماري لقطعة أرض — دور متكرر سكني" loading="lazy" decoding="async">
                 <figcaption><strong>دور متكرر سكني</strong>توزيع سكني متكرر على نفس القطعة.</figcaption>
             </figure>
@@ -3208,7 +3571,7 @@ img { max-width: 100%; }
                     href="tel:+201063672164"
                     class="btn btn-gold"
                 >
-                    ☎ اتصال مباشر
+                    اتصال مباشر
                 </a>
 
                 <a
@@ -3262,7 +3625,7 @@ img { max-width: 100%; }
 
     <a href="https://wa.me/201063672164?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85.%20%D8%A3%D8%AD%D9%85%D8%AF%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%AA%D9%81%D9%88%D9%84%D9%8A%D9%88%20%D9%88%D8%AD%D8%A7%D8%A8%D8%A8%20%D8%A3%D8%AA%D9%83%D9%84%D9%85%20%D9%85%D8%B9%D8%A7%D9%83%20%D9%81%D9%8A%20%D9%85%D8%B4%D8%B1%D9%88%D8%B9%D9%8A." target="_blank" rel="noopener" class="mb-wa">واتساب</a>
 
-    <a href="tel:+201063672164" class="mb-call">☎ اتصال</a>
+    <a href="tel:+201063672164" class="mb-call">اتصال</a>
 
 </div>
 

@@ -412,13 +412,17 @@ function buildProjectCard(project, section, index, isAdmin) {
               'onclick="event.stopPropagation(); deleteProject(\'' + project.id + '\')">×</button>'
             : "") +
 
-        '<div class="project-image">' +
+        '<div class="project-image' + (project.plan ? " is-plan" : "") + '">' +
             '<img src="' + firstImage + '" alt="' + escapeHtml(project.title) + ' — Perfect Design"' +
             (dim ? ' width="' + dim[0] + '" height="' + dim[1] + '"' : "") +
             ' loading="' + (eager ? "eager" : "lazy") + '" decoding="async"' +
             (eager ? ' fetchpriority="high"' : "") + '>' +
             '<div class="project-badge">' + escapeHtml(badge) + '</div>' +
-            '<div class="photo-count">📷 ' + imageCount + ' صور</div>' +
+            '<div class="card-overlay">' +
+                '<span>' + escapeHtml(badge) + '</span>' +
+                '<strong>' + escapeHtml(project.title) + '</strong>' +
+            '</div>' +
+            '<div class="photo-count">' + imageCount + ' صور</div>' +
         '</div>' +
 
         '<div class="project-info">' +
@@ -475,6 +479,9 @@ function renderProjects() {
                     return section.cats.indexOf(x.p.category) !== -1;
                 })
                 .sort(function (a, b) {
+                    var sa = (typeof a.p.score === "number") ? a.p.score : 0;
+                    var sb = (typeof b.p.score === "number") ? b.p.score : 0;
+                    if (sb !== sa) return sb - sa;
                     return (a.p.pos == null ? 100000 + a.i : a.p.pos) -
                            (b.p.pos == null ? 100000 + b.i : b.p.pos);
                 })
@@ -2692,112 +2699,207 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 /* =========================================================
-   MOTION LAYER - scroll reveal orchestration
+   MOTION — one vocabulary for the whole page
+   one easing, one duration, reveal once, nothing that loops
 ========================================================= */
 
-(function() {
+(function () {
 
-    var reduced =
+    var reduce =
         window.matchMedia &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (reduced || !("IntersectionObserver" in window)) {
-        return;
+    /* ---------- loader: PD mark, one gold line, under a second ---------- */
+
+    var loader = document.getElementById("pdLoader");
+
+    function dropLoader() {
+        if (!loader) return;
+        loader.classList.add("is-done");
+        setTimeout(function () {
+            if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+        }, 320);
+        loader = null;
     }
 
-    function cleanup(el) {
-        el.addEventListener(
-            "transitionend",
-            function() {
-                el.classList.remove("pd-reveal", "pd-reveal-soft", "pd-in");
-                el.style.transitionDelay = "";
-            },
-            { once: true }
-        );
+    if (loader) {
+        if (reduce) {
+            dropLoader();
+        } else {
+            setTimeout(dropLoader, 850);
+            window.addEventListener("load", function () { setTimeout(dropLoader, 120); });
+        }
     }
 
-    var io = new IntersectionObserver(
-        function(entries) {
-            var batch = [];
-            entries.forEach(function(entry) {
-                if (entry.isIntersecting) {
-                    batch.push(entry.target);
-                    io.unobserve(entry.target);
-                }
+    /* ---------- reveal once as things enter ---------- */
+
+    if (!reduce && "IntersectionObserver" in window) {
+
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add("is-in");
+                io.unobserve(entry.target);
             });
-            batch.forEach(function(el, i) {
-                el.style.transitionDelay = Math.min(i * 70, 350) + "ms";
-                cleanup(el);
-                el.classList.add("pd-in");
-            });
-        },
-        { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
-    );
+        }, { threshold: 0.08, rootMargin: "0px 0px -4% 0px" });
 
-    function tag(el, soft) {
-        if (el.__pdTagged) return;
-        el.__pdTagged = true;
-        el.classList.add(soft ? "pd-reveal-soft" : "pd-reveal");
-        io.observe(el);
-    }
+        function watch(el) {
+            if (!el || el.__pdWatch) return;
+            el.__pdWatch = true;
+            el.setAttribute("data-reveal", "");
+            io.observe(el);
+        }
 
-    function tagStatic() {
-        document
-            .querySelectorAll(".section-header")
-            .forEach(function(el) { tag(el, true); });
-        document
-            .querySelectorAll(".index-card")
-            .forEach(function(el) { tag(el, false); });
-        document
-            .querySelectorAll(".contact-section .container")
-            .forEach(function(el) { tag(el, true); });
-    }
-
-    function tagCards(grid) {
-        grid
-            .querySelectorAll(".project-card")
-            .forEach(function(el) { tag(el, false); });
-    }
-
-    document.addEventListener("DOMContentLoaded", function() {
-        tagStatic();
-        document
-            .querySelectorAll(".projects-grid")
-            .forEach(function(grid) {
-                tagCards(grid);
-                new MutationObserver(function(muts) {
-                    muts.forEach(function(m) {
-                        m.addedNodes.forEach(function(n) {
-                            if (
-                                n.nodeType === 1 &&
-                                n.classList.contains("project-card")
-                            ) {
-                                tag(n, false);
-                            }
+        function watchAll() {
+            document.querySelectorAll(".section-header, .hero-content, .hero-still, .stats-band, .service-card, .contact-box, .review-card, .integrated-strip figure").forEach(watch);
+            document.querySelectorAll(".projects-grid").forEach(function (grid) {
+                grid.querySelectorAll(".project-card").forEach(watch);
+                if (grid.__pdWatched) return;
+                grid.__pdWatched = true;
+                new MutationObserver(function (muts) {
+                    muts.forEach(function (m) {
+                        m.addedNodes.forEach(function (n) {
+                            if (n.nodeType === 1 && n.classList.contains("project-card")) watch(n);
                         });
                     });
                 }).observe(grid, { childList: true });
             });
-    });
+        }
 
-    /* header scroll state */
-    var header = document.querySelector(".header");
-    var ticking = false;
-    window.addEventListener(
-        "scroll",
-        function() {
+        document.addEventListener("DOMContentLoaded", watchAll);
+        window.addEventListener("load", watchAll);
+
+    }
+
+    /* ---------- parallax inside project images: felt, not noticed ---------- */
+
+    if (!reduce) {
+
+        var imgs = [];
+        var ticking = false;
+
+        function collect() {
+            imgs = Array.prototype.slice.call(document.querySelectorAll(".project-image img"));
+        }
+
+        function frame() {
+            ticking = false;
+            var vh = window.innerHeight || 800;
+            for (var i = 0; i < imgs.length; i++) {
+                var im = imgs[i];
+                var r = im.getBoundingClientRect();
+                if (r.bottom < -80 || r.top > vh + 80) continue;
+                var centre = r.top + r.height / 2;
+                var t = (centre - vh / 2) / vh;
+                if (t > 1) t = 1;
+                if (t < -1) t = -1;
+                im.style.transform = "scale(1.07) translate3d(0," + (t * -7).toFixed(2) + "px,0)";
+            }
+        }
+
+        function onScroll() {
             if (ticking) return;
             ticking = true;
-            requestAnimationFrame(function() {
-                header.classList.toggle(
-                    "pd-scrolled",
-                    window.scrollY > 12
-                );
-                ticking = false;
+            requestAnimationFrame(frame);
+        }
+
+        document.addEventListener("DOMContentLoaded", function () { collect(); onScroll(); });
+        window.addEventListener("load", function () { collect(); onScroll(); });
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
+    }
+
+    /* ---------- stats count once ---------- */
+
+    (function () {
+
+        var nums = document.querySelectorAll("[data-count]");
+        if (!nums.length) return;
+
+        function run(el) {
+            var target = parseInt(el.getAttribute("data-count"), 10) || 0;
+            if (reduce) { el.textContent = target; return; }
+            var start = null;
+            function step(ts) {
+                if (!start) start = ts;
+                var p = Math.min(1, (ts - start) / 900);
+                el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+                if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        if (!("IntersectionObserver" in window)) {
+            nums.forEach(run);
+            return;
+        }
+
+        var so = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                run(e.target);
+                so.unobserve(e.target);
             });
-        },
-        { passive: true }
-    );
+        }, { threshold: 0.6 });
+
+        nums.forEach(function (n) { so.observe(n); });
+
+    })();
+
+    /* ---------- hero: three stills, one slow crossfade ---------- */
+
+    (function () {
+
+        var slides = document.querySelectorAll(".hero-slide");
+        var counter = document.getElementById("heroCounter");
+        var caption = document.querySelector(".hero-caption");
+
+        if (!slides.length || slides.length < 2) return;
+
+        var captions = ["مكتب إداري — جدة", "غرفة نوم رئيسية", "واجهة عمارة سكنية"];
+        var i = 0;
+
+        if (reduce) return;
+
+        setInterval(function () {
+
+            slides[i].classList.remove("is-active");
+            i = (i + 1) % slides.length;
+            var s = slides[i];
+            /* restart the ken burns */
+            s.classList.remove("is-active");
+            void s.offsetWidth;
+            s.classList.add("is-active");
+
+            if (counter) counter.textContent = "0" + (i + 1) + " / 0" + slides.length;
+            if (caption && captions[i]) caption.textContent = captions[i];
+
+        }, 7000);
+
+    })();
+
+    /* ---------- hero video slot: drop a file in and it plays, no rebuild ---------- */
+
+    (function () {
+
+        var video = document.getElementById("heroVideo");
+        if (!video) return;
+
+        var src = video.getAttribute("data-src");
+
+        if (!src) return;
+
+        var source = document.createElement("source");
+        source.src = src;
+        source.type = src.indexOf(".webm") > -1 ? "video/webm" : "video/mp4";
+        video.appendChild(source);
+        video.hidden = false;
+        video.play().catch(function () { video.hidden = true; });
+
+        var still = document.querySelector(".hero-still img");
+        if (still) still.classList.add("is-behind-video");
+
+    })();
 
 })();
 
