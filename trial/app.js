@@ -253,6 +253,9 @@ async function loadProjects() {
                 .filter(function (row) { return !row.hidden; })
                 .map(function (project) {
 
+                    const base =
+                        STATIC_PROJECTS.find(function (x) { return x.id === project.id; }) || {};
+
                     return {
 
                         id: project.id,
@@ -268,7 +271,16 @@ async function loadProjects() {
                         pos:
                             (typeof project.pos === "number")
                                 ? project.pos
-                                : null
+                                : null,
+
+                        /* keep my ranking and the plan flag for rows stored in the database */
+                        score:
+                            (typeof base.score === "number")
+                                ? base.score
+                                : 0,
+
+                        plan:
+                            !!base.plan
 
                     };
 
