@@ -368,7 +368,6 @@ function buildProjectCard(project, section, index, isAdmin) {
     if (facts.area) factBits.push(facts.area);
     if (facts.year) factBits.push(facts.year);
 
-    factBits.push(imageCount + " صور");
 
 
     const dim = pdImageSize(firstImage);
