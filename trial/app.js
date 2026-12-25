@@ -397,8 +397,6 @@ function buildProjectCard(project, section, index, isAdmin) {
 
     const eager = (section.id === "residential" && index < 3);
 
-    const longDesc = (project.description || "").length > 95;
-
     const badge =
         CAT_META[project.category]
             ? CAT_META[project.category].title
@@ -431,9 +429,6 @@ function buildProjectCard(project, section, index, isAdmin) {
                 }).join("") +
             '</div>' +
             '<p class="project-desc">' + escapeHtml(project.description) + '</p>' +
-            (longDesc
-                ? '<button type="button" class="desc-toggle">التفاصيل</button>'
-                : "") +
             '<div class="project-footer">' +
                 '<span class="project-category">' + escapeHtml(badge) + '</span>' +
                 '<span class="project-arrow">←</span>' +
@@ -450,24 +445,6 @@ function buildProjectCard(project, section, index, isAdmin) {
         openGallery(project.id);
 
     };
-
-
-    const toggle = card.querySelector(".desc-toggle");
-
-    if (toggle) {
-
-        toggle.addEventListener("click", function (event) {
-
-            event.stopPropagation();
-
-            card.classList.toggle("is-open");
-
-            toggle.textContent =
-                card.classList.contains("is-open") ? "أقل" : "التفاصيل";
-
-        });
-
-    }
 
 
     return card;
@@ -532,27 +509,6 @@ function renderProjects() {
 
         }
 
-
-        const moreBtn = document.getElementById("more-" + section.id);
-
-        if (moreBtn) {
-
-            if (list.length > 3) {
-
-                moreBtn.hidden = false;
-
-                moreBtn.dataset.count = list.length;
-
-                moreBtn.textContent =
-                    "شوف كل الأعمال (" + list.length + ")";
-
-            } else {
-
-                moreBtn.hidden = true;
-
-            }
-
-        }
 
     });
 
@@ -2291,50 +2247,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    /* زرار «شوف كل الأعمال» */
-
-    document.querySelectorAll(".show-all[data-section]").forEach(function (btn) {
-
-        btn.addEventListener("click", function () {
-
-            const grid = document.getElementById("grid-" + btn.dataset.section);
-
-            if (!grid) return;
-
-            const open = grid.classList.toggle("is-expanded");
-
-            const count = btn.dataset.count || "";
-
-            btn.textContent = open
-                ? "شوف أقل"
-                : "شوف كل الأعمال" + (count ? " (" + count + ")" : "");
-
-        });
-
-    });
-
-
-    /* زرار «شوف كل الآراء» */
-
-    const reviewsMore = document.getElementById("reviewsMore");
-
-    if (reviewsMore) {
-
-        reviewsMore.addEventListener("click", function () {
-
-            const grid = document.getElementById("reviewsGrid");
-
-            const open = grid.classList.toggle("is-expanded");
-
-            reviewsMore.textContent = open
-                ? "شوف أقل"
-                : "شوف كل الآراء";
-
-        });
-
-    }
-
-
     /* باب خفي للوحة التحكم (في الفوتر) + ?admin=1 */
 
     const adminEntry = document.getElementById("adminEntry");
@@ -2448,9 +2360,6 @@ function renderReviewCard(r) {
             '<p class="review-text">' +
                 escapeHtml(body) +
             "</p>" +
-            (body.length > 120
-                ? '<button type="button" class="review-more">اقرأ المزيد</button>'
-                : "") +
             '<div class="review-person">' +
                 '<div class="review-avatar">' + initial + "</div>" +
                 "<div>" +
@@ -2498,40 +2407,6 @@ function renderReviews(list) {
 
     grid.innerHTML = list.map(renderReviewCard).join("");
 
-
-    grid.querySelectorAll(".review-more").forEach(function (btn) {
-
-        btn.addEventListener("click", function () {
-
-            const card = btn.closest(".review-card");
-
-            card.classList.toggle("is-open");
-
-            btn.textContent =
-                card.classList.contains("is-open") ? "أقل" : "اقرأ المزيد";
-
-        });
-
-    });
-
-
-    const more = document.getElementById("reviewsMore");
-
-    if (more) {
-
-        if (list.length > 3) {
-
-            more.hidden = false;
-
-            more.textContent = "شوف كل الآراء (" + list.length + ")";
-
-        } else {
-
-            more.hidden = true;
-
-        }
-
-    }
 
 }
 

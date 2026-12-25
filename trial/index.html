@@ -2389,31 +2389,6 @@ img { max-width: 100%; }
     line-height: 1.7;
 }
 
-.project-info .project-desc {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.project-card.is-open .project-info .project-desc {
-    display: block;
-    -webkit-line-clamp: unset;
-    overflow: visible;
-}
-
-.desc-toggle {
-    background: none;
-    border: 0;
-    color: var(--gold);
-    font-size: 12.5px;
-    padding: 4px 0 0;
-    text-align: right;
-    align-self: flex-start;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
 .project-image img {
     width: 100%;
     height: 100%;
@@ -2423,41 +2398,7 @@ img { max-width: 100%; }
 
 /* ---------- show all ---------- */
 
-.show-all {
-    display: none;
-    margin: 24px auto 0;
-}
-
-.show-all[hidden] { display: none !important; }
-
 /* ---------- reviews ---------- */
-
-.review-text {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.review-card.is-open .review-text {
-    display: block;
-    -webkit-line-clamp: unset;
-    overflow: visible;
-}
-
-.review-more {
-    background: none;
-    border: 0;
-    color: var(--gold);
-    font-size: 12.5px;
-    padding: 2px 0 12px;
-    text-align: right;
-    align-self: flex-start;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.reviews-more { display: none; }
 
 .review-form-box {
     margin-top: 34px;
@@ -2620,12 +2561,6 @@ img { max-width: 100%; }
 
     .hero-area { font-size: 14px; }
 
-    .projects-grid:not(.is-expanded) .project-card:nth-child(n+4) { display: none; }
-
-    .projects-grid:not(.is-expanded) .add-project-card { display: none; }
-
-    .show-all { display: inline-flex; }
-
     .project-image { height: 210px; }
 
     .project-info { padding: 16px 16px 18px; }
@@ -2653,10 +2588,6 @@ img { max-width: 100%; }
     .index-card { min-height: 92px; padding: 16px 13px; }
 
     .reviews-grid { grid-template-columns: 1fr; }
-
-    .reviews-grid:not(.is-expanded) .review-card:nth-child(n+4) { display: none; }
-
-    .reviews-more { display: inline-flex; margin: 0 auto 34px; }
 
     /* lightbox fills the phone screen */
     .gallery-main { padding: 6px; }
@@ -2735,6 +2666,13 @@ img { max-width: 100%; }
             >
                 ☎ اتصال
             </a>
+
+            <button
+                class="btn btn-gold"
+                onclick="openLogin()"
+            >
+                ✦ تعديل
+            </button>
 
             <button
                 type="button"
@@ -2933,15 +2871,6 @@ img { max-width: 100%; }
             id="reviewsGrid"
         ></div>
 
-        <button
-            type="button"
-            class="btn show-all reviews-more"
-            id="reviewsMore"
-            hidden
-        >
-            شوف كل الآراء
-        </button>
-
         <details class="review-form-box" id="reviewFormBox">
 
             <summary class="btn">
@@ -3103,10 +3032,6 @@ img { max-width: 100%; }
 
         <div class="projects-grid" id="grid-residential"></div>
 
-        <button type="button" class="btn show-all" id="more-residential" data-section="residential" data-count="14" hidden>
-            شوف كل الأعمال (14)
-        </button>
-
     </div>
 
 </section>
@@ -3126,10 +3051,6 @@ img { max-width: 100%; }
         </div>
 
         <div class="projects-grid" id="grid-facades"></div>
-
-        <button type="button" class="btn show-all" id="more-facades" data-section="facades" data-count="7" hidden>
-            شوف كل الأعمال (7)
-        </button>
 
     </div>
 
@@ -3151,10 +3072,6 @@ img { max-width: 100%; }
 
         <div class="projects-grid" id="grid-furniture-plans"></div>
 
-        <button type="button" class="btn show-all" id="more-furniture-plans" data-section="furniture-plans" data-count="8" hidden>
-            شوف كل الأعمال (8)
-        </button>
-
     </div>
 
 </section>
@@ -3175,10 +3092,6 @@ img { max-width: 100%; }
 
         <div class="projects-grid" id="grid-shop-drawing"></div>
 
-        <button type="button" class="btn show-all" id="more-shop-drawing" data-section="shop-drawing" data-count="3" hidden>
-            شوف كل الأعمال (3)
-        </button>
-
     </div>
 
 </section>
@@ -3198,10 +3111,6 @@ img { max-width: 100%; }
         </div>
 
         <div class="projects-grid" id="grid-administrative"></div>
-
-        <button type="button" class="btn show-all" id="more-administrative" data-section="administrative" data-count="5" hidden>
-            شوف كل الأعمال (5)
-        </button>
 
     </div>
 
