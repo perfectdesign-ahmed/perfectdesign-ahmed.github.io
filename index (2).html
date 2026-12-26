@@ -2387,13 +2387,27 @@ html, body { overflow-x: hidden; }
 }
 
 @media (max-width: 560px) {
-    .hero-stage { flex-direction: row; align-items: flex-end; gap: 6px; }
-    .stage-photo, .stage-photo img { height: 190px; }
-    .hero-stage .architectural-frame { width: 262px; height: 208px; margin-bottom: 6px; }
-    .pd-badge { width: 44%; top: 38%; }
-    .frame-label { bottom: 10px; left: 10px; right: 10px; }
-    .frame-label strong { font-size: 12px; }
-    .frame-label span { font-size: 7.5px; letter-spacing: 1.1px; }
+    .hero-grid { gap: 22px; }
+    .hero { padding-bottom: 34px; }
+    .hero-stage {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 14px;
+        height: auto;
+    }
+    .stage-photo { height: 300px; border: 1px solid rgba(212,175,55,.32); border-radius: 3px; overflow: hidden; }
+    .stage-photo img { height: 300px; }
+    .hero-stage .architectural-frame {
+        width: 208px;
+        height: 186px;
+        margin-bottom: 10px;
+        transform: none;
+    }
+    .pd-badge { width: 48%; top: 36%; }
+    .frame-label { bottom: 9px; left: 8px; right: 8px; transform: none; }
+    .frame-label strong { font-size: 11.5px; line-height: 1.25; }
+    .frame-label span { font-size: 6px; letter-spacing: .5px; }
 }
 
 
