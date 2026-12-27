@@ -31,12 +31,10 @@
 <link rel="icon" href="favicon-16.png" sizes="16x16">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
-<title>Perfect Design | أحمد أنور</title>
-<link rel="preload" as="image" href="/images/ahmed-pd.webp" fetchpriority="high">
+<title>Perfect Design | أحمد أنور — تصميم داخلي ومعماري وتشطيبات</title>
 
 
-<meta name="description"
-content="Perfect Design | أحمد أنور - تصميم داخلي ومعماري وتشطيبات مودرن وكلاسيك">
+<meta name="description" content="تصميم داخلي ومعماري وواجهات وتشطيبات: 38 مشروعاً بين سكني وواجهات وبلان فرش وشوب درونج وإداري. م. أحمد أنور — Perfect Design.">
 
 <!-- Supabase -->
 <link rel="preconnect" href="https://vliimjhqsabwilpvvukz.supabase.co" crossorigin>
@@ -69,142 +67,6 @@ content="Perfect Design | أحمد أنور - تصميم داخلي ومعمار
 .pd-loader-mark line{stroke:#d4af37;stroke-width:2;stroke-dasharray:120;stroke-dashoffset:120;animation:pdLine 1.1s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes pdLine{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.pd-loader-mark line{animation:none;stroke-dashoffset:0}}
-
-/* ================= INTRO SPLASH (restored from cd0d534) ================= */
-
-html.pd-intro-on,
-html.pd-intro-on body { overflow: hidden; }
-
-.pd-intro {
-    position: fixed;
-    inset: 0;
-    z-index: 20000;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: #000;
-    overflow: hidden;
-}
-
-html.pd-intro-on .pd-intro { display: flex; }
-
-.pd-intro::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: min(88vw, 900px);
-    height: min(76vh, 660px);
-    transform: translate(-50%, -47%);
-    background: radial-gradient(circle at 50% 48%,
-        rgba(196,160,64,.22) 0%,
-        rgba(150,120,45,.13) 34%,
-        rgba(90,72,26,.05) 58%,
-        transparent 74%);
-    filter: blur(22px);
-    opacity: 0;
-    animation: pdIntroGlow 1s ease-out .06s forwards;
-}
-
-.pd-intro-figure {
-    position: relative;
-    z-index: 1;
-    height: min(68vh, 660px);
-    display: flex;
-    align-items: flex-end;
-    opacity: 0;
-    transform: scale(1.04) translateY(14px);
-    animation: pdIntroFigure 1.05s cubic-bezier(.16,1,.3,1) .1s forwards;
-}
-
-.pd-intro-figure img {
-    height: 100%;
-    width: auto;
-    max-width: 84vw;
-    display: block;
-    object-fit: contain;
-    -webkit-mask-image: linear-gradient(to bottom, #000 82%, rgba(0,0,0,0) 100%);
-    mask-image: linear-gradient(to bottom, #000 82%, rgba(0,0,0,0) 100%);
-}
-
-.pd-intro-title {
-    position: relative;
-    z-index: 1;
-    margin-top: 20px;
-    text-align: center;
-    opacity: 0;
-    transform: translateY(8px);
-    animation: pdIntroTitle .8s cubic-bezier(.16,1,.3,1) .58s forwards;
-}
-
-.pd-intro-title strong {
-    display: block;
-    color: #f5f5f5;
-    font-size: clamp(14px, 1.5vw, 18px);
-    font-weight: 700;
-    letter-spacing: .42em;
-    padding-left: .42em;
-    white-space: nowrap;
-}
-
-.pd-intro-line {
-    width: clamp(110px, 12vw, 150px);
-    height: 1px;
-    margin: 22px auto 0;
-    background: var(--gold);
-    transform: scaleX(.2);
-    opacity: 0;
-    animation: pdIntroLine .7s cubic-bezier(.16,1,.3,1) .82s forwards;
-}
-
-.pd-intro-skip {
-    position: absolute;
-    z-index: 2;
-    top: calc(18px + env(safe-area-inset-top, 0px));
-    left: 18px;
-    padding: 10px 22px;
-    border: 1px solid rgba(212,175,55,.45);
-    border-radius: 999px;
-    background: rgba(255,255,255,.02);
-    color: var(--gold);
-    font-family: inherit;
-    font-size: 12px;
-    letter-spacing: .1em;
-    cursor: pointer;
-    opacity: 0;
-    animation: pdIntroSkipIn .45s ease .35s forwards;
-}
-
-.pd-intro-skip:hover { background: rgba(212,175,55,.12); }
-
-html.pd-intro-out .pd-intro {
-    animation: pdIntroOut .55s cubic-bezier(.76,0,.24,1) forwards;
-}
-
-@keyframes pdIntroGlow { to { opacity: 1; } }
-@keyframes pdIntroFigure { to { opacity: 1; transform: scale(1) translateY(0); } }
-@keyframes pdIntroTitle { to { opacity: 1; transform: translateY(0); } }
-@keyframes pdIntroLine { to { opacity: 1; transform: scaleX(1); } }
-@keyframes pdIntroSkipIn { to { opacity: 1; } }
-@keyframes pdIntroOut { to { transform: translateY(-100%); } }
-
-@media (max-width: 700px) {
-    .pd-intro-figure { height: min(64vh, 560px); }
-    .pd-intro-title { margin-top: 26px; }
-    .pd-intro-line { margin-top: 18px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .pd-intro::before,
-    .pd-intro-figure,
-    .pd-intro-title,
-    .pd-intro-line,
-    .pd-intro-skip { animation: none !important; opacity: 1; transform: none; }
-    .pd-intro-line { transform: scaleX(1); }
-    html.pd-intro-out .pd-intro { animation: none; }
-}
-
 
 :root {
     --gold: #d4af37;
@@ -2725,71 +2587,6 @@ html, body { overflow-x: hidden; }
 
 <body>
 
-<div class="pd-intro" id="pdIntro" role="presentation" aria-hidden="true">
-
-    <button class="pd-intro-skip" type="button" id="pdIntroSkip">تخطي</button>
-
-    <div class="pd-intro-figure">
-        <img src="/images/ahmed-pd.webp" alt="" width="737" height="2400" decoding="async" fetchpriority="high">
-    </div>
-
-    <div class="pd-intro-title">
-        <strong>PERFECT DESIGN</strong>
-        <div class="pd-intro-line"></div>
-    </div>
-
-</div>
-
-<script>
-(function () {
-    var html = document.documentElement;
-    var KEY = "pd_intro_v1";
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var seen = false;
-    try { seen = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
-    if (seen) return;
-
-    try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
-
-    var el = document.getElementById("pdIntro");
-    if (!el) return;
-
-    window.__pdIntroShown = true;
-    html.classList.add("pd-intro-on");
-
-    var finished = false;
-    var timer = null;
-    var listeners = ["click", "wheel", "touchstart", "keydown"];
-
-    function cleanup() {
-        listeners.forEach(function (ev) { window.removeEventListener(ev, skip); });
-        if (el && el.parentNode) el.parentNode.removeChild(el);
-        html.classList.remove("pd-intro-out");
-    }
-
-    function end() {
-        if (finished) return;
-        finished = true;
-        if (timer) clearTimeout(timer);
-        html.classList.remove("pd-intro-on");
-        if (reduce) { cleanup(); return; }
-        html.classList.add("pd-intro-out");
-        setTimeout(cleanup, 600);
-    }
-
-    function skip() { end(); }
-
-    listeners.forEach(function (ev) {
-        window.addEventListener(ev, skip, { passive: true });
-    });
-
-    var skipBtn = document.getElementById("pdIntroSkip");
-    if (skipBtn) skipBtn.addEventListener("click", function (e) { e.stopPropagation(); end(); });
-
-    timer = setTimeout(end, 2000);
-})();
-</script>
-
 <div class="pd-loader" id="pdLoader" aria-hidden="true">
     <div class="pd-loader-mark">
         <span>PD</span>
@@ -4058,12 +3855,8 @@ function pdDropLoader() {
 }
 
 /* the mark never stays up longer than about a second */
-if (window.__pdIntroShown) {
-    pdDropLoader();
-} else {
-    requestAnimationFrame(function () { setTimeout(pdDropLoader, 900); });
-    window.addEventListener("load", function () { setTimeout(pdDropLoader, 120); });
-}
+requestAnimationFrame(function () { setTimeout(pdDropLoader, 900); });
+window.addEventListener("load", function () { setTimeout(pdDropLoader, 120); });
 
 /* =========================================================
    SUPABASE CONFIGURATION
