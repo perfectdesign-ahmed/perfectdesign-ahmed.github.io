@@ -9,23 +9,30 @@
 <meta property="og:site_name" content="Perfect Design">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:title" content="Perfect Design | أحمد أنور — تصميم داخلي ومعماري وتشطيبات">
-<meta property="og:description" content="تصميم داخلي ومعماري وواجهات وتشطيبات: ٣٨ مشروع بين سكني وواجهات وبلان فرش وشوب درونج وإداري. م. أحمد أنور — Perfect Design.">
+<meta property="og:description" content="تصميم داخلي ومعماري وواجهات وتشطيبات: 38 مشروعاً بين سكني وواجهات وبلان فرش وشوب درونج وإداري. م. أحمد أنور — Perfect Design.">
 <meta property="og:url" content="https://perfectdesign-ahmed.github.io/">
-<meta property="og:image" content="https://perfectdesign-ahmed.github.io/images/og-card.jpg">
-<meta property="og:image:secure_url" content="https://perfectdesign-ahmed.github.io/images/og-card.jpg">
+<meta property="og:image" content="https://perfectdesign-ahmed.github.io/images/og-card.jpg?v=2">
+<meta property="og:image:secure_url" content="https://perfectdesign-ahmed.github.io/images/og-card.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Perfect Design — م. أحمد أنور">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Perfect Design | أحمد أنور — تصميم داخلي ومعماري وتشطيبات">
-<meta name="twitter:description" content="تصميم داخلي ومعماري وواجهات وتشطيبات: ٣٨ مشروع بين سكني وواجهات وبلان فرش وشوب درونج وإداري. م. أحمد أنور — Perfect Design.">
-<meta name="twitter:image" content="https://perfectdesign-ahmed.github.io/images/og-card.jpg">
+<meta name="twitter:description" content="تصميم داخلي ومعماري وواجهات وتشطيبات: 38 مشروعاً بين سكني وواجهات وبلان فرش وشوب درونج وإداري. م. أحمد أنور — Perfect Design.">
+<meta name="twitter:image" content="https://perfectdesign-ahmed.github.io/images/og-card.jpg?v=2">
 <meta name="twitter:image:alt" content="Perfect Design — م. أحمد أنور">
-<link rel="image_src" href="https://perfectdesign-ahmed.github.io/images/og-card.jpg">
+<link rel="image_src" href="https://perfectdesign-ahmed.github.io/images/og-card.jpg?v=2">
+
+<link rel="canonical" href="https://perfectdesign-ahmed.github.io/">
+<meta name="theme-color" content="#080808">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 
 <title>Perfect Design | أحمد أنور</title>
-<link rel="preload" as="image" href="/images/hero/portrait-crop.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/images/hero/portrait-cut.webp" fetchpriority="high">
 <link rel="preload" as="image" href="/images/hero/badge.webp">
 <link rel="preload" as="image" href="/images/ahmed-pd.webp" fetchpriority="high">
 
@@ -479,8 +486,6 @@ button {
 
     position: relative;
 
-    transform: rotate(3deg);
-
     background:
         linear-gradient(
             145deg,
@@ -493,14 +498,7 @@ button {
         inset 0 0 70px rgba(212,175,55,.025);
 }
 
-.architectural-frame::before {
-    content: "";
-
-    position: absolute;
-    inset: 28px;
-
-    border: 1px solid rgba(255,255,255,.08);
-}
+.architectural-frame::before { content: none; display: none; }
 
 .architectural-frame::after {
     content: "PD";
@@ -2319,14 +2317,7 @@ html, body { overflow-x: hidden; }
     width: auto;
     max-width: none;
     display: block;
-    filter: drop-shadow(0 24px 55px rgba(0,0,0,.75));
-    mix-blend-mode: lighten;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%),
-                        linear-gradient(to top, transparent 0, #000 4%);
-    mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%),
-                linear-gradient(to top, transparent 0, #000 4%);
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
+    filter: drop-shadow(0 18px 40px rgba(0,0,0,.55));
 }
 
 .hero-stage .architectural-frame {
@@ -2343,10 +2334,21 @@ html, body { overflow-x: hidden; }
     left: 50%;
     top: 40%;
     width: 46%;
+    aspect-ratio: 1 / 1;
     transform: translate(-50%, -50%);
-    line-height: 0;
+    border: 1px solid rgba(212,175,55,.85);
+    display: grid;
+    place-items: center;
+    line-height: 1;
 }
-.pd-badge img { width: 100%; height: auto; display: block; }
+.pd-badge img { display: none; }
+.pd-badge::after {
+    content: "PD";
+    color: var(--gold);
+    font-weight: 900;
+    letter-spacing: .02em;
+    font-size: clamp(26px, 5.4vw, 74px);
+}
 
 .frame-label {
     position: absolute;
@@ -2355,7 +2357,6 @@ html, body { overflow-x: hidden; }
     right: 24px;
     bottom: 26px;
     text-align: center;
-    transform: rotate(-3deg);
 }
 .frame-label strong { display: block; font-size: 20px; line-height: 1.35; }
 .frame-label span { display: block; color: var(--gold); font-size: 10px; letter-spacing: 2px; }
@@ -2387,27 +2388,25 @@ html, body { overflow-x: hidden; }
 }
 
 @media (max-width: 560px) {
-    .hero-grid { gap: 22px; }
+    .hero-grid { gap: 20px; }
     .hero { padding-bottom: 34px; }
     .hero-stage {
-        flex-direction: row;
-        align-items: flex-end;
-        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
         gap: 14px;
         height: auto;
+        width: min(300px, 82vw);
+        margin: 0 auto;
     }
-    .stage-photo { height: 300px; border: 1px solid rgba(212,175,55,.32); border-radius: 3px; overflow: hidden; }
-    .stage-photo img { height: 300px; }
-    .hero-stage .architectural-frame {
-        width: 208px;
-        height: 186px;
-        margin-bottom: 10px;
-        transform: none;
-    }
-    .pd-badge { width: 48%; top: 36%; }
-    .frame-label { bottom: 9px; left: 8px; right: 8px; transform: none; }
-    .frame-label strong { font-size: 11.5px; line-height: 1.25; }
-    .frame-label span { font-size: 6px; letter-spacing: .5px; }
+    .stage-photo { height: 340px; width: auto; border: 0; border-radius: 0; overflow: visible; }
+    .stage-photo img { height: 340px; width: auto; }
+    .hero-stage .architectural-frame { width: 100%; height: 196px; margin: 0; }
+    .pd-badge { width: 44%; top: 34%; }
+    .pd-badge::after { font-size: 46px; }
+    .frame-label { bottom: 12px; left: 10px; right: 10px; }
+    .frame-label strong { font-size: 15px; }
+    .frame-label span { font-size: 9px; letter-spacing: .6px; }
 }
 
 
@@ -2643,7 +2642,7 @@ html, body { overflow-x: hidden; }
             <div class="hero-stage">
 
                 <div class="stage-photo">
-                    <img src="/images/hero/portrait-crop.webp" alt="" width="341" height="864" fetchpriority="high" decoding="async">
+                    <img src="/images/hero/portrait-cut.webp" alt="" width="341" height="864" fetchpriority="high" decoding="async">
                 </div>
 
                 <div class="architectural-frame">
@@ -2708,7 +2707,7 @@ html, body { overflow-x: hidden; }
             <a href="#furniture-plans" class="index-card">
                 <div class="index-number">03</div>
                 <h3>بلان فرش</h3>
-                <p>Furniture Plans</p>
+                <p>Furniture Plan</p>
             </a>
             <a href="#real-estate" class="index-card">
                 <div class="index-number">04</div>
@@ -2943,7 +2942,7 @@ html, body { overflow-x: hidden; }
 
             <p class="section-subtitle">
                 تصميم معماري متكامل لقطعة أرض: كروكي الأرض بالأبعاد،
-                دور أرضي محلات، دور أرضي استديو، ودور متكرر سكني.
+                دور أرضي محلات، دور أرضي استوديو، ودور متكرر سكني.
             </p>
 
         </div>
@@ -3611,7 +3610,7 @@ html, body { overflow-x: hidden; }
 >
 
     <div class="admin-label">
-        ● وضع التعديل مفعل
+        ● وضع التعديل مُفعّل
     </div>
 
     <button
@@ -3810,7 +3809,7 @@ const STATIC_PROJECTS = [
         "id": "static-suite-1",
         "category": "residential",
         "title": "غرفة نوم رئيسية بجلسة داخلية - فاصل خشبي مشرّح",
-        "description": "سويت رئيسي بجلسة داخلية هادئة، يفصل بينهما فاصل خشبي مشرّح يمنح الخصوصية ويحافظ على اتساع المكان. حيطة التلفزيون مغطاة بتجليد خشبي بإضاءة مخفية، مع إضاءة مخفية في السقف وخطوط دافئة. بالِتة بيج وكريمي متدرجة مع الخشب وستائر طويلة، لإحساس فندقي هادئ.",
+        "description": "سويت رئيسي بجلسة داخلية هادئة، يفصل بينهما فاصل خشبي مشرّح يمنح الخصوصية ويحافظ على اتساع المكان. حائط التلفزيون مغطاة بتجليد خشبي بإضاءة مخفية، مع إضاءة مخفية في السقف وخطوط دافئة. لوحة ألوان بيج وكريمي متدرجة مع الخشب وستائر طويلة، لإحساس فندقي هادئ.",
         "images": [
             "/images/suite/suite-02.jpg",
             "/images/suite/suite-01.jpg",
@@ -3885,7 +3884,7 @@ const STATIC_PROJECTS = [
         "id": "static-l1",
         "category": "landplot",
         "title": "تصميم معماري لقطعة أرض",
-        "description": "تصميم معماري متكامل لقطعة أرض: كروكي الأرض بالأبعاد والمساحات، دور أرضي محلات، دور أرضي استديو، ودور متكرر سكني.",
+        "description": "تصميم معماري متكامل لقطعة أرض: كروكي الأرض بالأبعاد والمساحات، دور أرضي محلات، دور أرضي استوديو، ودور متكرر سكني.",
         "images": [
             "/images/inline/inline-24.jpg",
             "/images/inline/inline-25.jpg",
@@ -3897,7 +3896,7 @@ const STATIC_PROJECTS = [
         "id": "static-1",
         "category": "furniture",
         "title": "بلان فرش - شقق سكنية",
-        "description": "أربع مساقط أفقية مفروشة لشقق سكنية بتوزيع الغرف والأثاث.",
+        "description": "أربعة مساقط أفقية مفروشة لشقق سكنية بتوزيع الغرف والأثاث.",
         "images": [
             "https://i.postimg.cc/RCtwyRQt/lqtt-shasht-2026-08-15-181404.png",
             "https://i.postimg.cc/RZSf3zrc/lqtt-shasht-2026-08-15-181431.png",
@@ -6811,7 +6810,7 @@ async function submitReview(event) {
 
     const body = (bodyEl.value || "").trim();
 
-    if (name.length < 2) return fail("اكتب اسمك الأول.");
+    if (name.length < 2) return fail("اكتب اسمك أولاً.");
 
     if (body.length < 5) return fail("اكتب رأيك في كام كلمة.");
 
@@ -6876,7 +6875,7 @@ async function submitReview(event) {
         msg.classList.remove("error");
 
         msg.textContent =
-            "تم إرسال رأيك، وهينشر بعد المراجعة. شكراً!";
+            "تم إرسال رأيك، وسيُنشر بعد المراجعة. شكراً!";
 
     } catch (e) {
 
