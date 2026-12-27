@@ -32,7 +32,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
 <title>Perfect Design | أحمد أنور</title>
-<link rel="preload" as="image" href="images/opt/remote/bebfd71b5eb9cea9-960.webp" imagesrcset="images/opt/remote/bebfd71b5eb9cea9-112.webp 112w, images/opt/remote/bebfd71b5eb9cea9-480.webp 480w, images/opt/remote/bebfd71b5eb9cea9-960.webp 960w, images/opt/remote/bebfd71b5eb9cea9-1400.webp 1400w" imagesizes="(max-width: 560px) 82vw, 400px" fetchpriority="high">
 <link rel="preload" as="image" href="/images/ahmed-pd.webp" fetchpriority="high">
 
 
@@ -45,6 +44,19 @@ content="Perfect Design | أحمد أنور - تصميم داخلي ومعمار
 <script>document.documentElement.classList.add("js");</script>
 
 <style>
+/* =========================================================
+   FONTS  (self-hosted Tajawal — arabic + latin subsets)
+========================================================= */
+
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/tajawal-400-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/tajawal-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/tajawal-700-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/tajawal-700-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/tajawal-800-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/tajawal-800-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:900;font-display:swap;src:url('fonts/tajawal-900-arabic.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:900;font-display:swap;src:url('fonts/tajawal-900-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+
 
 /* ===== loading layer (restored from the Dec 25 trial build) ===== */
 
@@ -52,7 +64,7 @@ content="Perfect Design | أحمد أنور - تصميم داخلي ومعمار
 .pd-loader{position:fixed;inset:0;z-index:12000;background:#080808;display:grid;place-items:center;transition:opacity .3s ease}
 .pd-loader.is-done{opacity:0;pointer-events:none}
 .pd-loader-mark{display:flex;flex-direction:column;align-items:center;gap:10px}
-.pd-loader-mark span{font-family:"Cairo",Arial,sans-serif;font-weight:900;font-size:30px;letter-spacing:.12em;color:#d4af37}
+.pd-loader-mark span{font-family:"Tajawal","Cairo",Arial,sans-serif;font-weight:900;font-size:30px;letter-spacing:.12em;color:#d4af37}
 .pd-loader-mark svg{width:120px;height:2px;display:block;overflow:hidden}
 .pd-loader-mark line{stroke:#d4af37;stroke-width:2;stroke-dasharray:120;stroke-dashoffset:120;animation:pdLine 1.1s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes pdLine{to{stroke-dashoffset:0}}
@@ -1076,6 +1088,8 @@ footer {
     color: #777;
     font-size: 12px;
 }
+
+.footer-place{display:block;margin-top:6px;color:var(--gold-light);font-size:13px;letter-spacing:.02em}
 
 .footer-inner {
     display: flex;
@@ -2430,151 +2444,283 @@ html, body { overflow-x: hidden; }
     overflow-wrap: anywhere;
 }
 
+
+
 /* =========================================================
-   HERO SHOW  (portfolio reel replaces the portrait)
+   ABOUT  (bio, scope, packages)
 ========================================================= */
 
-.hero-stage {
-    height: auto;
-
-    align-items: center;
-    justify-content: center;
+.about-section {
+    padding: 90px 0;
 }
 
-.hero-stage .architectural-frame {
-    display: flex;
-    flex-direction: column;
-
-    width: min(560px, 100%);
-    height: auto;
-
-    margin-bottom: 18px;
+.about-grid {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    gap: 40px;
+    align-items: start;
 }
 
-.hero-show {
-    position: relative;
-
-    width: 100%;
-
-    aspect-ratio: 1 / 1;
-
-    overflow: hidden;
-
-    background: #0b0b0b;
+.about-text p {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 2.1;
+    margin: 0 0 18px;
 }
 
-.hero-slide {
-    position: absolute;
-    inset: 0;
-
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-    object-position: center;
-
-    opacity: 0;
-
-    transition: opacity 1.2s ease-in-out;
+.about-text p strong {
+    color: var(--white);
+    font-weight: 700;
 }
 
-.hero-slide.is-active {
-    opacity: 1;
+.about-scope {
+    color: var(--gold-light) !important;
+    font-size: 14px !important;
 }
 
-.hero-stage .frame-label {
-    position: relative;
-    left: auto;
-    right: auto;
-    bottom: auto;
-
-    flex: 0 0 auto;
-
-    height: 100px;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-
-    padding: 0 18px;
+.about-packages {
+    display: grid;
+    gap: 12px;
 }
 
-.hero-stage .frame-label strong {
-    font-size: 22px;
-    line-height: 1.3;
+.package-card {
+    padding: 22px 24px;
+
+    border: 1px solid rgba(212,175,55,.16);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.035),
+            rgba(255,255,255,.005)
+        );
 }
 
-.hero-stage .frame-label span {
-    font-size: 10px;
-    letter-spacing: 2.4px;
+.package-card h3 {
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.package-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+
+    .about-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
 }
 
 @media (max-width: 560px) {
 
-    .hero-stage {
-        display: block;
-
-        width: min(300px, 82vw);
-        height: auto;
-
-        margin: 0 auto;
-        padding-top: 0;
-    }
-
-    .hero-stage .architectural-frame {
-        width: 100%;
-        height: auto;
-
-        margin: 0;
-    }
-
-    .hero-show {
-        position: relative;
-        inset: auto;
-
-        width: 100%;
-
-        aspect-ratio: 4 / 3;
-    }
-
-    .hero-stage .frame-label {
-        position: relative;
-        left: auto;
-        right: auto;
-        bottom: auto;
-
-        height: auto;
-
-        padding: 12px 8px 11px;
-    }
-
-    .hero-stage .frame-label strong {
-        font-size: 15px;
-    }
-
-    .hero-stage .frame-label span {
-        font-size: 9px;
-        letter-spacing: .6px;
+    .about-section {
+        padding: 64px 0;
     }
 
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* =========================================================
+   PROCESS  (four quiet steps)
+========================================================= */
 
-    .hero-slide {
-        transition: none;
+.steps-section {
+    padding: 90px 0;
+}
+
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.step-card {
+    padding: 28px 22px;
+
+    border: 1px solid rgba(212,175,55,.16);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.035),
+            rgba(255,255,255,.005)
+        );
+}
+
+.step-num {
+    display: block;
+
+    color: var(--gold);
+
+    font-size: 12px;
+    letter-spacing: 3px;
+
+    margin-bottom: 14px;
+}
+
+.step-card h3 {
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.step-card p {
+    color: var(--muted);
+
+    font-size: 14px;
+    line-height: 1.9;
+
+    margin: 0;
+}
+
+@media (max-width: 900px) {
+
+    .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 
-    .hero-slide:not(.is-active) {
-        display: none;
+}
+
+@media (max-width: 560px) {
+
+    .steps-section {
+        padding: 64px 0;
+    }
+
+    .steps-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* =========================================================
+   HERO  (single centred composition, PD watermark)
+========================================================= */
+
+.hero-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+
+    text-align: center;
+    justify-items: center;
+}
+
+.hero-content {
+    width: 100%;
+    max-width: 980px;
+
+    margin: 0 auto;
+}
+
+.hero-title-wrap {
+    position: relative;
+}
+
+.hero-watermark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    z-index: 0;
+
+    font-weight: 900;
+    font-size: clamp(150px, 22vw, 360px);
+    line-height: .78;
+    letter-spacing: -.03em;
+
+    color: #f0e0a0;
+    opacity: .12;
+
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.hero-title-wrap h1 {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-description {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hero-owner {
+    width: fit-content;
+
+    margin: 0 auto 26px;
+}
+
+.hero-buttons {
+    justify-content: center;
+}
+
+@media (max-width: 560px) {
+
+    .hero-watermark {
+        font-size: clamp(150px, 46vw, 220px);
+    }
+
+    .hero-owner {
+        margin: 0 auto 22px;
     }
 
 }
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<link rel="preload" as="font" type="font/woff2" href="fonts/tajawal-900-arabic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/tajawal-400-arabic.woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "Perfect Design — م. أحمد أنور",
+  "alternateName": "Perfect Design",
+  "description": "تصميم داخلي ومعماري وواجهات وتشطيبات: سكني، واجهات ومداخل، بلان فرش، تسويق عقاري، شوب درونج، دريسنج، مطابخ وإداري.",
+  "url": "https://perfectdesign-ahmed.github.io/",
+  "image": "https://perfectdesign-ahmed.github.io/images/og-card.jpg?v=2",
+  "telephone": "+201063672164",
+  "founder": {
+    "@type": "Person",
+    "name": "أحمد أنور"
+  },
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "كفر الشيخ",
+    "addressCountry": "EG"
+  },
+  "areaServed": [
+    {
+      "@type": "City",
+      "name": "كفر الشيخ"
+    },
+    {
+      "@type": "AdministrativeArea",
+      "name": "الدلتا"
+    },
+    {
+      "@type": "Country",
+      "name": "مصر"
+    }
+  ],
+  "knowsLanguage": [
+    "ar",
+    "en"
+  ],
+  "sameAs": [
+    "https://www.facebook.com/people/Perfect-Design/61584129113844/"
+  ]
+}
+</script>
+
 </head>
 
 <body>
@@ -2731,11 +2877,19 @@ html, body { overflow-x: hidden; }
                 PERFECT DESIGN
             </div>
 
-            <h1>
-                نصنع المساحات
-                <br>
-                <span>بروح مختلفة.</span>
-            </h1>
+            <div class="hero-title-wrap">
+
+                <div class="hero-watermark" aria-hidden="true">
+                    PD
+                </div>
+
+                <h1>
+                    نصنع المساحات
+                    <br>
+                    <span>بروح مختلفة.</span>
+                </h1>
+
+            </div>
 
             <p class="hero-description">
                 تصميم داخلي ومعماري وتشطيبات تجمع بين
@@ -2759,7 +2913,7 @@ html, body { overflow-x: hidden; }
                 </a>
 
                 <a
-                    href="https://wa.me/201063672164"
+                    href="https://wa.me/201063672164?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85.%20%D8%A3%D8%AD%D9%85%D8%AF%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%B4%D8%BA%D9%84%D9%83%D9%85%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A7%D9%84%D8%AA%D8%B5%D9%85%D9%8A%D9%85"
                     target="_blank"
                     rel="noopener"
                     class="btn"
@@ -2775,38 +2929,6 @@ html, body { overflow-x: hidden; }
                 >
                     صفحة فيسبوك
                 </a>
-
-            </div>
-
-        </div>
-
-        <div class="hero-visual">
-
-            <div class="hero-stage">
-
-                <div class="architectural-frame">
-
-                    <div class="hero-show" id="heroShow" role="group" aria-label="مختارات من مشاريع Perfect Design">
-                        <img class="hero-slide is-active" src="images/opt/remote/bebfd71b5eb9cea9-960.webp" srcset="images/opt/remote/bebfd71b5eb9cea9-112.webp 112w, images/opt/remote/bebfd71b5eb9cea9-480.webp 480w, images/opt/remote/bebfd71b5eb9cea9-960.webp 960w, images/opt/remote/bebfd71b5eb9cea9-1400.webp 1400w" sizes="(max-width: 560px) 82vw, 400px" alt="ريسبشن واسع بكنبة ركنة — مشروع سكني من Perfect Design" fetchpriority="high" decoding="async">
-                        <img class="hero-slide" src="images/opt/remote/b0fa2e705c79f683-960.webp" srcset="images/opt/remote/b0fa2e705c79f683-112.webp 112w, images/opt/remote/b0fa2e705c79f683-480.webp 480w, images/opt/remote/b0fa2e705c79f683-960.webp 960w, images/opt/remote/b0fa2e705c79f683-1400.webp 1400w" sizes="(max-width: 560px) 82vw, 400px" alt="واجهة عمارة سكنية بإضاءة ليلية — مشروع واجهات من Perfect Design" loading="lazy" decoding="async">
-                        <img class="hero-slide" src="images/opt/inline-09-960.webp" srcset="images/opt/inline-09-112.webp 112w, images/opt/inline-09-480.webp 480w, images/opt/inline-09-960.webp 960w, images/opt/inline-09-1400.webp 1400w" sizes="(max-width: 560px) 82vw, 400px" alt="مطبخ مودرن بأخضر زيتي وخشب طبيعي — مشروع مطابخ من Perfect Design" loading="lazy" decoding="async">
-                        <img class="hero-slide" src="images/opt/images/suite/suite-02-960.webp" srcset="images/opt/images/suite/suite-02-112.webp 112w, images/opt/images/suite/suite-02-480.webp 480w, images/opt/images/suite/suite-02-960.webp 960w, images/opt/images/suite/suite-02-1400.webp 1400w" sizes="(max-width: 560px) 82vw, 400px" alt="غرفة نوم رئيسية بجلسة داخلية وفاصل خشبي مشرّح — مشروع سكني من Perfect Design" loading="lazy" decoding="async">
-                        <img class="hero-slide" src="images/opt/images/dressing/walnut-dressing-01-960.webp" srcset="images/opt/images/dressing/walnut-dressing-01-112.webp 112w, images/opt/images/dressing/walnut-dressing-01-480.webp 480w, images/opt/images/dressing/walnut-dressing-01-960.webp 960w, images/opt/images/dressing/walnut-dressing-01-1400.webp 1400w" sizes="(max-width: 560px) 82vw, 400px" alt="دريسنج روم بخشب جوز وجزيرة وسطية — مشروع دريسنج من Perfect Design" loading="lazy" decoding="async">
-                    </div>
-
-                    <div class="frame-label">
-
-                        <strong>
-                            Ahmed Anwar
-                        </strong>
-
-                        <span>
-                            INTERIOR & ARCHITECTURAL DESIGN
-                        </span>
-
-                    </div>
-
-                </div>
 
             </div>
 
@@ -3217,6 +3339,122 @@ html, body { overflow-x: hidden; }
 
 </section>
 
+<section class="about-section" id="about">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">
+                12 / ABOUT
+            </div>
+
+            <h2 class="section-title">
+                عن م. أحمد أنور
+            </h2>
+
+        </div>
+
+        <div class="about-grid">
+
+            <div class="about-text">
+
+                <p>
+                    <strong>م. أحمد أنور</strong> مصمم داخلي ومعماري، ومؤسس
+                    Perfect Design. شغله بيغطي التصميم الداخلي والمعماري،
+                    والواجهات والمداخل، وبلان الفرش، والتسويق العقاري،
+                    والشوب درونج، والدريسنج، والمطابخ، والمساحات الإدارية —
+                    من أول الفكرة لحد التنفيذ.
+                </p>
+
+                <p>
+                    أسلوبه بيجمع بين أناقة المودرن وفخامة الكلاسيك،
+                    مع اهتمام بالخامات والإضاءة والتفاصيل اللي بتفرق على الأرض.
+                </p>
+
+                <p class="about-scope">
+                    نطاق الخدمة: كفر الشيخ والدلتا، ومشاريع في جدة (المملكة العربية السعودية).
+                </p>
+
+            </div>
+
+            <div class="about-packages">
+
+                <div class="package-card">
+                    <h3>تصميم فقط</h3>
+                    <p>تصميم 3D كامل للمساحة، بلان فرش، ولوحة خامات وألوان.</p>
+                </div>
+
+                <div class="package-card">
+                    <h3>تصميم وإشراف</h3>
+                    <p>التصميم مع متابعة التنفيذ على الأرض والإشراف لحد التسليم.</p>
+                </div>
+
+                <div class="package-card">
+                    <h3>تشطيب كامل</h3>
+                    <p>تصميم ومقايسة وميزانية وتنفيذ وتسليم مفتاح.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="steps-section" id="process">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div class="section-number">
+                13 / PROCESS
+            </div>
+
+            <h2 class="section-title">
+                خطوات الشغل
+            </h2>
+
+            <p class="section-subtitle">
+                من أول معاينة لحد التسليم، أربع خطوات واضحة.
+            </p>
+
+        </div>
+
+        <div class="steps-grid">
+
+            <div class="step-card">
+                <span class="step-num">01</span>
+                <h3>معاينة ومقاسات</h3>
+                <p>زيارة المكان، أخذ المقاسات، وفهم احتياجك وميزانيتك.</p>
+            </div>
+
+            <div class="step-card">
+                <span class="step-num">02</span>
+                <h3>تصميم 3D</h3>
+                <p>تصميم المساحة وعرضها بصور واقعية قبل التنفيذ.</p>
+            </div>
+
+            <div class="step-card">
+                <span class="step-num">03</span>
+                <h3>مقايسة وميزانية</h3>
+                <p>حصر الخامات والكميات وتحديد التكلفة بشكل واضح.</p>
+            </div>
+
+            <div class="step-card">
+                <span class="step-num">04</span>
+                <h3>تنفيذ وإشراف وتسليم</h3>
+                <p>تنفيذ على الأرض بإشراف كامل لحد التسليم.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
 <section class="contact-section" id="contact">
 
     <div class="container">
@@ -3247,7 +3485,7 @@ html, body { overflow-x: hidden; }
                 </a>
 
                 <a
-                    href="https://wa.me/201063672164"
+                    href="https://wa.me/201063672164?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85.%20%D8%A3%D8%AD%D9%85%D8%AF%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%B4%D8%BA%D9%84%D9%83%D9%85%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A7%D9%84%D8%AA%D8%B5%D9%85%D9%8A%D9%85"
                     target="_blank"
                     rel="noopener"
                     class="btn"
@@ -3283,6 +3521,9 @@ html, body { overflow-x: hidden; }
 
         <div>
             Interior & Architectural Design
+            <span class="footer-place">
+                تصميم وتنفيذ في كفر الشيخ والدلتا
+            </span>
         </div>
 
     </div>
@@ -8079,85 +8320,6 @@ document.querySelectorAll("#primary-navigation a").forEach(function (link) {
 </script>
 
 
-<script>
-/* hero show: quiet cross-fade every 4.2s, still for reduced motion */
-(function () {
-
-    var show = document.getElementById("heroShow");
-
-    if (!show) return;
-
-    var slides = show.querySelectorAll(".hero-slide");
-
-    if (slides.length < 2) return;
-
-    var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    var index = 0;
-    var timer = null;
-
-    function go(next) {
-
-        if (next === index) return;
-
-        slides[index].classList.remove("is-active");
-        slides[next].classList.add("is-active");
-
-        index = next;
-
-    }
-
-    function stop() {
-
-        if (timer) {
-
-            clearInterval(timer);
-            timer = null;
-
-        }
-
-    }
-
-    function start() {
-
-        stop();
-
-        if (mq.matches) return;
-
-        timer = setInterval(function () {
-
-            go((index + 1) % slides.length);
-
-        }, 4200);
-
-    }
-
-    document.addEventListener("visibilitychange", function () {
-
-        if (document.hidden) stop(); else start();
-
-    });
-
-    if (mq.addEventListener) {
-
-        mq.addEventListener("change", function () {
-
-            if (mq.matches) {
-
-                stop();
-                go(0);
-
-            }
-
-            else start();
-
-        });
-
-    }
-
-    start();
-
-})();
-</script>
 
 </body>
 </html>
