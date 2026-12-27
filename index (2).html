@@ -32,8 +32,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
 <title>Perfect Design | أحمد أنور</title>
-<link rel="preload" as="image" href="/images/hero/portrait-cut.webp" fetchpriority="high">
-<link rel="preload" as="image" href="/images/hero/badge.webp">
+<link rel="preload" as="image" href="images/opt/remote/bebfd71b5eb9cea9-960.webp" imagesrcset="images/opt/remote/bebfd71b5eb9cea9-112.webp 112w, images/opt/remote/bebfd71b5eb9cea9-480.webp 480w, images/opt/remote/bebfd71b5eb9cea9-960.webp 960w, images/opt/remote/bebfd71b5eb9cea9-1400.webp 1400w" imagesizes="(max-width: 560px) 82vw, 400px" fetchpriority="high">
 <link rel="preload" as="image" href="/images/ahmed-pd.webp" fetchpriority="high">
 
 
@@ -2430,6 +2429,135 @@ html, body { overflow-x: hidden; }
     min-width: 0;
     overflow-wrap: anywhere;
 }
+
+/* =========================================================
+   HERO SHOW  (portfolio reel replaces the portrait)
+========================================================= */
+
+.hero-stage {
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-show {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 66px;
+
+    overflow: hidden;
+
+    background: #0b0b0b;
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    opacity: 0;
+
+    transition: opacity 1.2s ease-in-out;
+}
+
+.hero-slide.is-active {
+    opacity: 1;
+}
+
+.hero-stage .frame-label {
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 66px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+
+    padding: 0 14px;
+}
+
+.hero-stage .frame-label strong {
+    font-size: 19px;
+    line-height: 1.3;
+}
+
+.hero-stage .frame-label span {
+    font-size: 9.5px;
+    letter-spacing: 2.2px;
+}
+
+@media (max-width: 560px) {
+
+    .hero-stage {
+        display: block;
+
+        width: min(300px, 82vw);
+        height: auto;
+
+        margin: 0 auto;
+        padding-top: 0;
+    }
+
+    .hero-stage .architectural-frame {
+        width: 100%;
+        height: auto;
+
+        margin: 0;
+    }
+
+    .hero-show {
+        position: relative;
+        inset: auto;
+
+        width: 100%;
+
+        aspect-ratio: 4 / 3;
+    }
+
+    .hero-stage .frame-label {
+        position: relative;
+        left: auto;
+        right: auto;
+        bottom: auto;
+
+        height: auto;
+
+        padding: 12px 8px 11px;
+    }
+
+    .hero-stage .frame-label strong {
+        font-size: 15px;
+    }
+
+    .hero-stage .frame-label span {
+        font-size: 9px;
+        letter-spacing: .6px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hero-slide {
+        transition: none;
+    }
+
+    .hero-slide:not(.is-active) {
+        display: none;
+    }
+
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
@@ -2641,14 +2769,14 @@ html, body { overflow-x: hidden; }
 
             <div class="hero-stage">
 
-                <div class="stage-photo">
-                    <img src="/images/hero/portrait-cut.webp" alt="" width="341" height="864" fetchpriority="high" decoding="async">
-                </div>
-
                 <div class="architectural-frame">
 
-                    <div class="pd-badge">
-                        <img src="/images/hero/badge.webp" alt="Perfect Design" width="476" height="476" decoding="async">
+                    <div class="hero-show" id="heroShow" role="group" aria-label="مختارات من مشاريع Perfect Design">
+                        <img class="hero-slide is-active" src="images/opt/remote/bebfd71b5eb9cea9-960.webp" srcset="images/opt/remote/bebfd71b5eb9cea9-112.webp 112w, images/opt/remote/bebfd71b5eb9cea9-480.webp 480w, images/opt/remote/bebfd71b5eb9cea9-960.webp 960w, images/opt/remote/bebfd71b5eb9cea9-1400.webp 1400w" sizes="(max-width: 560px) 82vw, 400px" alt="ريسبشن واسع بكنبة ركنة — مشروع سكني من Perfect Design" fetchpriority="high" decoding="async">
+                        <img class="hero-slide" src="images/opt/remote/b0fa2e705c79f683-960.webp" srcset="images/opt/remote/b0fa2e705c79f683-112.webp 112w, images/opt/remote/b0fa2e705c79f683-480.webp 480w, images/opt/remote/b0fa2e705c79f683-960.webp 960w, images/opt/remote/b0fa2e705c79f683-1400.webp 1400w" sizes="(max-width: 560px) 82vw, 400px" alt="واجهة عمارة سكنية بإضاءة ليلية — مشروع واجهات من Perfect Design" loading="lazy" decoding="async">
+                        <img class="hero-slide" src="images/opt/inline-09-960.webp" srcset="images/opt/inline-09-112.webp 112w, images/opt/inline-09-480.webp 480w, images/opt/inline-09-960.webp 960w, images/opt/inline-09-1400.webp 1400w" sizes="(max-width: 560px) 82vw, 400px" alt="مطبخ مودرن بأخضر زيتي وخشب طبيعي — مشروع مطابخ من Perfect Design" loading="lazy" decoding="async">
+                        <img class="hero-slide" src="images/opt/images/suite/suite-02-960.webp" srcset="images/opt/images/suite/suite-02-112.webp 112w, images/opt/images/suite/suite-02-480.webp 480w, images/opt/images/suite/suite-02-960.webp 960w, images/opt/images/suite/suite-02-1400.webp 1400w" sizes="(max-width: 560px) 82vw, 400px" alt="غرفة نوم رئيسية بجلسة داخلية وفاصل خشبي مشرّح — مشروع سكني من Perfect Design" loading="lazy" decoding="async">
+                        <img class="hero-slide" src="images/opt/images/dressing/walnut-dressing-01-960.webp" srcset="images/opt/images/dressing/walnut-dressing-01-112.webp 112w, images/opt/images/dressing/walnut-dressing-01-480.webp 480w, images/opt/images/dressing/walnut-dressing-01-960.webp 960w, images/opt/images/dressing/walnut-dressing-01-1400.webp 1400w" sizes="(max-width: 560px) 82vw, 400px" alt="دريسنج روم بخشب جوز وجزيرة وسطية — مشروع دريسنج من Perfect Design" loading="lazy" decoding="async">
                     </div>
 
                     <div class="frame-label">
@@ -7933,6 +8061,87 @@ function closeMobileMenu() {
 document.querySelectorAll("#primary-navigation a").forEach(function (link) {
     link.addEventListener("click", closeMobileMenu);
 });
+</script>
+
+
+<script>
+/* hero show: quiet cross-fade every 4.2s, still for reduced motion */
+(function () {
+
+    var show = document.getElementById("heroShow");
+
+    if (!show) return;
+
+    var slides = show.querySelectorAll(".hero-slide");
+
+    if (slides.length < 2) return;
+
+    var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var index = 0;
+    var timer = null;
+
+    function go(next) {
+
+        if (next === index) return;
+
+        slides[index].classList.remove("is-active");
+        slides[next].classList.add("is-active");
+
+        index = next;
+
+    }
+
+    function stop() {
+
+        if (timer) {
+
+            clearInterval(timer);
+            timer = null;
+
+        }
+
+    }
+
+    function start() {
+
+        stop();
+
+        if (mq.matches) return;
+
+        timer = setInterval(function () {
+
+            go((index + 1) % slides.length);
+
+        }, 4200);
+
+    }
+
+    document.addEventListener("visibilitychange", function () {
+
+        if (document.hidden) stop(); else start();
+
+    });
+
+    if (mq.addEventListener) {
+
+        mq.addEventListener("change", function () {
+
+            if (mq.matches) {
+
+                stop();
+                go(0);
+
+            }
+
+            else start();
+
+        });
+
+    }
+
+    start();
+
+})();
 </script>
 
 </body>
