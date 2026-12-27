@@ -2435,16 +2435,28 @@ html, body { overflow-x: hidden; }
 ========================================================= */
 
 .hero-stage {
+    height: auto;
+
     align-items: center;
     justify-content: center;
 }
 
+.hero-stage .architectural-frame {
+    display: flex;
+    flex-direction: column;
+
+    width: min(560px, 100%);
+    height: auto;
+
+    margin-bottom: 18px;
+}
+
 .hero-show {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 66px;
+    position: relative;
+
+    width: 100%;
+
+    aspect-ratio: 1 / 1;
 
     overflow: hidden;
 
@@ -2471,29 +2483,32 @@ html, body { overflow-x: hidden; }
 }
 
 .hero-stage .frame-label {
-    left: 0;
-    right: 0;
-    bottom: 0;
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
 
-    height: 66px;
+    flex: 0 0 auto;
+
+    height: 100px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 4px;
 
-    padding: 0 14px;
+    padding: 0 18px;
 }
 
 .hero-stage .frame-label strong {
-    font-size: 19px;
+    font-size: 22px;
     line-height: 1.3;
 }
 
 .hero-stage .frame-label span {
-    font-size: 9.5px;
-    letter-spacing: 2.2px;
+    font-size: 10px;
+    letter-spacing: 2.4px;
 }
 
 @media (max-width: 560px) {
