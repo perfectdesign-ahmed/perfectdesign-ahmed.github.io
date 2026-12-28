@@ -3937,7 +3937,7 @@ function pdImg(url) {
     var m = PD_IMG[url] ||
             PD_IMG["/" + url.replace(/^\/+/, "")] ||
             null;
-    if (!m) return { t: url, c: url, f: url, w: 1600, h: 900 };
+    if (!m) return { s: url, t: url, c: url, f: url, w: 1600, h: 900 };
     return m;
 }
 
