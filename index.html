@@ -2346,9 +2346,14 @@ html, body { overflow-x: hidden; }
 }
 
 .package-card {
+    display: block;
     padding: 22px 24px;
 
     border: 1px solid rgba(212,175,55,.16);
+    border-radius: 2px;
+    color: inherit;
+    text-decoration: none;
+    min-height: 44px;
 
     background:
         linear-gradient(
@@ -2356,6 +2361,52 @@ html, body { overflow-x: hidden; }
             rgba(255,255,255,.035),
             rgba(255,255,255,.005)
         );
+
+    transition:
+        border-color .25s ease,
+        background .25s ease,
+        transform .25s ease;
+}
+
+.package-card:hover,
+.package-card:focus-visible {
+    border-color: rgba(212,175,55,.5);
+    transform: translateY(-2px);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(212,175,55,.10),
+            rgba(255,255,255,.005)
+        );
+}
+
+.package-card:active {
+    transform: translateY(0) scale(.995);
+}
+
+.package-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px;
+    padding: 9px 14px;
+    border: 1px solid rgba(212,175,55,.34);
+    border-radius: 999px;
+    color: var(--gold-light);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    transition: background .25s ease, border-color .25s ease;
+}
+
+.package-card:hover .package-cta,
+.package-card:focus-visible .package-cta {
+    background: rgba(212,175,55,.14);
+    border-color: rgba(212,175,55,.55);
+}
+
+.package-cta svg {
+    display: block;
 }
 
 .package-card h3 {
@@ -3177,20 +3228,32 @@ html, body { overflow-x: hidden; }
 
             <div class="about-packages">
 
-                <div class="package-card">
+                <a class="package-card" href="https://wa.me/201063672164?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85.%20%D8%A3%D8%AD%D9%85%D8%AF%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A8%D8%A7%D9%82%D8%A9%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%81%D9%82%D8%B7.%0A%D8%AA%D8%B5%D9%85%D9%8A%D9%85%203D%20%D9%83%D8%A7%D9%85%D9%84%20%D9%84%D9%84%D9%85%D8%B3%D8%A7%D8%AD%D8%A9%D8%8C%20%D8%A8%D9%84%D8%A7%D9%86%20%D9%81%D8%B1%D8%B4%D8%8C%20%D9%88%D9%84%D9%88%D8%AD%D8%A9%20%D8%AE%D8%A7%D9%85%D8%A7%D8%AA%20%D9%88%D8%A3%D9%84%D9%88%D8%A7%D9%86." target="_blank" rel="noopener" aria-label="اسأل عن باقة تصميم فقط على واتساب">
                     <h3>تصميم فقط</h3>
                     <p>تصميم 3D كامل للمساحة، بلان فرش، ولوحة خامات وألوان.</p>
-                </div>
+                    <span class="package-cta">
+                        اسأل عن الباقة
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                    </span>
+                </a>
 
-                <div class="package-card">
+                <a class="package-card" href="https://wa.me/201063672164?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85.%20%D8%A3%D8%AD%D9%85%D8%AF%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A8%D8%A7%D9%82%D8%A9%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%88%D8%A5%D8%B4%D8%B1%D8%A7%D9%81.%0A%D8%A7%D9%84%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D8%B9%20%D9%85%D8%AA%D8%A7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D8%A3%D8%B1%D8%B6%20%D9%88%D8%A7%D9%84%D8%A5%D8%B4%D8%B1%D8%A7%D9%81%20%D9%84%D8%AD%D8%AF%20%D8%A7%D9%84%D8%AA%D8%B3%D9%84%D9%8A%D9%85." target="_blank" rel="noopener" aria-label="اسأل عن باقة تصميم وإشراف على واتساب">
                     <h3>تصميم وإشراف</h3>
                     <p>التصميم مع متابعة التنفيذ على الأرض والإشراف لحد التسليم.</p>
-                </div>
+                    <span class="package-cta">
+                        اسأل عن الباقة
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                    </span>
+                </a>
 
-                <div class="package-card">
+                <a class="package-card" href="https://wa.me/201063672164?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85.%20%D8%A3%D8%AD%D9%85%D8%AF%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A8%D8%A7%D9%82%D8%A9%20%D8%AA%D8%B4%D8%B7%D9%8A%D8%A8%20%D9%83%D8%A7%D9%85%D9%84.%0A%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%88%D9%85%D9%82%D8%A7%D9%8A%D8%B3%D8%A9%20%D9%88%D9%85%D9%8A%D8%B2%D8%A7%D9%86%D9%8A%D8%A9%20%D9%88%D8%AA%D9%86%D9%81%D9%8A%D8%B0%20%D9%88%D8%AA%D8%B3%D9%84%D9%8A%D9%85%20%D9%85%D9%81%D8%AA%D8%A7%D8%AD." target="_blank" rel="noopener" aria-label="اسأل عن باقة تشطيب كامل على واتساب">
                     <h3>تشطيب كامل</h3>
                     <p>تصميم ومقايسة وميزانية وتنفيذ وتسليم مفتاح.</p>
-                </div>
+                    <span class="package-cta">
+                        اسأل عن الباقة
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+                    </span>
+                </a>
 
             </div>
 
@@ -8114,5 +8177,93 @@ document.querySelectorAll("#primary-navigation a").forEach(function (link) {
 
 
 
+
+<script>
+/* ===== محتوى الموقع من لوحة التحكم — بفالباك صارم =====
+   كل مفتاح فاضي أو مش موجود = النص الحالي في الصفحة يفضل زي ما هو.
+   أي فشل في الطلب = مفيش أي تغيير. */
+(function () {
+  var SB_URL = "https://vliimjhqsabwilpvvukz.supabase.co";
+  var SB_KEY = "sb_publishable_a_49OoACSdZDpSrPdzvnfA_C8gxaxwE";
+  var CACHE = "pd_site_content_v1";
+
+  function esc(t) {
+    return String(t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function val(v) { return typeof v === "string" && v.trim() !== "" ? v.trim() : null; }
+
+  function setText(sel, text) {
+    if (!text) return;
+    var el = document.querySelector(sel);
+    if (!el) return;
+    if (el.textContent.trim() === text) return;
+    el.textContent = text;
+  }
+  function setHref(sel, url) {
+    if (!url) return;
+    var el = document.querySelector(sel);
+    if (!el) return;
+    if (el.getAttribute("href") === url) return;
+    el.setAttribute("href", url);
+  }
+
+  function apply(c) {
+    if (!c || typeof c !== "object") return;
+    var hero = val(c["hero.title"]);
+    if (hero) {
+      var h1 = document.querySelector(".hero h1");
+      if (h1 && h1.textContent.replace(/\s+/g, " ").trim() !== hero) h1.innerHTML = esc(hero);
+    }
+    setText(".hero-description", val(c["hero.subtitle"]));
+    setText("#about .section-title", val(c["about.title"]));
+    setText("#reviews .section-title", val(c["reviews.title"]));
+    setText("footer .footer-place", val(c["footer.note"]));
+    var aboutText = val(c["about.text"]);
+    if (aboutText) {
+      var p1 = document.querySelector("#about .about-text p");
+      if (p1) p1.textContent = aboutText;
+    }
+    var phone = val(c["contact.phone"]);
+    if (phone) setHref('a[href^="tel:"]', "tel:" + phone.replace(/\s+/g, ""));
+    var wa = val(c["contact.whatsapp"]);
+    if (wa) setHref('a[href*="wa.me"]', "https://wa.me/" + wa.replace(/[^0-9]/g, ""));
+    var fb = val(c["contact.facebook"]);
+    if (fb) setHref('a[href*="facebook.com"]', fb);
+    var ig = val(c["contact.instagram"]);
+    if (ig) setHref('a[href*="instagram.com"]', ig);
+    var em = val(c["contact.email"]);
+    if (em) setHref('a[href^="mailto:"]', "mailto:" + em);
+  }
+
+  // 1) ارسم فوراً من الكاش (لو موجود) قبل أي شبكة
+  try {
+    var cached = localStorage.getItem(CACHE);
+    if (cached) apply(JSON.parse(cached));
+  } catch (e) {}
+
+  // 2) حدّث من الداتا بعد كده — أي فشل = نسيب الصفحة زي ما هي
+  try {
+    var ctrl = new AbortController();
+    var t = setTimeout(function () { ctrl.abort(); }, 5000);
+    fetch(SB_URL + "/rest/v1/site_content?select=key,value", {
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY },
+      signal: ctrl.signal,
+      cache: "no-store"
+    })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (rows) {
+        clearTimeout(t);
+        if (!Array.isArray(rows) || !rows.length) return;
+        var row = rows.filter(function (x) { return x && x.key === "site"; })[0] || rows[0];
+        if (!row || !row.value || typeof row.value !== "object") return;
+        try { localStorage.setItem(CACHE, JSON.stringify(row.value)); } catch (e) {}
+        apply(row.value);
+      })
+      .catch(function () { clearTimeout(t); });
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
