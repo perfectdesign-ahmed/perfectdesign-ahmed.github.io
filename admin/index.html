@@ -20,6 +20,7 @@
     --r:14px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Kufi Arabic","Cairo",Tahoma,sans-serif;
     font-size:15px;line-height:1.6}
@@ -310,15 +311,19 @@ function projectCard(p) {
   </div>`;
 }
 
-function renderProjects() {
+function projectListHtml() {
   const list = state.projects.filter(p => {
     if (state.catFilter && p.category !== state.catFilter) return false;
     if (state.q) {
-      const s = (p.title || "") + " " + (p.description || "");
-      if (s.toLowerCase().indexOf(state.q.toLowerCase()) < 0) return false;
+      const s = ((p.title || "") + " " + (p.description || "")).toLowerCase();
+      if (s.indexOf(state.q.toLowerCase()) < 0) return false;
     }
     return true;
   });
+  return list.length ? list.map(projectCard).join("") : '<div class="empty">مفيش مشاريع هنا.</div>';
+}
+
+function renderProjects() {
   const counts = {};
   state.projects.forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
 
@@ -332,14 +337,20 @@ function renderProjects() {
         <button class="pill ${state.catFilter ? "" : "on"}" data-cat="">الكل (${state.projects.length})</button>
         ${Object.keys(CATS).map(c => `<button class="pill ${state.catFilter === c ? "on" : ""}" data-cat="${c}">${CATS[c]}${counts[c] ? " (" + counts[c] + ")" : ""}</button>`).join("")}
       </div>
-      ${list.length ? list.map(projectCard).join("") : '<div class="empty">مفيش مشاريع هنا.</div>'}
+      <div id="plist">${projectListHtml()}</div>
     </main>`;
 
   $("#addP").onclick = () => openProject(null);
-  $("#q").oninput = e => { state.q = e.target.value; const v = renderProjects; };
-  $("#q").addEventListener("change", e => { state.q = e.target.value; renderProjects(); });
-  $("#q").addEventListener("keydown", e => { if (e.key === "Enter") { state.q = e.target.value; renderProjects(); } });
+  $("#q").oninput = e => {
+    state.q = e.target.value;
+    $("#plist").innerHTML = projectListHtml();
+    bindProjectCards();
+  };
   document.querySelectorAll(".pill").forEach(b => b.onclick = () => { state.catFilter = b.dataset.cat; renderProjects(); });
+  bindProjectCards();
+}
+
+function bindProjectCards() {
   document.querySelectorAll("[data-pid]").forEach(c => c.onclick = () => openProject(c.dataset.pid));
 }
 
