@@ -8117,11 +8117,11 @@ document.querySelectorAll("#primary-navigation a").forEach(function (link) {
 
 <script>
 /* ===== محتوى الموقع من لوحة التحكم — بفالباك صارم =====
-   كل مفتاح فاضي أو مش موجود = النص الحالي في الصفحة يفضل زي ما هو.
+   أي مفتاح فاضي أو مش موجود = النص/الرابط الأصلي في الصفحة يفضل زي ما هو.
    أي فشل في الطلب = مفيش أي تغيير. */
 (function () {
-  var SB_URL = "https://vliimjhqsabwilpvvukz.supabase.co";
-  var SB_KEY = "sb_publishable_a_49OoACSdZDpSrPdzvnfA_C8gxaxwE";
+  var SB_URL = (typeof SUPABASE_URL !== "undefined" && SUPABASE_URL) || "https://vliimjhqsabwilpvvukz.supabase.co";
+  var SB_KEY = (typeof SUPABASE_ANON_KEY !== "undefined" && SUPABASE_ANON_KEY) || "sb_publishable_a_49OoACSdZDpSrPdzvnfA_C8gxaxwE";
   var CACHE = "pd_site_content_v1";
 
   function esc(t) {
@@ -8129,61 +8129,141 @@ document.querySelectorAll("#primary-navigation a").forEach(function (link) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function val(v) { return typeof v === "string" && v.trim() !== "" ? v.trim() : null; }
+  function val(v) { return typeof v === "string" && v.trim() !== "" ? v.trim() : ""; }
+  function q(sel) { return document.querySelector(sel); }
+  function qa(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
 
-  function setText(sel, text) {
-    if (!text) return;
-    var el = document.querySelector(sel);
-    if (!el) return;
-    if (el.textContent.trim() === text) return;
-    el.textContent = text;
+  /* نسخة أصلية من كل نص/رابط قبل أي تعديل — بترجّع الأصل لما القيمة تبقى فاضية */
+  var orig = null;
+  function snap() {
+    if (orig) return orig;
+    var o = {};
+    function one(k, sel) { var e = q(sel); o[k] = e ? { html: e.innerHTML, text: e.textContent } : null; }
+    function list(k, sel) { o[k] = qa(sel).map(function (e) { return e.getAttribute("href"); }); }
+    one("hero", ".hero h1");
+    one("heroDesc", ".hero-description");
+    one("aboutTitle", "#about .section-title");
+    one("aboutP", "#about .about-text p");
+    one("reviewsTitle", "#reviews .section-title");
+    one("footerNote", "footer .footer-place");
+    list("tel", 'a[href^="tel:"]');
+    list("wa", 'a[href*="wa.me"]');
+    list("fb", 'a[href*="facebook.com"]');
+    list("ig", 'a[href*="instagram.com"]');
+    list("mail", 'a[href^="mailto:"]');
+    orig = o;
+    return o;
   }
-  function setHref(sel, url) {
-    if (!url) return;
-    var el = document.querySelector(sel);
-    if (!el) return;
-    if (el.getAttribute("href") === url) return;
-    el.setAttribute("href", url);
+
+  function setText(sel, key, value) {
+    var e = q(sel); if (!e) return;
+    var o = snap()[key]; if (!o) return;
+    var next = value || o.text;
+    if (e.textContent.trim() === String(next).trim()) return;
+    e.textContent = next;
+  }
+
+  /* العنوان: السطر الأول أبيض، وأي سطر بعده ذهبي جوه span — نفس شكل الأصل */
+  function setHero(title) {
+    var e = q(".hero h1"); if (!e) return;
+    var o = snap().hero; if (!o) return;
+    if (!title) {
+      if (e.innerHTML.trim() !== o.html.trim()) e.innerHTML = o.html;
+      return;
+    }
+    var lines = title.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var html = lines.length > 1
+      ? esc(lines[0]) + "<br><span>" + esc(lines.slice(1).join(" ")) + "</span>"
+      : esc(lines[0]);
+    if (e.innerHTML.trim() !== html.trim()) e.innerHTML = html;
+  }
+
+  /* نص «عن أحمد أنور»: بنحافظ على <strong> اسمه */
+  function setAboutText(value) {
+    var e = q("#about .about-text p"); if (!e) return;
+    var o = snap().aboutP; if (!o) return;
+    if (!value) {
+      if (e.innerHTML.trim() !== o.html.trim()) e.innerHTML = o.html;
+      return;
+    }
+    var st = e.querySelector("strong");
+    if (st && st.textContent.trim()) {
+      e.innerHTML = "<strong>" + esc(st.textContent.trim()) + "</strong> " + esc(value);
+    } else if (e.textContent.trim() !== value) {
+      e.textContent = value;
+    }
+  }
+
+  /* كل الروابط المطابقة، مش أول واحد بس */
+  function setHrefs(sel, key, build) {
+    var els = qa(sel); if (!els.length) return;
+    var o = snap()[key] || [];
+    els.forEach(function (e, i) {
+      var next = build ? build(e.getAttribute("href")) : o[i];
+      if (next && e.getAttribute("href") !== next) e.setAttribute("href", next);
+    });
+  }
+
+  /* الرقم الظاهر كنص (هيرو + تواصل) */
+  function setPhoneText(phone) {
+    qa(".hero-owner span, .contact-phone").forEach(function (e) {
+      if (e.getAttribute("data-pd-orig") === null) e.setAttribute("data-pd-orig", e.textContent);
+      var base = e.getAttribute("data-pd-orig");
+      var next = phone ? base.replace(/\d{6,}/g, phone) : base;
+      if (e.textContent !== next) e.textContent = next;
+    });
   }
 
   function apply(c) {
     if (!c || typeof c !== "object") return;
-    var hero = val(c["hero.title"]);
-    if (hero) {
-      var h1 = document.querySelector(".hero h1");
-      if (h1 && h1.textContent.replace(/\s+/g, " ").trim() !== hero) h1.innerHTML = esc(hero);
-    }
-    setText(".hero-description", val(c["hero.subtitle"]));
-    setText("#about .section-title", val(c["about.title"]));
-    setText("#reviews .section-title", val(c["reviews.title"]));
-    setText("footer .footer-place", val(c["footer.note"]));
-    var aboutText = val(c["about.text"]);
-    if (aboutText) {
-      var p1 = document.querySelector("#about .about-text p");
-      if (p1) p1.textContent = aboutText;
-    }
+    snap();
+
+    setHero(val(c["hero.title"]));
+    setText(".hero-description", "heroDesc", val(c["hero.subtitle"]));
+    setText("#about .section-title", "aboutTitle", val(c["about.title"]));
+    setText("#reviews .section-title", "reviewsTitle", val(c["reviews.title"]));
+    setText("footer .footer-place", "footerNote", val(c["footer.note"]));
+    setAboutText(val(c["about.text"]));
+
     var phone = val(c["contact.phone"]);
-    if (phone) setHref('a[href^="tel:"]', "tel:" + phone.replace(/\s+/g, ""));
+    setPhoneText(phone);
+    setHrefs('a[href^="tel:"]', "tel", phone ? function () {
+      return "tel:" + phone.replace(/[^0-9+]/g, "");
+    } : null);
+
     var wa = val(c["contact.whatsapp"]);
-    if (wa) setHref('a[href*="wa.me"]', "https://wa.me/" + wa.replace(/[^0-9]/g, ""));
+    setHrefs('a[href*="wa.me"]', "wa", wa ? function (cur) {
+      var base = "https://wa.me/" + wa.replace(/[^0-9]/g, "");
+      var m = /(\?[^#]*)/.exec(cur || "");     /* بنحافظ على ?text= الجاهزة */
+      return base + (m ? m[1] : "");
+    } : null);
+
     var fb = val(c["contact.facebook"]);
-    if (fb) setHref('a[href*="facebook.com"]', fb);
+    setHrefs('a[href*="facebook.com"]', "fb", fb ? function () {
+      return /^https?:\/\//i.test(fb) ? fb : null;
+    } : null);
+
     var ig = val(c["contact.instagram"]);
-    if (ig) setHref('a[href*="instagram.com"]', ig);
+    setHrefs('a[href*="instagram.com"]', "ig", ig ? function () {
+      return /^https?:\/\//i.test(ig) ? ig : null;
+    } : null);
+
     var em = val(c["contact.email"]);
-    if (em) setHref('a[href^="mailto:"]', "mailto:" + em);
+    setHrefs('a[href^="mailto:"]', "mail", em ? function () {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) ? "mailto:" + em : null;
+    } : null);
   }
 
-  // 1) ارسم فوراً من الكاش (لو موجود) قبل أي شبكة
+  /* 1) أول حاجة: ارسم من الكاش (لو موجود) */
   try {
     var cached = localStorage.getItem(CACHE);
     if (cached) apply(JSON.parse(cached));
   } catch (e) {}
 
-  // 2) حدّث من الداتا بعد كده — أي فشل = نسيب الصفحة زي ما هي
+  /* 2) بعدين حدّث من الداتا — أي فشل = الصفحة تفضل زي ما هي */
   try {
     var ctrl = new AbortController();
-    var t = setTimeout(function () { ctrl.abort(); }, 5000);
+    var timer = setTimeout(function () { ctrl.abort(); }, 5000);
     fetch(SB_URL + "/rest/v1/site_content?select=key,value", {
       headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY },
       signal: ctrl.signal,
@@ -8191,16 +8271,17 @@ document.querySelectorAll("#primary-navigation a").forEach(function (link) {
     })
       .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
       .then(function (rows) {
-        clearTimeout(t);
+        clearTimeout(timer);
         if (!Array.isArray(rows) || !rows.length) return;
         var row = rows.filter(function (x) { return x && x.key === "site"; })[0] || rows[0];
         if (!row || !row.value || typeof row.value !== "object") return;
         try { localStorage.setItem(CACHE, JSON.stringify(row.value)); } catch (e) {}
         apply(row.value);
       })
-      .catch(function () { clearTimeout(t); });
+      .catch(function () { clearTimeout(timer); });
   } catch (e) {}
 })();
 </script>
+
 </body>
 </html>
