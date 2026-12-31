@@ -119,18 +119,25 @@
   /* ---------- search + chips ---------- */
   .search{position:relative}
   .search svg{position:absolute;top:50%;transform:translateY(-50%);right:14px;opacity:.4;pointer-events:none}
+  .search{margin-top:10px}
   .search input{padding-right:42px;background:rgba(255,255,255,.035)}
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;margin:0 -16px;padding-right:16px;padding-left:16px;
-    scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{
-    white-space:nowrap;flex:none;border:1px solid var(--line);background:rgba(255,255,255,.03);
-    color:var(--txt-2);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:500;
-    transition:all .2s var(--ease);
+  .idx{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:12px}
+  .tile{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    min-height:44px;padding:7px 11px;border-radius:13px;text-align:right;
+    border:1px solid var(--line);background:linear-gradient(165deg, rgba(255,255,255,.045), rgba(255,255,255,.012));
+    color:var(--txt-2);font-size:12px;font-weight:500;line-height:1.35;
+    transition:border-color .18s var(--ease), background .18s var(--ease), color .18s var(--ease);
   }
-  .chip.on{background:linear-gradient(180deg, rgba(212,175,55,.24), rgba(212,175,55,.10));
-    border-color:var(--line-gold);color:var(--gold-soft);box-shadow:0 6px 18px -12px rgba(212,175,55,.8)}
-  .chip:active{transform:scale(.97)}
+  .tile span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tile .n{flex:none;font-size:10.5px;color:var(--txt-3);background:rgba(255,255,255,.05);
+    border:1px solid var(--line);border-radius:999px;padding:1px 7px;min-width:22px;text-align:center}
+  .tile.all{font-weight:600;color:var(--txt);letter-spacing:0}
+  .tile.on{border-color:var(--line-gold);color:var(--gold-soft);
+    background:linear-gradient(180deg, rgba(212,175,55,.20), rgba(212,175,55,.06));
+    box-shadow:0 8px 22px -14px rgba(212,175,55,.9)}
+  .tile.on .n{color:var(--gold-soft);border-color:var(--line-gold);background:rgba(212,175,55,.12)}
+  .tile:active{transform:scale(.985)}
 
   /* ---------- project cards ---------- */
   .cards{display:grid;gap:12px;margin-top:6px}
@@ -310,6 +317,8 @@
     main{max-width:1180px;padding:20px 112px 28px 24px}
     .savebar .in{max-width:1180px;padding-left:24px;padding-right:112px}
     .cards{grid-template-columns:repeat(2,1fr);gap:16px}
+    .idx{grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+    .tile{min-height:46px;font-size:12.5px}
     .pcard .ph,.sk .ph{aspect-ratio:16/10}
     .pcard .meta h3{font-size:15.5px}
     #cform{max-width:860px;margin:0 auto}
@@ -389,8 +398,11 @@ const CATS = {
   shopdrawing: "شوب درونج",
   realestate:  "بلان تسويق عقاري",
   admin:       "إداري",
-  landplot:    "تصميم معماري لقطعة أرض"
+  landplot:    "تصميم أرض"
 };
+
+/* ترتيب أقسام الموقع كما هي في فهرسه */
+const CAT_ORDER = ["residential","facades","furniture","realestate","shopdrawing","dressing","kitchens","admin","landplot"];
 
 const CONTENT_FIELDS = [
   ["hero.title",      "العنوان الرئيسي",            "text"],
@@ -655,6 +667,7 @@ function renderProjects() {
   state.projects.forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
   const pendingReviews = state.reviews.filter(r => !r.visible).length;
   const cats = Object.keys(CATS).filter(c => counts[c]);
+  const orderedCats = CAT_ORDER.filter(c => counts[c]).concat(cats.filter(c => !CAT_ORDER.includes(c)));
 
   $("#app").innerHTML = header("المشاريع", "إدارة أعمال البورتفوليو",
     `<button class="btn sm" id="addP">${IC.plus} جديد</button>`) + `
@@ -664,11 +677,11 @@ function renderProjects() {
       <div class="stat"><b class="num">${cats.length}</b><span>تصنيف مستخدم</span></div>
       <div class="stat"><b class="num">${pendingReviews}</b><span>آراء مستنية</span></div>
     </div>
-    <div class="search">${IC.search}<input id="q" placeholder="دوّر باسم المشروع…" value="${esc(state.q)}"></div>
-    <div class="chips">
-      <button class="chip ${state.catFilter ? "" : "on"}" data-cat="">الكل · <span class="num">${state.projects.length}</span></button>
-      ${cats.map(c => `<button class="chip ${state.catFilter === c ? "on" : ""}" data-cat="${c}">${esc(CATS[c])} · <span class="num">${counts[c]}</span></button>`).join("")}
+    <div class="idx">
+      <button class="tile all ${state.catFilter ? "" : "on"}" data-cat=""><span>الكل</span><span class="n num">${state.projects.length}</span></button>
+      ${orderedCats.map(c => `<button class="tile ${state.catFilter === c ? "on" : ""}" data-cat="${c}"><span>${esc(CATS[c])}</span><span class="n num">${counts[c]}</span></button>`).join("")}
     </div>
+    <div class="search">${IC.search}<input id="q" placeholder="دوّر باسم المشروع…" value="${esc(state.q)}"></div>
     <div id="plist">${projectsListHtml()}</div>
   </main>`;
 
@@ -678,7 +691,7 @@ function renderProjects() {
     $("#plist").innerHTML = projectsListHtml();
     bindProjectCards();
   };
-  $$(".chip").forEach(b => b.onclick = () => { state.catFilter = b.dataset.cat; renderProjects(); });
+  $$(".tile").forEach(b => b.onclick = () => { state.catFilter = b.dataset.cat; renderProjects(); });
   bindProjectCards();
 }
 
