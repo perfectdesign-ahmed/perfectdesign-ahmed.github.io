@@ -8187,8 +8187,12 @@ document.querySelectorAll("#primary-navigation a").forEach(function (link) {
       return;
     }
     var st = e.querySelector("strong");
-    if (st && st.textContent.trim()) {
-      e.innerHTML = "<strong>" + esc(st.textContent.trim()) + "</strong> " + esc(value);
+    var name = st && st.textContent.trim() ? st.textContent.trim() : "";
+    if (name && value.indexOf(name) === 0) {
+      value = value.slice(name.length).replace(/^[\s:،,.:\-–—]+/, "");   /* منع تكرار الاسم */
+    }
+    if (st && name) {
+      e.innerHTML = "<strong>" + esc(name) + "</strong> " + esc(value);
     } else if (e.textContent.trim() !== value) {
       e.textContent = value;
     }
@@ -8232,8 +8236,10 @@ document.querySelectorAll("#primary-navigation a").forEach(function (link) {
     } : null);
 
     var wa = val(c["contact.whatsapp"]);
+    var waNum = wa.replace(/[^0-9]/g, "");
+    if (/^01\d{9}$/.test(waNum)) waNum = "2" + waNum;   /* 01xxxxxxxxx -> 201xxxxxxxxx */
     setHrefs('a[href*="wa.me"]', "wa", wa ? function (cur) {
-      var base = "https://wa.me/" + wa.replace(/[^0-9]/g, "");
+      var base = "https://wa.me/" + waNum;
       var m = /(\?[^#]*)/.exec(cur || "");     /* بنحافظ على ?text= الجاهزة */
       return base + (m ? m[1] : "");
     } : null);
