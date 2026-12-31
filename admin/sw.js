@@ -2,7 +2,7 @@
    بيكاش الـ shell بس (الصفحة + المانيفست + الأيقونات).
    ممنوع يعمل precache للجذر / أو لمجلد images/ (فيه صور خام تقيلة). */
 const CACHE = "pd-admin-shell-v1";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -40,7 +40,7 @@ self.addEventListener("push", e => {
   let d = { title: "Perfect Design", body: "فيه جديد على الموقع", url: "./index.html#/reviews" };
   try { if (e.data) d = Object.assign(d, e.data.json()); } catch (err) {}
   e.waitUntil(self.registration.showNotification(d.title, {
-    body: d.body, icon: "./icon-192.png", badge: "./icon-192.png",
+    body: d.body, icon: "./icons/icon-192.png", badge: "./icons/icon-192.png",
     data: { url: d.url }, vibrate: [80, 40, 80]
   }));
 });
@@ -49,7 +49,8 @@ self.addEventListener("notificationclick", e => {
   e.notification.close();
   const target = (e.notification.data && e.notification.data.url) || "./index.html";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
-    for (const c of list) { if (c.url.indexOf(location.origin) === 0) return c.focus(); }
+    const adminBase = new URL("./", self.location.href).href;
+    for (const c of list) { if (c.url.indexOf(adminBase) === 0) return c.focus(); }
     return self.clients.openWindow(target);
   }));
 });
