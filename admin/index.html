@@ -385,7 +385,7 @@ const SUPABASE_URL  = "https://vliimjhqsabwilpvvukz.supabase.co";
 const SUPABASE_ANON = "sb_publishable_a_49OoACSdZDpSrPdzvnfA_C8gxaxwE";
 const BUCKET = "project-images";
 const SITE_ORIGIN = "https://perfectdesign-ahmed.github.io";
-const VAPID_PUBLIC = "";
+const VAPID_PUBLIC = "BInKizrCaoqmkrLwaBWybLgfOmE6GfxtXuYHrAgM8l24JPhAOzR5qBuhLJwYiTEDwtGaMNH78rrWIOlmobnxuOw";
 const APP_VERSION = "0.2.0-branch";
 
 const CATS = {
@@ -1036,6 +1036,7 @@ function renderSettings() {
       <p>لما حد يكتب رأي جديد، يوصلك إشعار على الموبايل.</p>
       <div style="height:10px"></div>
       <button class="btn ghost sm" id="pushBtn">تشغيل الإشعارات</button>
+      <button class="btn ghost sm" id="pushTest" style="margin-right:8px">إشعار تجريبي</button>
       <div id="pushState" style="font-size:11.5px;color:var(--txt-3);margin-top:8px"></div>
     </section>
 
@@ -1058,6 +1059,7 @@ function renderSettings() {
   </main>`;
   $("#outBtn").onclick = signOut;
   $("#pushBtn").onclick = enablePush;
+  $("#pushTest").onclick = sendTestPush;
   updatePushState();
 }
 
@@ -1077,6 +1079,24 @@ async function updatePushState() {
   const sub = reg ? await reg.pushManager.getSubscription() : null;
   el.textContent = sub ? "الإشعارات شغالة ✓" : (Notification.permission === "denied" ? "الإشعارات مرفوضة من إعدادات المتصفح." : "الإشعارات مقفولة.");
 }
+async function sendTestPush() {
+  const btn = $("#pushTest");
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = "بيتبعت…";
+  try {
+    const { data, error } = await sb.functions.invoke("send-push", { body: { test: true } });
+    if (error) throw error;
+    if (data && data.error) throw new Error(data.error);
+    toast(data && data.sent ? "الإشعار اتبعت ✓" : "مفيش اشتراك مسجل على السيرفر", !(data && data.sent));
+  } catch (e) {
+    toast("مشكلة: " + (e.message || e), true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
 async function enablePush() {
   if (!VAPID_PUBLIC) { toast("الإشعارات هتتفعّل في مرحلة لاحقة", true); return; }
   try {
