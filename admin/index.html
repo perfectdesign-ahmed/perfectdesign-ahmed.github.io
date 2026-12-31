@@ -13,8 +13,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <style>
   :root{
     --bg:#07070a;
@@ -94,12 +96,10 @@
   }
   .hdr-in{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px}
   .mark{
-    width:40px;height:40px;border-radius:13px;flex:none;
-    display:grid;place-items:center;font-weight:700;font-size:12.5px;letter-spacing:.5px;color:var(--gold-soft);
-    background:linear-gradient(160deg, rgba(212,175,55,.20), rgba(212,175,55,.04));
-    border:1px solid var(--line-gold);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+    width:40px;height:40px;border-radius:10px;flex:none;overflow:hidden;
+    background:#080808;border:1.5px solid #d4af37;
   }
+  .mark img{width:100%;height:100%;object-fit:cover;display:block}
   .hdr-txt{min-width:0;flex:1}
   .hdr-txt h1{font-size:17px;line-height:1.3}
   .hdr-txt p{margin:1px 0 0;font-size:11.5px;color:var(--txt-3);font-weight:400}
@@ -288,10 +288,9 @@
   .login{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;
     max-width:400px;margin:0 auto;padding:28px 22px calc(28px + env(safe-area-inset-bottom));animation:viewIn .4s var(--ease) both}
   .login .brand{text-align:center;margin-bottom:26px}
-  .login .lg{width:70px;height:70px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;
-    font-weight:700;font-size:19px;letter-spacing:.5px;color:var(--gold-soft);
-    background:linear-gradient(160deg, rgba(212,175,55,.24), rgba(212,175,55,.05));
-    border:1px solid var(--line-gold);box-shadow:0 22px 50px -28px rgba(212,175,55,.9), inset 0 1px 0 rgba(255,255,255,.12)}
+  .login .lg{width:96px;height:96px;margin:0 auto 18px;border-radius:24px;overflow:hidden;
+    background:#080808;border:1.5px solid #d4af37;box-shadow:0 24px 54px -30px rgba(212,175,55,.95)}
+  .login .lg img{width:100%;height:100%;object-fit:cover;display:block}
   .login .brand h1{font-size:20px;font-weight:600}
   .login .brand p{margin:4px 0 0;font-size:12px;color:var(--txt-3)}
   .login .card{background:linear-gradient(170deg, rgba(255,255,255,.05), rgba(255,255,255,.012));
@@ -395,7 +394,7 @@ const CATS = {
   kitchens:    "مطابخ",
   dressing:    "دريسنج",
   furniture:   "بلان فرش",
-  shopdrawing: "شوب درونج",
+  shopdrawing: "شوب دروينج",
   realestate:  "بلان تسويق عقاري",
   admin:       "إداري",
   landplot:    "تصميم أرض"
@@ -507,7 +506,7 @@ function showFatal(title, text) {
   const app = $("#app");
   app.hidden = false;
   $("#tabbar").hidden = true;
-  app.innerHTML = `<div class="login"><div class="brand"><div class="lg">PD</div><h1>Perfect Design</h1></div>
+  app.innerHTML = `<div class="login"><div class="brand"><div class="lg"><img src="./icons/icon-512.png" alt="Perfect Design"></div><h1>Perfect Design</h1></div>
     ${emptyState(title, text)}</div>`;
 }
 
@@ -532,7 +531,7 @@ function renderLogin(errMsg) {
   app.innerHTML = `
     <div class="login">
       <div class="brand">
-        <div class="lg">PD</div>
+        <div class="lg"><img src="./icons/icon-512.png" alt="Perfect Design"></div>
         <h1>Perfect Design</h1>
         <p>لوحة التحكم — للمالك فقط</p>
       </div>
@@ -580,7 +579,7 @@ async function route() {
   if (!isAdmin) {
     $("#tabbar").hidden = true;
     $("#app").hidden = false;
-    $("#app").innerHTML = `<div class="login"><div class="brand"><div class="lg">PD</div><h1>Perfect Design</h1></div>
+    $("#app").innerHTML = `<div class="login"><div class="brand"><div class="lg"><img src="./icons/icon-512.png" alt="Perfect Design"></div><h1>Perfect Design</h1></div>
       <div class="card" style="padding:18px;text-align:center">
         <p style="margin:0 0 6px;font-size:13.5px">الحساب ده مش أدمن</p>
         <p style="margin:0 0 14px;font-size:12px;color:var(--txt-3);direction:ltr">${esc(session.user.email || "")}</p>
@@ -601,7 +600,7 @@ async function route() {
 
 function header(title, sub, action) {
   return `<header class="hdr"><div class="hdr-in">
-    <div class="mark">PD</div>
+    <div class="mark"><img src="./icons/icon-512.png" alt="Perfect Design"></div>
     <div class="hdr-txt"><h1>${esc(title)}</h1><p>${esc(sub || "")}</p></div>
     ${action || ""}
   </div></header>`;
